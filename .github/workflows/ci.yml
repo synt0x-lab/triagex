@@ -200,25 +200,11 @@ jobs:
           persist-credentials: false
       - name: Build image
         run: docker build -f deploy/docker/Dockerfile -t triagex:ci .
-      - name: Smoke test
-        run: docker run --rm triagex:ci version
-      - name: Web UI is embedded, license files are present
-        run: |
-          docker create --name ui-check triagex:ci
-          docker cp ui-check:/usr/local/bin/triagex ./triagex
-          docker cp ui-check:/usr/share/doc/triagex ./doc-triagex
-          docker rm ui-check
-          grep -q 'id="root"' ./triagex
-          grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' ./doc-triagex/LICENSE
-          grep -q '^  react ' ./doc-triagex/THIRD_PARTY_LICENSES
-          grep -q '^  github.com/go-sql-driver/mysql ' ./doc-triagex/THIRD_PARTY_LICENSES
       - name: Build triagexctl image
         run: docker build -f deploy/docker/Dockerfile.triagexctl -t triagexctl:ci .
-      - name: Smoke test triagexctl
-        run: |
-          docker run --rm triagexctl:ci version
-          docker run --rm --entrypoint /busybox/sh triagexctl:ci -c \
-            'grep -q "Apache License" /usr/share/doc/triagexctl/LICENSE && grep -q "^  github.com/spf13/cobra " /usr/share/doc/triagexctl/THIRD_PARTY_LICENSES'
+      # Shared with task security:images.
+      - name: Smoke test, embedded web UI, license files, file modes
+        run: bash scripts/check-images.sh triagex:ci triagexctl:ci
       # Fixable high and critical vulnerabilities fail the build. Accepted
       # findings are listed with a reason and an expiry in .trivyignore.yaml.
       - name: Vulnerability scan of both images

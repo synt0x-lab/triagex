@@ -59,9 +59,17 @@ RUN --mount=type=cache,target=/go/pkg/mod \
         -X github.com/synt0x-lab/triagex/internal/buildinfo.date=${DATE}" \
       -o /out/triagex ./cmd/triagex
 
-# The data directory (uploaded reports) and the directory of the audit key ring must
-# exist and belong to the runtime user; the distroless image has no shell to create them.
-RUN mkdir -p /out/data /out/audit /out/secrets && chmod 0700 /out/data /out/audit /out/secrets
+# The runtime stage has no shell, so directories get their modes here. COPY keeps the
+# modes of what is inside its source, not that of a directory it creates as the target,
+# and --chmod would give such a directory the mode of a file. So the runtime stage
+# copies the parents of these directories.
+#
+# /out/doc: the license files, for everybody. /out/lib: the data directory (uploaded
+# reports) and those of the two key rings, only for the runtime user.
+COPY LICENSE /out/LICENSE
+RUN install -d -m 0755 /out/doc/triagex \
+    && install -m 0644 /out/LICENSE /out/THIRD_PARTY_LICENSES /out/doc/triagex/ \
+    && install -d -m 0700 /out/lib/triagex /out/lib/triagex-audit /out/lib/triagex-secrets
 
 # --- Runtime stage -------------------------------------------------------------
 # Distroless: no shell, no package manager, runs as non-root (UID 65532).
@@ -79,18 +87,16 @@ LABEL org.opencontainers.image.title="TriageX" \
       org.opencontainers.image.created="${DATE}"
 
 COPY --from=build /out/triagex /usr/local/bin/triagex
-COPY --chmod=0644 LICENSE /usr/share/doc/triagex/LICENSE
-COPY --from=build /out/THIRD_PARTY_LICENSES /usr/share/doc/triagex/THIRD_PARTY_LICENSES
-# Mount a persistent volume here: it holds the uploaded scan reports. A new named
-# volume takes over the directory's owner (nonroot, 65532) from the image.
-COPY --from=build --chown=65532:65532 /out/data /var/lib/triagex
+COPY --from=build /out/doc/ /usr/share/doc/
+# Mount persistent volumes on these directories. A new named volume takes over the
+# directory's owner (nonroot, 65532) and mode from the image.
+#   /var/lib/triagex          the uploaded scan reports
+#   /var/lib/triagex-audit    the audit key ring (audit.keys_file; `triagex audit keygen`),
+#                             unless it is supplied as a secret file elsewhere
+#   /var/lib/triagex-secrets  likewise the secrets key ring (secrets.keys_file; `triagex
+#                             secrets keygen`), which encrypts the TOTP keys
+COPY --from=build --chown=65532:65532 /out/lib/ /var/lib/
 ENV TRIAGEX_STORAGE__PATH=/var/lib/triagex
-# Mount a volume here for the audit key ring (audit.keys_file; `triagex audit keygen`),
-# unless it is supplied as a secret file elsewhere.
-COPY --from=build --chown=65532:65532 /out/audit /var/lib/triagex-audit
-# Likewise for the secrets key ring (secrets.keys_file; `triagex secrets keygen`), which
-# encrypts the TOTP keys.
-COPY --from=build --chown=65532:65532 /out/secrets /var/lib/triagex-secrets
 
 USER nonroot:nonroot
 EXPOSE 8080

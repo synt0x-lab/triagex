@@ -44,6 +44,12 @@ RUN --mount=type=cache,target=/go/pkg/mod \
         -X github.com/synt0x-lab/triagex/internal/buildinfo.date=${DATE}" \
       -o /out/triagexctl ./cmd/triagexctl
 
+# The license files, for everybody. COPY keeps the modes of what is inside its source,
+# but --chmod would give a directory that it creates the mode of a file. So the runtime
+# stage copies the parent of this directory.
+RUN install -d -m 0755 /out/doc/triagexctl \
+    && install -m 0644 cmd/triagexctl/LICENSE /out/THIRD_PARTY_LICENSES /out/doc/triagexctl/
+
 # --- Runtime stage -------------------------------------------------------------
 # Distroless "debug" variant: CA certificates and a busybox shell, because CI runners
 # (GitLab CI, GitHub Actions container jobs) run their scripts with a shell inside the
@@ -62,8 +68,7 @@ LABEL org.opencontainers.image.title="triagexctl" \
       org.opencontainers.image.created="${DATE}"
 
 COPY --from=build /out/triagexctl /usr/local/bin/triagexctl
-COPY --chmod=0644 cmd/triagexctl/LICENSE /usr/share/doc/triagexctl/LICENSE
-COPY --from=build /out/THIRD_PARTY_LICENSES /usr/share/doc/triagexctl/THIRD_PARTY_LICENSES
+COPY --from=build /out/doc/ /usr/share/doc/
 
 USER nonroot:nonroot
 WORKDIR /work

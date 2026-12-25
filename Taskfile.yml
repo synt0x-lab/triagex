@@ -262,10 +262,11 @@ tasks:
       - docker run --rm -v "{{.ROOT_DIR}}:/repo" -w /repo {{.ZIZMOR_IMAGE}} --offline --persona regular .github/workflows
 
   security:images:
-    desc: Build both images and fail on fixable high/critical vulnerabilities (Trivy, Docker)
+    desc: Build both images, check them (scripts/check-images.sh) and fail on fixable high/critical vulnerabilities (Trivy, Docker)
     cmds:
       - docker build -q -f deploy/docker/Dockerfile -t triagex:scan .
       - docker build -q -f deploy/docker/Dockerfile.triagexctl -t triagexctl:scan .
+      - bash scripts/check-images.sh triagex:scan triagexctl:scan
       - for: [triagex:scan, triagexctl:scan]
         cmd: >-
           {{.TRIVY_RUN}} {{.TRIVY_IMAGE}} image --quiet --scanners vuln --severity HIGH,CRITICAL
