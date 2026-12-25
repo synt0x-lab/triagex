@@ -1,0 +1,16 @@
+# Accepted Trivy findings. CI fails on fixable high and critical
+# vulnerabilities of the server and triagexctl images, and on high and critical
+# misconfigurations and secrets in deploy/. Every entry needs a statement that says why
+# the finding does not affect TriageX and an expiry date, after which CI fails again:
+#
+#   vulnerabilities:
+#     - id: CVE-2026-12345
+#       paths: ["usr/local/bin/triagex"]
+#       statement: "Not reachable: … (govulncheck shows no call path)"
+#       expired_at: 2027-01-31
+#
+# The list is empty: the images had no such findings when the scan was introduced
+# (2026-11-22).
+vulnerabilities: []
+misconfigurations: []
+secrets: []

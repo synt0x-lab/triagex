@@ -1,2 +1,20 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize line endings to LF in the repository.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Sample scan reports are parser test input: keep them byte for byte.
+internal/importer/parser/*/testdata/reports/** -text
+
+# The embedded list of common passwords (scripts/commonpasswords) is binary.
+internal/auth/common_passwords.bin binary
+
+# Generated files: collapse in diffs and exclude from language statistics.
+internal/importer/parser/*/testdata/golden/** linguist-generated=true
+api/openapi.yaml linguist-generated=true
+go.sum           linguist-generated=true
+web/src/api/schema.ts      linguist-generated=true
+web/package-lock.json      linguist-generated=true

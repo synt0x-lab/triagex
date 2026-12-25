@@ -1,0 +1,2625 @@
+{
+  "app": {
+    "name": "TriageX",
+    "tagline": "Schwachstellenmanagement und Triage",
+    "skipToContent": "Zum Hauptinhalt springen"
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "teams": "Teams",
+    "products": "Produkte",
+    "findings": "Findings",
+    "proposals": "Vorschläge",
+    "scans": "Scans",
+    "users": "Benutzer",
+    "serviceAccounts": "Dienstkonten",
+    "triagePolicy": "Triage-Richtlinie",
+    "slaPolicy": "SLA-Richtlinie",
+    "licensePolicy": "Lizenzrichtlinie",
+    "riskPolicy": "Risikorichtlinie",
+    "audit": "Audit-Log",
+    "emailDeliveries": "E-Mail",
+    "tags": "Tags",
+    "jira": "Jira",
+    "components": "Komponenten",
+    "intel": "Schwachstelleninformationen",
+    "assessments": "Assessments"
+  },
+  "common": {
+    "breadcrumb": "Brotkrümelnavigation",
+    "create": "Anlegen",
+    "creating": "Wird angelegt…",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "archive": "Archivieren",
+    "restore": "Wiederherstellen",
+    "delete": "Löschen",
+    "confirmDelete": "Wirklich löschen?",
+    "confirmDeleteYes": "Ja, löschen",
+    "archived": "Archiviert",
+    "default": "Standard",
+    "search": "Suchen",
+    "includeArchived": "Archivierte anzeigen",
+    "loading": "Wird geladen…",
+    "loadMore": "Mehr laden",
+    "loadError": "Die Daten konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+    "notFound": "Dieses Objekt existiert nicht oder Sie dürfen es nicht sehen.",
+    "optional": "optional",
+    "close": "Schließen"
+  },
+  "auth": {
+    "logout": "Abmelden",
+    "login": {
+      "title": "Anmelden",
+      "intro": "Melden Sie sich mit Ihrem TriageX-Konto an.",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft…",
+      "invalid": "Benutzername oder Passwort ist falsch, oder das Konto ist nach zu vielen Fehlversuchen vorübergehend gesperrt.",
+      "error": "Die Anmeldung ist derzeit nicht möglich. Bitte versuchen Sie es später erneut.",
+      "throttled": "Zu viele fehlgeschlagene Anmeldeversuche aus Ihrem Netzwerk. Bitte warten Sie einige Minuten und versuchen Sie es dann erneut."
+    },
+    "account": {
+      "title": "Ihr Konto",
+      "displayName": "Name",
+      "username": "Benutzername"
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "confirm": "Neues Passwort wiederholen",
+      "hint": "Verwenden Sie eine lange Passphrase. Ihre anderen Sitzungen werden abgemeldet.",
+      "submit": "Passwort ändern",
+      "submitting": "Wird geändert…",
+      "success": "Ihr Passwort wurde geändert. Alle anderen Sitzungen wurden abgemeldet.",
+      "mismatch": "Die neuen Passwörter stimmen nicht überein.",
+      "error": "Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es später erneut.",
+      "reasons": {
+        "wrong_password": "Das aktuelle Passwort ist falsch.",
+        "too_short_one": "Das neue Passwort muss mindestens {{count}} Zeichen lang sein.",
+        "too_short_other": "Das neue Passwort muss mindestens {{count}} Zeichen lang sein.",
+        "too_long": "Das neue Passwort ist zu lang.",
+        "contains_username": "Das neue Passwort darf Ihren Benutzernamen nicht enthalten.",
+        "breached": "Dieses Passwort ist zu verbreitet oder aus Datenlecks bekannt. Wählen Sie ein anderes, zum Beispiel eine Passphrase aus mehreren Wörtern.",
+        "throttled": "Zu viele Fehlversuche aus Ihrem Netzwerk. Bitte warten Sie einige Minuten und versuchen Sie es dann erneut.",
+        "unchanged": "Das neue Passwort muss sich vom aktuellen unterscheiden."
+      }
+    },
+    "mfaLogin": {
+      "intro": "Geben Sie den sechsstelligen Code Ihrer Authenticator-App ein.",
+      "recoveryIntro": "Geben Sie einen Ihrer Wiederherstellungscodes ein. Jeder Code funktioniert nur einmal.",
+      "submit": "Bestätigen",
+      "submitting": "Wird geprüft…",
+      "invalid": "Der Code ist falsch oder wurde bereits verwendet, oder die Anmeldung ist abgelaufen. Versuchen Sie es erneut oder beginnen Sie von vorn.",
+      "useRecoveryCode": "Stattdessen einen Wiederherstellungscode verwenden",
+      "useCode": "Einen Code der Authenticator-App verwenden",
+      "restart": "Von vorn beginnen"
+    },
+    "mfa": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "code": "Code der Authenticator-App",
+      "recoveryCode": "Wiederherstellungscode",
+      "recoveryCodes": "Wiederherstellungscodes",
+      "status": "Status",
+      "statusEnrolled": "Aktiv (Authenticator-App)",
+      "since": "Eingerichtet",
+      "lastUsed": "Zuletzt verwendet",
+      "recoveryCodesLeft": "Unbenutzte Wiederherstellungscodes",
+      "fewRecoveryCodes_one": "Nur noch {{count}} Wiederherstellungscode ist übrig. Erzeugen Sie neue.",
+      "fewRecoveryCodes_other": "Nur noch {{count}} Wiederherstellungscodes sind übrig. Erzeugen Sie neue.",
+      "notEnrolled": "Die Zwei-Faktor-Authentifizierung ist aus. Mit ihr braucht die Anmeldung zusätzlich einen Code einer Authenticator-App auf Ihrem Telefon, ein gestohlenes Passwort allein reicht dann nicht.",
+      "notEnrolledRequired": "Diese Instanz verlangt für Ihr Konto die Zwei-Faktor-Authentifizierung. Richten Sie sie jetzt ein.",
+      "setUp": "Einrichten",
+      "replace": "Authenticator-App ersetzen",
+      "newRecoveryCodes": "Neue Wiederherstellungscodes erzeugen",
+      "newRecoveryCodesIntro": "Neue Wiederherstellungscodes ersetzen alle bisherigen. Bestätigen Sie mit Ihrem Passwort und einem Code.",
+      "remove": "Ausschalten",
+      "removeIntro": "Das Ausschalten löscht den Schlüssel und die Wiederherstellungscodes. Bestätigen Sie mit Ihrem Passwort und einem Code.",
+      "requiredNote": "Die Instanzeinstellung verlangt für Sie die Zwei-Faktor-Authentifizierung, daher kann sie nicht ausgeschaltet werden.",
+      "setupIntro": "Bestätigen Sie mit Ihrem aktuellen Passwort. Sie brauchen eine Authenticator-App (zum Beispiel auf Ihrem Telefon), die TOTP-Codes unterstützt.",
+      "replaceIntro": "Bestätigen Sie mit Ihrem aktuellen Passwort und einem Code Ihrer bisherigen Authenticator-App (oder einem Wiederherstellungscode). Die bisherige App funktioniert, bis die neue bestätigt ist.",
+      "continue": "Weiter",
+      "scanStep": "Scannen Sie den QR-Code mit Ihrer Authenticator-App oder geben Sie den Schlüssel von Hand ein.",
+      "confirmStep": "Geben Sie zur Bestätigung den sechsstelligen Code der App ein.",
+      "qrLabel": "QR-Code mit dem Schlüssel für die Authenticator-App",
+      "manualEntry": "Code lässt sich nicht scannen?",
+      "secret": "Schlüssel",
+      "manualHint": "Zeitbasiert (TOTP), sechs Ziffern, 30 Sekunden. Leerzeichen spielen keine Rolle.",
+      "confirm": "Bestätigen",
+      "enrolled": "Die Zwei-Faktor-Authentifizierung ist aktiv. Ihre anderen Sitzungen wurden abgemeldet.",
+      "recoveryCodesIntro": "Bewahren Sie diese Wiederherstellungscodes sicher auf, zum Beispiel in einem Passwortmanager. Jeder ermöglicht einmal die Anmeldung ohne Ihr Gerät. Sie werden nur jetzt angezeigt.",
+      "copy": "Kopieren",
+      "download": "Herunterladen",
+      "copied": "Kopiert.",
+      "stored": "Ich habe die Wiederherstellungscodes gespeichert",
+      "finish": "Fertig",
+      "errors": {
+        "wrong_code": "Der Code ist falsch oder wurde bereits verwendet. Warten Sie auf den nächsten Code und versuchen Sie es erneut.",
+        "code_required": "Geben Sie einen Code Ihrer Authenticator-App oder einen Wiederherstellungscode ein.",
+        "no_pending_enrollment": "Die Einrichtung ist abgelaufen. Bitte beginnen Sie erneut.",
+        "not_enrolled": "Die Zwei-Faktor-Authentifizierung ist nicht eingerichtet.",
+        "mfa_required_by_policy": "Die Instanzeinstellung verlangt für Sie die Zwei-Faktor-Authentifizierung; sie kann nicht ausgeschaltet werden.",
+        "generic": "Die Änderung war nicht möglich. Bitte versuchen Sie es später erneut."
+      }
+    },
+    "setup": {
+      "passwordTitle": "Neues Passwort wählen",
+      "passwordIntro": "Ihr Passwort wurde von einem Administrator gesetzt. Wählen Sie ein eigenes Passwort, bevor Sie fortfahren.",
+      "mfaTitle": "Zwei-Faktor-Authentifizierung einrichten",
+      "mfaIntro": "Diese Instanz verlangt für Ihr Konto die Zwei-Faktor-Authentifizierung. Richten Sie eine Authenticator-App ein, bevor Sie fortfahren."
+    },
+    "sso": {
+      "intro": "Melden Sie sich mit dem Konto Ihrer Organisation an.",
+      "button": "Single Sign-on",
+      "or": "oder mit einem TriageX-Passwort",
+      "adminLogin": "Administratoranmeldung mit Passwort",
+      "errors": {
+        "failed": "Die Single-Sign-on-Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "unavailable": "Der Identitätsanbieter ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.",
+        "expired": "Die Anmeldung hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+        "denied": "Der Identitätsanbieter hat die Anmeldung nicht abgeschlossen.",
+        "account_exists": "Ein TriageX-Konto mit Ihrer E-Mail-Adresse existiert bereits. Bitten Sie einen Administrator, es mit Ihrer Single-Sign-on-Identität zu verknüpfen.",
+        "not_provisioned": "Sie haben noch kein TriageX-Konto. Bitten Sie einen Administrator, eines für Sie anzulegen.",
+        "disabled": "Ihr TriageX-Konto ist deaktiviert."
+      }
+    }
+  },
+  "catalog": {
+    "fields": {
+      "slug": "Kürzel",
+      "name": "Name",
+      "description": "Beschreibung",
+      "team": "Team",
+      "product": "Produkt",
+      "criticality": "Geschäftskritikalität",
+      "autoCreateAssets": "Importe dürfen Assets anlegen",
+      "type": "Typ",
+      "identifier": "Kennung",
+      "identityKey": "Identität",
+      "environment": "Umgebung",
+      "exposure": "Exposition",
+      "defaultVersion": "Standardversion",
+      "version": "Version",
+      "kind": "Art",
+      "state": "Status",
+      "status": "Status",
+      "actions": "Aktionen",
+      "reportQuota": "Berichtskontingent in GiB",
+      "reportStorage": "Speicher",
+      "tags": "Tags",
+      "tag": "Tag"
+    },
+    "defaultQuota": "Standard der Instanz",
+    "storage": {
+      "used": "{{used}} von {{quota}} ({{percent}} %)",
+      "usedOwn": "{{used}} von {{quota}} ({{percent}} %, Kontingent dieses Produkts)",
+      "unlimited": "{{used}}, kein Kontingent",
+      "nearlyFull": "Die gespeicherten Berichte und Anhänge dieses Produkts haben sein Kontingent fast aufgebraucht. Darüber hinaus werden Uploads abgelehnt, bis die Aufbewahrungsrichtlinie alte Berichte löscht oder ein Security Lead das Kontingent erhöht.",
+      "parts": "Berichte {{reports}}, Anhänge {{attachments}}"
+    },
+    "hints": {
+      "teamSlug": "Kleinbuchstaben, Ziffern und Bindestriche. Wird in URLs verwendet.",
+      "productSlug": "Kleinbuchstaben, Ziffern und Bindestriche, eindeutig über alle Teams. CI-Pipelines laden Scans damit hoch; eine spätere Änderung bricht sie.",
+      "autoCreateAssets": "Nennt ein Scan ein Asset, das noch nicht existiert, wird es angelegt. Deaktivieren, um Scans nur für vorab angelegte Assets anzunehmen.",
+      "identifier": "Zum Beispiel https://github.com/acme/payments, ghcr.io/acme/api, https://app.example.com, web01.example.com, aws:123456789012 oder pkg:npm/%40acme/utils. Verschiedene Schreibweisen desselben Ziels werden erkannt.",
+      "assetName": "Standardmäßig die Identität.",
+      "defaultVersion": "Standardmäßig main für Repositories, latest für Container-Images und sonst current.",
+      "inheritedCriticality": "vom Produkt geerbt: {{value}}",
+      "reportQuota": "Wie viel Platz die gespeicherten Berichte dieses Produkts belegen dürfen, z. B. 50 oder 0,5. Leer lassen für den Standard der Instanz.",
+      "productTags": "Tags aus dem Katalog, z. B. data:pii oder pci. Die Assets des Produkts erben sie.",
+      "assetTags": "Die eigenen Tags des Assets; es hat zusätzlich die seines Produkts (gestrichelt)."
+    },
+    "criticality": {
+      "inherit": "Vom Produkt erben",
+      "critical": "Kritisch",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "assetType": {
+      "repository": "Repository",
+      "container_image": "Container-Image",
+      "web_application": "Webanwendung",
+      "host": "Host",
+      "cloud_account": "Cloud-Konto",
+      "kubernetes_cluster": "Kubernetes-Cluster",
+      "package": "Paket",
+      "other": "Sonstiges"
+    },
+    "environment": {
+      "production": "Produktion",
+      "staging": "Staging",
+      "development": "Entwicklung",
+      "test": "Test",
+      "none": "Nicht bereitgestellt"
+    },
+    "exposure": {
+      "internet_facing": "Aus dem Internet erreichbar",
+      "internal": "Intern",
+      "isolated": "Isoliert",
+      "unknown": "Unbekannt"
+    },
+    "versionKind": {
+      "branch": "Branch",
+      "release": "Release"
+    },
+    "versionState": {
+      "active": "Aktiv",
+      "maintained": "Gewartet",
+      "end_of_life": "End of Life",
+      "archived": "Archiviert"
+    },
+    "errors": {
+      "slug_taken": "Dieses Kürzel wird bereits verwendet.",
+      "name_taken": "Dieser Name wird bereits verwendet.",
+      "identity_taken": "Das Produkt hat bereits ein Asset dieses Typs mit derselben Identität.",
+      "version_exists": "Das Asset hat bereits eine Version mit diesem Namen.",
+      "archived": "Dieses Objekt ist archiviert und daher schreibgeschützt. Stellen Sie es zuerst wieder her.",
+      "parent_archived": "Das zugehörige Team, Produkt oder Asset ist archiviert.",
+      "not_empty": "Dieses Objekt ist nicht leer. Löschen Sie zuerst seinen Inhalt.",
+      "default_version": "Die Standardversion kann nicht gelöscht, archiviert oder als End of Life markiert werden. Machen Sie zuerst eine andere Version zur Standardversion.",
+      "not_versioned": "Assets dieses Typs haben nur eine Version.",
+      "inactive_version": "Eine archivierte oder End-of-Life-Version kann nicht Standardversion werden.",
+      "limit_reached": "Das Limit dieser Instanz ist erreicht: Ein Produkt hat eine begrenzte Zahl von Assets (archivierte eingeschlossen), ein Asset eine begrenzte Zahl nicht archivierter Versionen. Löschen oder archivieren Sie zuerst welche.",
+      "busy": "Gerade werden andere Assets dieses Produkts angelegt. Versuchen Sie es gleich noch einmal.",
+      "invalid": "Der Wert von „{{field}}“ ist ungültig.",
+      "forbidden": "Dazu sind Sie nicht berechtigt.",
+      "criticality_lowered": "Eine niedrigere Kritikalität verlängert die Fristen der offenen Befunde; diese Änderung nimmt das Security-Team vor. Wenden Sie sich an das Team, oder erhöhen Sie die Kritikalität stattdessen.",
+      "notFound": "Dieses Objekt existiert nicht mehr.",
+      "generic": "Die Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
+      "too_many_tags": "Der Tag-Katalog ist voll. Löschen Sie zuerst nicht mehr verwendete Tags.",
+      "tag_in_risk_policy": "Die Risikorichtlinie gewichtet dieses Tag. Entfernen Sie es zuerst aus der Risikorichtlinie."
+    },
+    "archivedNotice": "Dieses Objekt ist archiviert und schreibgeschützt. Stellen Sie es wieder her, um es zu ändern.",
+    "parentArchivedNotice": "Dieses Objekt gehört zu einem archivierten Team, Produkt oder Asset und ist schreibgeschützt.",
+    "teams": {
+      "title": "Teams",
+      "intro": "Teams besitzen Produkte. Jeder Befund gehört genau einem Team.",
+      "new": "Neues Team",
+      "empty": "Keine Teams gefunden."
+    },
+    "team": {
+      "products": "Produkte dieses Teams"
+    },
+    "products": {
+      "title": "Produkte",
+      "intro": "Produkte sind Geschäftsanwendungen oder Services, die Einheit für SLAs und Richtlinien.",
+      "new": "Neues Produkt",
+      "empty": "Keine Produkte gefunden."
+    },
+    "product": {
+      "assets": "Assets",
+      "assetsIntro": "Assets sind die konkreten Scan-Ziele des Produkts: Repositories, Container-Images, Webanwendungen, Hosts und mehr.",
+      "newAsset": "Neues Asset",
+      "emptyAssets": "Dieses Produkt hat noch keine Assets. Importe legen sie automatisch an."
+    },
+    "asset": {
+      "versions": "Versionen",
+      "versionsIntro": "Branches, Tags und Releases. Nur aktive und gewartete Versionen zählen in Dashboards und SLAs.",
+      "newVersion": "Neue Version",
+      "emptyVersions": "Keine Versionen gefunden.",
+      "makeDefault": "Zum Standard machen",
+      "notVersioned": "Assets dieses Typs haben nur eine Version."
+    },
+    "tags": {
+      "title": "Tags",
+      "intro": "Tags beschreiben Produkte und Assets, z. B. welche Daten sie verarbeiten oder in welchem Compliance-Bereich sie liegen. Findings lassen sich nach den Tags ihres Assets filtern, Dashboards nach den Tags ihrer Produkte.",
+      "readOnly": "Die Security Leads pflegen diesen Katalog; Sie können seine Tags auf die Produkte und Assets anwenden, die Sie verwalten.",
+      "new": "Neuer Tag",
+      "name": "Name",
+      "nameHint": "Ein Schlüssel oder Schlüssel:Wert (Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich; je höchstens 64 Zeichen). Namen werden kleingeschrieben gespeichert und lassen sich später nicht ändern.",
+      "empty": "Noch keine Tags.",
+      "usedBy": "Verwendet von",
+      "usage": "Produkte: {{products}} · Assets: {{assets}}",
+      "changedBy": "Zuletzt geändert von",
+      "editDescription": "Beschreibung von {{name}} bearbeiten",
+      "deleteUsed": "{{name}} löschen? Der Tag wird von {{products}} Produkten und {{assets}} Assets entfernt.",
+      "deleteUnused": "{{name}} löschen?",
+      "inherited": "vom Produkt",
+      "inheritedHint": "Vom Produkt geerbt",
+      "remove": "Tag {{name}} entfernen",
+      "add": "Tag hinzufügen…",
+      "catalogEmpty": "Der Tag-Katalog ist leer",
+      "full_one": "Höchstens {{count}} Tag",
+      "full_other": "Höchstens {{count}} Tags",
+      "allTags": "Alle Tags",
+      "effectiveFilter": "Tag (eigener oder des Produkts)"
+    },
+    "archiving": {
+      "title": "Automatische Archivierung von Versionen",
+      "intro": "Ein stündlicher Job archiviert aktive Versionen, die eine Anzahl von Tagen keinen Scan hatten: Ihre Findings zählen nicht mehr in Dashboards und SLAs, ein neuer Scan holt sie zurück. Die Standardversion eines Assets, gepflegte Versionen und Versionen am Ende ihres Lebenszyklus werden nie archiviert. Produkte können eigene Schwellen festlegen.",
+      "mode": "Modus",
+      "modes": {
+        "dry_run": {
+          "label": "Probelauf",
+          "description": "Der Job zählt nur, was er archivieren würde (unten). Die Voreinstellung, bis Sie entscheiden."
+        },
+        "enabled": {
+          "label": "Aktiviert",
+          "description": "Der Job archiviert veraltete Versionen, höchstens 5.000 pro Lauf. Jede steht im Audit-Log."
+        },
+        "disabled": {
+          "label": "Deaktiviert",
+          "description": "Der Job tut nichts."
+        }
+      },
+      "branchDays": "Branch-Versionen: Tage ohne Scan",
+      "releaseDays": "Release-Versionen: Tage ohne Scan",
+      "daysHint": "0 archiviert nie; höchstens {{max}}.",
+      "enableWarning": "Prüfen Sie die Versionen unten, bevor Sie speichern: Sie werden innerhalb einer Stunde archiviert, und ihre Findings zählen nicht mehr in Dashboards und SLAs.",
+      "saved": "Die Einstellung wurde gespeichert.",
+      "asset": "Asset",
+      "lastScan": "Letzter Scan",
+      "neverScanned": "nie gescannt",
+      "threshold": "Schwelle",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "never": "nie",
+      "instanceValue": "{{value}} (Instanzeinstellung)",
+      "automatic": "automatisch archiviert",
+      "preview": {
+        "title": "Was der Job jetzt archivieren würde",
+        "noRun": "Der Job ist noch nicht gelaufen.",
+        "lastRun": {
+          "dry_run": "Letzter Lauf (Probelauf): {{stale}} veraltete Versionen, keine archiviert.",
+          "enabled": "Letzter Lauf: {{stale}} veraltete Versionen, {{archived}} archiviert, {{remaining}} für den nächsten Lauf übrig."
+        },
+        "disabled": "Die Archivierung ist deaktiviert.",
+        "none": "Keine Version ist veraltet.",
+        "nextDryRun_one": "{{count}} Version ist veraltet und würde archiviert, sobald der Job aktiviert ist. Die ersten {{shown}}:",
+        "nextDryRun_other": "{{count}} Versionen sind veraltet und würden archiviert, sobald der Job aktiviert ist. Die ersten {{shown}}:",
+        "nextEnabled_one": "{{count}} Version ist veraltet und wird beim nächsten Lauf archiviert. Die ersten {{shown}}:",
+        "nextEnabled_other": "{{count}} Versionen sind veraltet und werden beim nächsten Lauf archiviert. Die ersten {{shown}}:"
+      },
+      "productTitle": "Archivierung von Versionen",
+      "productIntro": "Aktive Versionen, die so lange keinen Scan hatten, werden automatisch archiviert; ihre Findings zählen nicht mehr in Dashboards und SLAs, bis ein neuer Scan kommt. Die Standardversion jedes Assets wird nie archiviert.",
+      "instanceMode": {
+        "dry_run": "Die Instanz führt die Archivierung als Probelauf aus: Noch wird nichts archiviert.",
+        "disabled": "Die Archivierung ist für die Instanz deaktiviert."
+      },
+      "change": "Ändern",
+      "useInstance": "Instanzeinstellung verwenden",
+      "ownDays": "Tage ohne Scan"
+    }
+  },
+  "scans": {
+    "title": "Scans",
+    "intro": "Hochgeladene Scan-Berichte und das Ergebnis ihres Imports, neueste zuerst. CI-Pipelines laden mit triagexctl hoch.",
+    "productIntro": "In dieses Produkt hochgeladene Berichte. Jeder Import aktualisiert die Findings des gescannten Assets und der Version.",
+    "scanTitle": "Scan {{id}}",
+    "empty": "Keine Scans gefunden.",
+    "allProducts": "Alle Produkte",
+    "allStatuses": "Alle",
+    "fromReport": "Aus dem Bericht",
+    "uploadReport": "Bericht hochladen",
+    "upload": "Hochladen",
+    "uploading": "Wird hochgeladen…",
+    "download": "Herunterladen",
+    "compressed": "gzip",
+    "reportDeleted": "Durch die Aufbewahrungsrichtlinie gelöscht am",
+    "reportDeletedSecrets": "Gelöscht, weil er Geheimnisse enthielt, am",
+    "containsSecrets": "Enthält Geheimnisse",
+    "sensitive": {
+      "contains_secrets": "Der Bericht enthält Geheimnisse: Nur Sicherheitsrollen können ihn herunterladen.",
+      "unknown": "Der Inhalt des Berichts ist noch nicht bekannt: Nur Sicherheitsrollen können ihn herunterladen."
+    },
+    "processingNotice": "Der Bericht wird verarbeitet. Diese Seite aktualisiert sich automatisch.",
+    "supersededNotice": "Ein neuerer Upload desselben Tools für dieselbe Version wurde zuerst angewendet; dieser Scan hat nichts geändert.",
+    "noTarget": "Kein Ziel importiert",
+    "noTargetNotice": "Keines der Scan-Ziele im Bericht ist ein Asset dieses Produkts, daher wurde nichts importiert oder geschlossen.",
+    "burpCleanHosts": "Burp-Suite-Berichte enthalten nur Issues: Ein Host ohne Issues fehlt im Bericht, daher bleiben seine Findings offen. Um die Findings eines Hosts zu schließen, laden Sie seinen Bericht mit genanntem Asset hoch.",
+    "failed": "Die Verarbeitung ist fehlgeschlagen.",
+    "noChanges": "Es wurden keine Findings geändert.",
+    "results_one": "Ergebnis: {{count}} Finding",
+    "results_other": "Ergebnis: {{count}} Findings",
+    "assetCreated": "Der Import hat das Asset angelegt.",
+    "versionCreated": "Der Import hat die Version angelegt.",
+    "versionReactivated": "Der Import hat die archivierte Version wieder aktiviert.",
+    "bySeverity": "Nach Schweregrad",
+    "byKind": "Nach Art",
+    "targets": "Scan-Ziele im Bericht",
+    "targetCount_one": "{{count}} Scan-Ziel",
+    "targetCount_other": "{{count}} Scan-Ziele",
+    "applied": {
+      "title_one": "In {{count}} Asset importiert",
+      "title_other": "In {{count}} Assets importiert",
+      "applied": "Angewendet",
+      "superseded": "Überholt",
+      "partial": "Angewendet, teilweise: nichts behoben"
+    },
+    "warnings": {
+      "credentialed_checks_failed": "Authentifizierte Prüfungen auf {{asset}} sind fehlgeschlagen: Lokale Prüfungen liefen nicht, daher wurde dort nichts als behoben markiert; der Host kann sauberer wirken, als er ist.",
+      "unknown_target": "Unbekanntes Ziel {{asset}}: Es ist kein Asset dieses Produkts, und Berichte mit mehreren Zielen legen keine Assets an, daher wurden seine Findings übersprungen. Nennen Sie das Asset beim Hochladen oder legen Sie es im Produkt an.",
+      "moreUnknown_one": "… und {{count}} weiteres unbekanntes Ziel.",
+      "moreUnknown_other": "… und {{count}} weitere unbekannte Ziele."
+    },
+    "changesShort": "{{new}} neu, {{reopened}} wieder geöffnet, {{mitigated}} behoben",
+    "fields": {
+      "uploadedAt": "Hochgeladen",
+      "status": "Status",
+      "product": "Produkt",
+      "target": "Asset",
+      "requested": "Beim Upload angegeben",
+      "tool": "Tool",
+      "format": "Format",
+      "mode": "Modus",
+      "findings": "Findings",
+      "uploader": "Hochgeladen von",
+      "startedAt": "Gestartet",
+      "finishedAt": "Beendet",
+      "report": "Bericht",
+      "file": "Berichtsdatei",
+      "assetType": "Asset-Typ",
+      "asset": "Asset",
+      "version": "Version",
+      "versionKind": "Versionsart",
+      "full": "Vollständiger Scan",
+      "codeowners": "CODEOWNERS-Datei"
+    },
+    "hints": {
+      "file": "Der Bericht, wie ihn das Tool geschrieben hat, optional gzip-komprimiert.",
+      "target": "Überlassen Sie es dem Bericht, außer er nennt das Asset nicht, z. B. bei SARIF-Ergebnissen eines Repositorys.",
+      "version": "Branch, Tag oder Release, z. B. main. Standard ist, was der Bericht nennt, sonst die Standardversion des Assets.",
+      "full": "Der Bericht deckt alles ab, was seine Tools in dieser Version prüfen: Findings dieser Tools, die er nicht mehr enthält, werden als behoben markiert. Erfordert die Berechtigung, Findings zu bewerten.",
+      "codeowners": "Die CODEOWNERS-Datei des Repositorys: weist neue Findings ohne Zuständige ihren Ownern zu, nach den Zuweisungsregeln des Produkts. Höchstens 64 KiB."
+    },
+    "status": {
+      "queued": "In der Warteschlange",
+      "processing": "In Verarbeitung",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "superseded": "Überholt"
+    },
+    "format": {
+      "sarif": "SARIF",
+      "trivy": "Trivy-JSON",
+      "zap-json": "ZAP-JSON",
+      "zap-xml": "ZAP-XML",
+      "burp-xml": "Burp-Suite-XML",
+      "nessus": "Nessus",
+      "cyclonedx": "CycloneDX-SBOM",
+      "spdx": "SPDX-SBOM",
+      "manual": "Manuell"
+    },
+    "mode": {
+      "full": "Vollständig: im Bericht fehlende Findings werden als behoben markiert",
+      "partial": "Teilweise: keine Findings werden als behoben markiert"
+    },
+    "changes": {
+      "title": "Änderungen",
+      "new": "Neu",
+      "reopened": "Wieder geöffnet",
+      "unchanged": "Unverändert",
+      "mitigated": "Behoben",
+      "duplicates": "Duplikate im Bericht",
+      "held": "Zur Bestätigung zurückgehalten",
+      "assigned": "Per Regel zugewiesen"
+    },
+    "severity": {
+      "critical": "Kritisch",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig",
+      "info": "Info",
+      "unknown": "Unbekannt"
+    },
+    "kind": {
+      "vulnerability": "Schwachstellen",
+      "weakness": "Schwächen",
+      "misconfiguration": "Fehlkonfigurationen",
+      "secret": "Secrets",
+      "license": "Lizenzen"
+    },
+    "skipped": {
+      "title": "Nicht importiert",
+      "not_failing": "Bestandene Prüfungen",
+      "suppressed": "Im Bericht unterdrückt",
+      "license": "Lizenzergebnisse",
+      "informational": "Informativ (Nessus)",
+      "other_target": "Andere Scan-Ziele",
+      "not_a_package": "Keine Pakete (Anwendungen, Dateien, Container)"
+    },
+    "errorCodes": {
+      "invalid_json": "Der Bericht ist kein gültiges JSON.",
+      "invalid_report": "Der Bericht entspricht nicht seinem Format.",
+      "unsupported_report": "Diese Art von Bericht wird nicht unterstützt.",
+      "parser_failure": "Der Bericht konnte wegen eines internen Fehlers nicht gelesen werden.",
+      "invalid_gzip": "Der Bericht ist kein gültiges gzip.",
+      "report_too_large": "Der entpackte Bericht ist größer, als der Server annimmt.",
+      "too_many_findings": "Der Bericht enthält mehr Findings, als der Server in einem Scan annimmt.",
+      "report_missing": "Die gespeicherte Berichtsdatei fehlt.",
+      "unsupported_format": "Das Berichtsformat wird nicht unterstützt.",
+      "processing_failed": "Die Verarbeitung ist wegen eines internen Fehlers fehlgeschlagen. Laden Sie den Bericht später erneut hoch.",
+      "no_asset": "Weder der Upload noch der Bericht nennt das gescannte Asset. Geben Sie Asset-Typ und Bezeichner an.",
+      "invalid_target": "Die im Bericht genannte Version ist kein gültiger Versionsname. Geben Sie die Version beim Upload an.",
+      "asset_not_found": "Das Asset existiert nicht und dieses Produkt erlaubt Importen nicht, Assets anzulegen.",
+      "asset_archived": "Das Asset ist archiviert.",
+      "product_archived": "Das Produkt oder sein Team ist archiviert.",
+      "not_versioned": "Assets dieses Typs haben nur eine Version; geben Sie keine Version an.",
+      "limit_reached": "Der Import würde ein Asset oder eine Version über die Limits dieser Instanz hinaus anlegen. Archivieren oder löschen Sie zuerst ungenutzte.",
+      "invalid_xml": "Der Bericht ist kein wohlgeformtes XML.",
+      "element_too_large": "Ein Element des Berichts ist größer, als der Server annimmt (16 MiB).",
+      "too_many_targets": "Der Bericht umfasst mehr Scan-Ziele (Hosts oder Webanwendungen), als der Server in einem Scan annimmt.",
+      "target_not_in_report": "Das beim Upload genannte Asset ist keines der Scan-Ziele im Bericht. Laden Sie ohne Asset hoch, um alle zu importieren.",
+      "too_many_components": "Die SBOM enthält mehr Komponenten, als der Server in einem Dokument annimmt (100.000)."
+    },
+    "uploadErrors": {
+      "asset_not_found": "Das Asset existiert nicht und dieses Produkt erlaubt Importen nicht, Assets anzulegen. Legen Sie das Asset zuerst an.",
+      "archived": "Das Produkt oder Asset ist archiviert und nimmt keine Uploads an.",
+      "parent_archived": "Das Team dieses Produkts ist archiviert.",
+      "invalid": "Der Wert von „{{field}}“ ist ungültig.",
+      "forbidden": "Sie dürfen keine Scans in dieses Produkt hochladen.",
+      "notFound": "Dieses Produkt existiert nicht mehr.",
+      "tooLarge": "Der Bericht ist größer, als der Server annimmt.",
+      "generic": "Der Bericht konnte nicht hochgeladen werden. Bitte versuchen Sie es später erneut.",
+      "full_scan": "Für einen vollständigen Scan brauchen Sie die Berechtigung, Findings dieses Produkts zu bewerten. Laden Sie einen Teilscan hoch oder lassen Sie die Pipeline mit ihrem Token hochladen.",
+      "quota_exceeded": "Die gespeicherten Berichte dieses Produkts würden sein Kontingent überschreiten. Alte Berichte löscht die Aufbewahrungsrichtlinie; ein Security Lead kann das Kontingent erhöhen.",
+      "queue_full": "Zu viele Scans dieses Produkts warten auf die Verarbeitung. Versuchen Sie es in einer Minute noch einmal.",
+      "too_many_uploads": "Sie laden bereits mehrere Berichte hoch. Warten Sie, bis sie fertig sind.",
+      "busy": "Gerade wird ein anderer Upload in dieses Produkt gespeichert. Versuchen Sie es gleich noch einmal."
+    },
+    "viaToken": "über Token „{{name}}“",
+    "held": {
+      "badge": "Behebungen zurückgehalten",
+      "notice_one": "Dieser Scan hätte {{count}} Finding auf einmal als behoben markiert, mehr als die Freigaberichtlinie für üblich hält. Es bleibt offen, bis eine zweite Person die Behebung bestätigt; bis dahin besteht der Scan sein Quality Gate nicht.",
+      "notice_other": "Dieser Scan hätte {{count}} Findings auf einmal als behoben markiert, mehr als die Freigaberichtlinie für üblich hält. Sie bleiben offen, bis eine zweite Person die Behebungen bestätigt; bis dahin besteht der Scan sein Quality Gate nicht.",
+      "ownUpload": "Sie haben diesen Scan hochgeladen: Jemand anderes muss seine Behebungen bestätigen oder verwerfen.",
+      "confirm_one": "{{count}} Behebung bestätigen",
+      "confirm_other": "{{count}} Behebungen bestätigen",
+      "discard": "Verwerfen",
+      "confirmDiscard": "Die Findings offen lassen? Der Scan besteht sein Quality Gate weiterhin nicht.",
+      "confirmDiscardYes": "Ja, verwerfen",
+      "by": "von",
+      "resolved": {
+        "confirmed": "Die zurückgehaltenen Behebungen wurden bestätigt und angewendet",
+        "discarded": "Die zurückgehaltenen Behebungen wurden verworfen: Die Findings blieben offen",
+        "void": "Die zurückgehaltenen Behebungen gelten nicht mehr: Ein neuerer Scan desselben Tools und derselben Version hat entschieden"
+      },
+      "errors": {
+        "own_upload": "Wer einen Scan hochgeladen hat, kann seine Behebungen nicht bestätigen oder verwerfen.",
+        "forbidden": "Sie dürfen die Behebungen dieses Scans nicht bestätigen oder verwerfen.",
+        "not_held": "Es wartet nichts mehr: Die Behebungen wurden inzwischen bestätigt oder verworfen, oder ein neuerer Scan hat entschieden.",
+        "import_running": "Ein Scan desselben Assets wird gerade importiert. Versuchen Sie es gleich noch einmal.",
+        "generic": "Die Änderung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+      }
+    },
+    "mitigations": {
+      "title": {
+        "mitigated": "Von diesem Scan behobene Findings",
+        "held": "Zur Bestätigung zurückgehaltene Findings"
+      },
+      "empty": "Keine.",
+      "finding": "Finding",
+      "severity": "Schweregrad",
+      "status": "Aktueller Status",
+      "confirmedBy": "Bestätigt von"
+    },
+    "assignmentSkipped": "Bei der Zuweisung übersprungene Owner ({{count}}): {{owners}}",
+    "codeownersInvalid": "Die CODEOWNERS-Datei hat {{count}} ungültige Zeilen, die übersprungen wurden."
+  },
+  "findings": {
+    "title": "Findings",
+    "intro": "Findings der Produkte, die Sie sehen dürfen, über Tools und Scans hinweg dedupliziert. Standardmäßig zeigt die Liste, was noch Arbeit braucht: Findings, die in einer Version offen und dort neu oder bestätigt sind; die schwersten oben.",
+    "empty": "Es gibt noch keine Findings.",
+    "noMatches": "Keine Findings entsprechen dem Filter.",
+    "invalidFilter": "Der Filter kann nicht verwendet werden. Suchen Sie nach einer Schwachstellen-ID, einer Paket-URL oder einem Wort mit mindestens drei Buchstaben.",
+    "queryTimeout": "Die Suche hat zu lange gedauert und wurde abgebrochen. Schränken Sie sie ein, z. B. auf ein Produkt, einen Schweregrad oder einen längeren Suchbegriff.",
+    "searchBusy": "Gerade laufen zu viele Titelsuchen gleichzeitig. Versuchen Sie es gleich noch einmal.",
+    "openFullList": "In der Findings-Liste öffnen",
+    "searchPlaceholder": "CVE, Paket-URL oder Wörter",
+    "toolPlaceholder": "Genauer Name, z. B. Trivy",
+    "allTeams": "Alle Teams",
+    "allProducts": "Alle Produkte",
+    "allVersions": "Alle Versionen",
+    "allKinds": "Alle Arten",
+    "allFormats": "Alle Formate",
+    "anyStatus": "Offen oder behoben",
+    "resetFilters": "Filter zurücksetzen",
+    "openIn_one": "Offen in {{open}} von {{count}} Version",
+    "openIn_other": "Offen in {{open}} von {{count}} Versionen",
+    "reopened_one": "Einmal wieder geöffnet",
+    "reopened_other": "{{count}}-mal wieder geöffnet",
+    "scanNumber": "Scan {{id}}",
+    "scansIntro": "Der erste und der letzte Scan, die das Finding in jeder Version gemeldet haben, und der letzte Scan jedes Tools.",
+    "remediation": "Behebung",
+    "references": "Referenzen",
+    "cwes": "Schwächen",
+    "fields": {
+      "search": "Suche",
+      "team": "Team",
+      "product": "Produkt",
+      "asset": "Asset",
+      "version": "Version",
+      "versions": "Versionen",
+      "status": "Status",
+      "risk": "Risiko",
+      "severity": "Schweregrad",
+      "kind": "Art",
+      "format": "Format",
+      "tool": "Tool",
+      "sort": "Sortieren nach",
+      "title": "Finding",
+      "vulnerabilityId": "Schwachstelle",
+      "package": "Paket",
+      "rule": "Regel",
+      "cvss": "CVSS",
+      "confidence": "Konfidenz",
+      "firstSeen": "Zuerst gesehen",
+      "lastSeen": "Zuletzt gesehen",
+      "sla": "SLA",
+      "due": "Fällig",
+      "statusChanged": "Behoben / wieder geöffnet",
+      "scans": "Scans",
+      "triage": "Triage-Status",
+      "assignee": "Zuständig",
+      "justification": "Begründung",
+      "expiresAt": "Akzeptiert bis",
+      "duplicateOf": "Ursprüngliches Finding",
+      "versionScope": "Gilt für",
+      "severityOverride": "Überschriebener Schweregrad",
+      "comment": "Kommentar",
+      "reason": "Begründung",
+      "fix": "Fix",
+      "attachments": "Anhänge"
+    },
+    "severity": {
+      "critical": "Kritisch",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig",
+      "info": "Info",
+      "unknown": "Unbekannt"
+    },
+    "severitySource": {
+      "parser": "Bewertung des Tools",
+      "cvss": "aus dem CVSS-Score",
+      "override": "von einer Person festgelegt"
+    },
+    "status": {
+      "open": "Offen",
+      "mitigated": "Behoben"
+    },
+    "kind": {
+      "vulnerability": "Schwachstellen",
+      "weakness": "Schwächen",
+      "misconfiguration": "Fehlkonfigurationen",
+      "secret": "Geheimnisse",
+      "license": "Lizenzen"
+    },
+    "kindOne": {
+      "vulnerability": "Schwachstelle",
+      "weakness": "Schwäche",
+      "misconfiguration": "Fehlkonfiguration",
+      "secret": "Geheimnis",
+      "license": "Lizenz"
+    },
+    "confidence": {
+      "confirmed": "Bestätigt",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "sort": {
+      "-risk": "Risiko, höchstes zuerst",
+      "risk": "Risiko, niedrigstes zuerst",
+      "-severity": "Schweregrad, höchster zuerst",
+      "severity": "Schweregrad, niedrigster zuerst",
+      "-last_seen": "Zuletzt gesehen, neueste zuerst",
+      "last_seen": "Zuletzt gesehen, älteste zuerst",
+      "-first_seen": "Zuerst gesehen, neueste zuerst",
+      "first_seen": "Zuerst gesehen, älteste zuerst",
+      "-id": "Erstellt, neueste zuerst",
+      "id": "Erstellt, älteste zuerst",
+      "due": "Fälligkeit, früheste zuerst",
+      "-due": "Fälligkeit, späteste zuerst",
+      "-epss": "EPSS, höchster zuerst",
+      "epss": "EPSS, niedrigster zuerst"
+    },
+    "location": {
+      "path": "Datei",
+      "resource": "Ressource",
+      "package": "Paket",
+      "installedVersion": "Installierte Version",
+      "fixedVersions": "Behoben in",
+      "snippet": "Code",
+      "request": "Anfrage",
+      "parameter": "Parameter",
+      "port": "Port",
+      "evidence": "Nachweis"
+    },
+    "tabs": {
+      "label": "Details des Findings",
+      "details": "Details",
+      "sources_one": "{{count}} Tool",
+      "sources_other": "{{count}} Tools",
+      "versions_one": "{{count}} Version",
+      "versions_other": "{{count}} Versionen",
+      "scans_one": "{{count}} Scan",
+      "scans_other": "{{count}} Scans",
+      "activity": "Aktivität"
+    },
+    "anyTriage": "Jeder Triage-Status",
+    "activeTriage": "Braucht Arbeit",
+    "anyAssignee": "Beliebig oder niemand",
+    "assigneeFilter": {
+      "me": "Mir zugewiesen",
+      "none": "Nicht zugewiesen"
+    },
+    "triageMixed": "je nach Version verschieden",
+    "activeIn_one": "Braucht Arbeit in {{active}} von {{count}} Version",
+    "activeIn_other": "Braucht Arbeit in {{active}} von {{count}} Versionen",
+    "unassigned": "Nicht zugewiesen",
+    "userDisabled": "deaktiviert",
+    "triageHeading": "Triage",
+    "decisionsHeading": "Geltende Entscheidungen",
+    "inVersions": "in {{versions}}",
+    "until": "bis",
+    "duplicateOfLabel": "Duplikat von",
+    "duplicateHint": "Die ID des ursprünglichen Findings (in seiner Adresse, /findings/ID): ein anderes Finding desselben Produkts, das selbst kein Duplikat ist.",
+    "resolvedSeverity": "Von den Tools gemeldeter Schweregrad: {{severity}}",
+    "assigneeSearch": "Nach Namen suchen",
+    "noAssignable": "Niemand, der dieses Finding sehen darf, passt dazu.",
+    "addComment": "Kommentar hinzufügen",
+    "commentDeleted": "Dieser Kommentar wurde gelöscht.",
+    "edited": "Bearbeitet",
+    "previousText": "Vorheriger Text",
+    "noActivity": "Bisher ist nichts passiert.",
+    "triage": {
+      "new": "Neu",
+      "confirmed": "Bestätigt",
+      "false_positive": "Fehlalarm",
+      "risk_accepted": "Risiko akzeptiert",
+      "not_applicable": "Nicht zutreffend",
+      "duplicate": "Duplikat"
+    },
+    "triageHint": {
+      "confirmed": "Das Finding ist echt und muss behoben werden.",
+      "false_positive": "Das Tool irrt sich: Das Finding ist nicht echt. Begründen Sie, warum.",
+      "risk_accepted": "Das Finding ist echt, wird aber vorerst nicht behoben. Wenn die Akzeptanz abläuft, braucht es wieder Arbeit.",
+      "not_applicable": "Das Finding ist echt, spielt hier aber keine Rolle, z. B. weil der Code nicht ausgeliefert wird.",
+      "duplicate": "Ein anderes Finding beschreibt dasselbe Problem; das gilt für alle Versionen."
+    },
+    "versionScope": {
+      "all": "Alle Versionen, auch später gescannte",
+      "versions": "Nur einige Versionen"
+    },
+    "actions": {
+      "decide": "Triage-Status ändern",
+      "saveDecision": "Entscheidung speichern",
+      "assign": "Zuweisen",
+      "reassign": "Neu zuweisen",
+      "unassign": "Zuweisung entfernen",
+      "overrideSeverity": "Schweregrad überschreiben",
+      "saveOverride": "Schweregrad speichern",
+      "removeOverride": "Überschreibung entfernen",
+      "comment": "Kommentieren"
+    },
+    "events": {
+      "decided": "hat den Triage-Status auf {{state}} gesetzt",
+      "byApproval": "durch Genehmigung eines Vorschlags",
+      "proposedState": "hat vorgeschlagen, den Triage-Status auf {{state}} zu setzen",
+      "proposedSeverity": "hat vorgeschlagen, den Schweregrad auf {{severity}} zu setzen",
+      "proposedRemoval": "hat vorgeschlagen, die Überschreibung des Schweregrads zu entfernen",
+      "proposalRejected": "hat den Vorschlag abgelehnt",
+      "proposalWithdrawn": "hat den Vorschlag zurückgezogen",
+      "proposalSuperseded": "hat den offenen Vorschlag durch eine direkte Änderung gegenstandslos gemacht",
+      "expired": "hat die Risikoakzeptanz beendet: Sie ist abgelaufen",
+      "overrideSet": "hat den Schweregrad auf {{severity}} gesetzt",
+      "overrideRemoved": "hat die Überschreibung des Schweregrads entfernt",
+      "assigned": "hat das Finding {{name}} zugewiesen",
+      "unassigned": "hat die Zuweisung entfernt",
+      "commented": "hat kommentiert",
+      "commentEdited": "hat einen Kommentar bearbeitet",
+      "commentDeleted": "hat einen Kommentar gelöscht",
+      "mitigated": "In {{version}} nicht mehr gefunden",
+      "reopened": "In {{version}} wieder gefunden",
+      "system": "TriageX",
+      "import": "Import:",
+      "mitigatedConfirmed": "hat bestätigt, dass es in {{version}} nicht mehr gefunden wird",
+      "mitigatedLicensePolicy": "In {{version}} nicht mehr gemeldet: Die Lizenzrichtlinie wurde geändert",
+      "reopenedLicensePolicy": "In {{version}} wieder gemeldet: Die Lizenzrichtlinie wurde geändert",
+      "byRule": "per Regel {{pattern}}",
+      "byCodeowners": "per CODEOWNERS {{pattern}}",
+      "attachmentDeleted": "hat den Anhang {{name}} entfernt",
+      "attachmentPurged": "hat den Anhang {{name}} gelöscht (Bereinigung)",
+      "manualEdited": "hat den Befund bearbeitet",
+      "manualEditedSeverity": "hat den Befund bearbeitet: Schweregrad {{from}} → {{to}}",
+      "retestedFixed": "Nachtest in {{version}}: behoben",
+      "retestedPresent": "Nachtest in {{version}}: weiterhin vorhanden"
+    },
+    "errors": {
+      "generic": "Die Änderung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "stale": "Jemand anderes hat das Finding inzwischen geändert. Es wurde neu geladen: Prüfen Sie es und versuchen Sie es erneut.",
+      "proposalPending": "Für dieses Finding wartet bereits ein anderer Vorschlag auf Genehmigung.",
+      "proposalResolved": "Der Vorschlag wurde inzwischen genehmigt, abgelehnt, zurückgezogen oder gegenstandslos.",
+      "commentLimit": "Dieses Finding hat die höchste Zahl an Kommentaren erreicht.",
+      "invalid": "{{field}} ist ungültig.",
+      "expiresAt": "Es muss in der Zukunft und innerhalb der Grenze der Freigaberichtlinie für den Schweregrad des Findings liegen.",
+      "forbidden": "Sie dürfen diese Änderung nicht vornehmen.",
+      "notFound": "Das Finding oder der Kommentar existiert nicht mehr."
+    },
+    "replacesVersionDecisions": "Diese Entscheidung gilt für alle Versionen und ersetzt die Entscheidungen für einzelne Versionen.",
+    "mitigatedBy": "durch",
+    "confirmedBy": "bestätigt von",
+    "filters": {
+      "counted": "Nur gezählte Versionen (aktiv und gepflegt)",
+      "seenFrom": "Zuerst gesehen seit {{date}}",
+      "mitigatedFrom": "Behoben seit {{date}}",
+      "remove": "Filter entfernen: {{filter}}",
+      "package": "Paket {{package}}",
+      "rule": "Regel: {{rule}}",
+      "productTag": "Produkt-Tag: {{tag}}"
+    },
+    "export": {
+      "csv": "Als CSV exportieren",
+      "json": "Als JSON exportieren",
+      "running": "Wird exportiert …",
+      "label": "Die Findings exportieren, die den Filtern entsprechen",
+      "scopeNote": "Exporte enthalten nur Findings der Produkte, die Sie exportieren dürfen.",
+      "tooLarge": "Der Export umfasst mehr als {{max}} Findings. Schränken Sie die Filter ein und versuchen Sie es erneut.",
+      "busy": "Ein Export von Ihnen läuft noch, oder der Server führt bereits so viele aus, wie er erlaubt. Versuchen Sie es gleich noch einmal.",
+      "queryTimeout": "Das Zählen der Findings hat zu lange gedauert. Schränken Sie die Filter ein und versuchen Sie es erneut.",
+      "failed": "Der Export ist fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "groups": {
+      "toggle": "Nach Regel gruppieren",
+      "severity": "Höchster Schweregrad",
+      "rule": "Regel",
+      "tool": "Tool",
+      "findings": "Findings",
+      "assets": "Assets",
+      "truncated": "Nur die ersten 500 Gruppen werden angezeigt. Schränken Sie die Filter ein, um die übrigen zu sehen.",
+      "needsProduct": "Die Gruppierung nach Regel funktioniert innerhalb eines Produkts. Wählen Sie in den Filtern ein Produkt (oder ein Asset oder eine Version)."
+    },
+    "allEnvironments": "Alle Umgebungen",
+    "allExposures": "Alle Expositionen"
+  },
+  "proposals": {
+    "title": "Triage-Vorschläge",
+    "tabs": {
+      "review": "Zu prüfen",
+      "mine": "Meine Vorschläge",
+      "held": "Zurückgehaltene Scans"
+    },
+    "intro": {
+      "review": "Vorschläge anderer, die auf Genehmigung warten, die neuesten zuerst. Vorschläge oberhalb der Grenzen Ihrer Rolle werden ohne Aktionen angezeigt.",
+      "mine": "Änderungen, die Sie vorgeschlagen haben, und was daraus wurde, die neuesten zuerst.",
+      "held": "Scans, deren Behebungen für die Freigaberichtlinie ungewöhnlich waren, z. B. ein leerer Bericht, der alle Findings eines Tools schließen würde. Öffnen Sie einen Scan, um seine Findings zu prüfen und die Behebungen zu bestätigen oder zu verwerfen; über eigene Scans entscheidet niemand selbst."
+    },
+    "empty": {
+      "review": "Keine Vorschläge warten auf Sie.",
+      "mine": "Sie haben keine Vorschläge.",
+      "held": "Keine Scans warten auf Bestätigung."
+    },
+    "fields": {
+      "status": "Status"
+    },
+    "anyStatus": "Jeder Status",
+    "status": {
+      "pending": "Offen",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt",
+      "withdrawn": "Zurückgezogen",
+      "superseded": "Gegenstandslos"
+    },
+    "resolvedBy": {
+      "pending": "Offen",
+      "approved": "Genehmigt von",
+      "rejected": "Abgelehnt von",
+      "withdrawn": "Zurückgezogen von",
+      "superseded": "Durch eine direkte Änderung gegenstandslos"
+    },
+    "pendingHeading": "Wartet auf Genehmigung",
+    "pendingMarker": "Vorschlag offen",
+    "proposesState": "Triage-Status setzen auf",
+    "proposesSeverity": "Schweregrad setzen auf",
+    "proposesRemoval": "Überschreibung des Schweregrads entfernen",
+    "proposedBy": "Vorgeschlagen von",
+    "approvedBy": "genehmigt von",
+    "cannotApprove": "Die Genehmigung dieses Vorschlags liegt oberhalb der Grenzen Ihrer Rolle.",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "withdraw": "Zurückziehen",
+    "confirmWithdraw": "Vorschlag zurückziehen?",
+    "confirmWithdrawYes": "Ja, zurückziehen",
+    "reasonHint": "Die vorschlagende Person sieht sie in ihren Vorschlägen.",
+    "needsApproval": "{{label}} (Genehmigung nötig)",
+    "proposeNotice": "Die Freigaberichtlinie verlangt, dass eine zweite Person diese Änderung genehmigt. Sie wird mit der Genehmigung wirksam.",
+    "alreadyPending": "Diese Änderung braucht eine Genehmigung, aber ein anderer Vorschlag wartet bereits. Warten Sie ihn ab oder bitten Sie darum, ihn zurückzuziehen.",
+    "supersedeNotice": "Ein Vorschlag wartet auf Genehmigung: Diese Änderung macht ihn gegenstandslos.",
+    "riskLimit_one": "Die Freigaberichtlinie erlaubt für Findings mit Schweregrad {{severity}} höchstens {{count}} Tag.",
+    "riskLimit_other": "Die Freigaberichtlinie erlaubt für Findings mit Schweregrad {{severity}} höchstens {{count}} Tage.",
+    "actions": {
+      "proposeDecision": "Entscheidung vorschlagen",
+      "proposeOverride": "Überschreibung vorschlagen",
+      "proposeRemoval": "Entfernen vorschlagen"
+    }
+  },
+  "bulk": {
+    "label": "Aktionen für die ausgewählten Findings",
+    "selected_one": "{{count}} Finding ausgewählt",
+    "selected_other": "{{count}} Findings ausgewählt",
+    "selectAll": "Alle geladenen Findings auswählen",
+    "selectFinding": "„{{title}}“ auswählen",
+    "decide": "Triage-Status ändern",
+    "assign": "Zuweisen",
+    "comment": "Kommentieren",
+    "clear": "Auswahl aufheben",
+    "tooMany": "Wählen Sie höchstens {{max}} Findings für eine Aktion aus.",
+    "autoNotice": "Die Entscheidung gilt für alle Versionen. Wo die Freigaberichtlinie eine zweite Person verlangt, wird sie stattdessen zur Freigabe vorgeschlagen. Jedes Finding wird einzeln geprüft.",
+    "riskLimit": "Die Freigaberichtlinie kann für manche Schweregrade weniger erlauben; Findings über ihrer Grenze werden gemeldet und nicht geändert.",
+    "assignHint": "Personen, die das erste ausgewählte Finding sehen. Findings, die die Person nicht sieht, werden gemeldet und nicht geändert.",
+    "commentHint": "Der Kommentar wird zu jedem ausgewählten Finding hinzugefügt.",
+    "decideSubmit_one": "Für {{count}} Finding entscheiden",
+    "decideSubmit_other": "Für {{count}} Findings entscheiden",
+    "assignSubmit_one": "{{count}} Finding zuweisen",
+    "assignSubmit_other": "{{count}} Findings zuweisen",
+    "commentSubmit_one": "{{count}} Finding kommentieren",
+    "commentSubmit_other": "{{count}} Findings kommentieren",
+    "notChanged": "Nicht geändert",
+    "staySelected": "Diese Findings bleiben ausgewählt, damit Sie es erneut versuchen können.",
+    "outcome": {
+      "applied": "Geändert.",
+      "proposed": "Zur Freigabe vorgeschlagen.",
+      "unchanged": "Bereits so.",
+      "forbidden": "Nicht erlaubt.",
+      "conflict": "Inzwischen von jemand anderem geändert.",
+      "invalid": "Nicht gültig.",
+      "not_found": "Existiert nicht mehr."
+    },
+    "counts": {
+      "applied_one": "{{count}} geändert",
+      "applied_other": "{{count}} geändert",
+      "proposed_one": "{{count}} zur Freigabe vorgeschlagen",
+      "proposed_other": "{{count}} zur Freigabe vorgeschlagen",
+      "unchanged_one": "{{count}} bereits so",
+      "unchanged_other": "{{count}} bereits so",
+      "forbidden_one": "{{count}} nicht erlaubt",
+      "forbidden_other": "{{count}} nicht erlaubt",
+      "conflict_one": "{{count}} inzwischen geändert",
+      "conflict_other": "{{count}} inzwischen geändert",
+      "invalid_one": "{{count}} nicht gültig",
+      "invalid_other": "{{count}} nicht gültig",
+      "not_found_one": "{{count}} existiert nicht mehr",
+      "not_found_other": "{{count}} existieren nicht mehr"
+    }
+  },
+  "savedFilters": {
+    "label": "Gespeicherte Filter",
+    "choose": "Filter wählen",
+    "none": "Keine gespeicherten Filter",
+    "save": "Filter speichern",
+    "manage": "Verwalten",
+    "saveTitle": "Aktuellen Filter speichern",
+    "manageTitle": "Gespeicherte Filter",
+    "name": "Name",
+    "rename": "Umbenennen",
+    "replace": "Aktuellen Filter übernehmen",
+    "everything": "Alle Findings",
+    "errors": {
+      "nameTaken": "Hier gibt es bereits einen Filter mit diesem Namen.",
+      "tooMany": "Diese Liste hat die Höchstzahl gespeicherter Filter erreicht. Löschen Sie zuerst einen.",
+      "invalid": "Der Filter kann nicht gespeichert werden.",
+      "notFound": "Der Filter existiert nicht mehr.",
+      "generic": "Die Änderung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "forbidden": "Sie dürfen die Filter hier nicht ändern."
+    },
+    "scope": {
+      "label": "Sichtbar für",
+      "personal": "Meine Filter",
+      "team": "Team {{team}}",
+      "instance": "Alle",
+      "sharedHint": "Geteilte Filter sind für alle in diesem Bereich sichtbar und können von allen geändert werden, die dort veröffentlichen dürfen. Sie zeigen nur die Findings, die die jeweilige Person sehen darf."
+    },
+    "createdBy": "erstellt von {{name}}",
+    "changedBy": "zuletzt geändert von {{name}}",
+    "copy": "In meine Filter kopieren",
+    "copied": "Kopiert"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "intro": "Tastenkürzel wirken, solange der Fokus nicht in einem Textfeld oder Dialog ist. Sie öffnen dieselben Formulare wie die Schaltflächen.",
+    "groups": {
+      "list": "Findings-Liste",
+      "triage": "Ausgewählte Findings oder die Finding-Seite",
+      "everywhere": "Überall"
+    },
+    "keys": {
+      "next": "Nächstes Finding",
+      "previous": "Vorheriges Finding",
+      "select": "Finding aus- oder abwählen",
+      "open": "Finding öffnen",
+      "search": "Suchen",
+      "selectAll": "Alle geladenen Findings auswählen",
+      "clear": "Auswahl aufheben",
+      "confirm": "Bestätigen",
+      "falsePositive": "False Positive",
+      "riskAccept": "Risiko akzeptieren",
+      "assign": "Zuweisen",
+      "comment": "Kommentieren",
+      "help": "Diese Hilfe anzeigen"
+    }
+  },
+  "policy": {
+    "productHeading": "Triage-Freigaberichtlinie",
+    "productIntro": "Welche Triage-Änderungen an den Findings dieses Produkts die Genehmigung einer zweiten Person brauchen und wie lange Risikoakzeptanzen dauern dürfen. Security Leads ändern sie.",
+    "instanceTitle": "Standard-Triage-Richtlinie",
+    "instanceIntro": "Gilt für jedes Produkt ohne eigene Richtlinie. Änderungen wirken sofort, auch für Vorschläge, die auf Genehmigung warten, und werden im Audit-Log protokolliert.",
+    "inherited": "Dieses Produkt verwendet die Standard-Triage-Richtlinie.",
+    "own": "Dieses Produkt hat eine eigene Richtlinie.",
+    "customize": "Anpassen",
+    "useDefault": "Standard verwenden",
+    "confirmUseDefault": "Die Richtlinie dieses Produkts entfernen und den Standard verwenden?",
+    "confirmUseDefaultYes": "Ja, Standard verwenden",
+    "updatedBy": "Zuletzt geändert von",
+    "saved": "Die Richtlinie wurde gespeichert.",
+    "rulesHeading": "Änderungen",
+    "rulesIntro": "Schweregrade sind der effektive Schweregrad des Findings; Unbekannt zählt als Kritisch. Das Bestätigen eines Findings braucht nie eine Genehmigung, und Security-Analysten und Security Leads wenden jede Änderung direkt an.",
+    "riskHeading": "Grenzen für Risikoakzeptanzen",
+    "riskIntro": "Wie viele Tage im Voraus eine Risikoakzeptanz ablaufen darf, nach Schweregrad. Security Leads dürfen sie bis zu {{max}} Tage überschreiten.",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "fieldOf": "{{field}}: {{change}}",
+    "fields": {
+      "change": "Änderung",
+      "mode": "Modus",
+      "selfService": "Team wendet an bis",
+      "champion": "Champion genehmigt bis"
+    },
+    "change": {
+      "false_positive": "False Positive",
+      "not_applicable": "Nicht zutreffend",
+      "risk_accepted": "Risiko akzeptiert",
+      "duplicate": "Duplikat",
+      "severity": "Überschreibung des Schweregrads"
+    },
+    "mode": {
+      "approval_required": "Genehmigung nötig",
+      "self_service": "Selbstbedienung",
+      "security_only": "Nur Security"
+    },
+    "modeHint": {
+      "approval_required": "Teamrollen schlagen die Änderung vor; ein Security Champion (bis zu seiner Grenze) oder Security-Analyst genehmigt sie",
+      "self_service": "Teamrollen wenden die Änderung bis zu einem Schweregrad selbst an, darüber schlagen sie sie vor",
+      "security_only": "nur Security-Analysten und Security Leads nehmen die Änderung vor; sonst kann niemand sie vorschlagen"
+    },
+    "threshold": {
+      "none": "Nichts",
+      "info": "Info",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "critical": "Kritisch"
+    },
+    "errors": {
+      "stale": "Jemand anderes hat die Richtlinie inzwischen geändert. Sie wurde neu geladen: Prüfen Sie sie und versuchen Sie es erneut.",
+      "invalid": "Die Richtlinie ist ungültig: {{detail}}",
+      "forbidden": "Sie dürfen die Triage-Richtlinie nicht ändern.",
+      "notFound": "Das Produkt existiert nicht mehr.",
+      "generic": "Die Richtlinie konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut."
+    },
+    "holdHeading": "Ungewöhnliche Behebungen",
+    "holdIntro": "Ein vollständiger Scan, der viele der offenen Findings seines Tools und seiner Version auf einmal als behoben markieren würde, wird zurückgehalten: Die Findings bleiben offen, bis eine zweite Person bestätigt. Beide Grenzen müssen erreicht sein.",
+    "holdEnabled": "Ungewöhnliche Behebungen zurückhalten",
+    "holdMinPercent": "Mindestens Prozent der offenen Findings",
+    "holdMinCount": "Mindestens Findings",
+    "holdRule": "Zurückgehalten, wenn ein Scan mindestens {{percent}} % und mindestens {{count}} der offenen Findings seines Tools und seiner Version als behoben markieren würde.",
+    "holdOff": "Aus: Jeder vollständige Scan markiert als behoben, was er nicht mehr meldet."
+  },
+  "sla": {
+    "anyStatus": "Jeder SLA-Status",
+    "status": {
+      "overdue": "Überfällig",
+      "due_soon": "Bald fällig",
+      "on_track": "Im Plan",
+      "none": "Keine Frist"
+    },
+    "detail": {
+      "noSLA": "Keine Frist: Die SLA-Richtlinie sieht für diesen Schweregrad und diese Kritikalität keine vor.",
+      "inactive": "Keine Frist, solange nichts zu tun ist",
+      "days_one": "{{count}} Tag ab dem ersten Auftreten",
+      "days_other": "{{count}} Tage ab dem ersten Auftreten",
+      "grace": "Nachfrist nach dem Ende einer Risikoakzeptanz"
+    },
+    "noSLA": "Kein SLA",
+    "productHeading": "SLA-Richtlinie",
+    "productIntro": "Wie viele Tage die Findings dieses Produkts ab ihrem ersten Auftreten bis zur Fälligkeit haben. Security Leads ändern sie.",
+    "instanceTitle": "SLA-Richtlinie",
+    "instanceIntro": "Gilt für alle Produkte ohne eigene Richtlinie. Nach einer Änderung werden die Fälligkeiten im Hintergrund neu berechnet; Änderungen werden im Audit-Log festgehalten.",
+    "inherited": "Dieses Produkt verwendet die SLA-Richtlinie der Instanz.",
+    "own": "Dieses Produkt hat eine eigene SLA-Richtlinie.",
+    "useInstance": "Richtlinie der Instanz verwenden",
+    "confirmUseInstance": "Die SLA-Richtlinie dieses Produkts entfernen und die Richtlinie der Instanz verwenden?",
+    "confirmUseInstanceYes": "Ja, Richtlinie der Instanz verwenden",
+    "saved": "Die SLA-Richtlinie wurde gespeichert.",
+    "recomputePending": "Die Fälligkeiten werden an die letzten Änderungen angepasst; Findings können einige Minuten lang noch die bisherigen Fälligkeiten zeigen.",
+    "matrixHeading": "Tage bis zur Fälligkeit",
+    "matrixIntro": "Zeilen sind der wirksame Schweregrad des Findings, Spalten die Kritikalität des Assets (die des Produkts, wenn das Asset sie erbt). Ein leeres Feld bedeutet keine Frist. Die Frist beginnt beim ersten Auftreten und wird nie zurückgesetzt.",
+    "severityCriticality": "Schweregrad \\ Kritikalität",
+    "cellLabel": "Tage für Schweregrad {{severity}}, Kritikalität {{criticality}}",
+    "periodsHeading": "Zeiträume",
+    "fields": {
+      "assessment": "Bewertungszeitraum (Tage)",
+      "grace": "Nachfrist (Tage)",
+      "warning": "Vorwarnzeit (Tage)"
+    },
+    "hints": {
+      "assessment": "Findings mit unbekanntem Schweregrad sind nach dem Bewertungszeitraum fällig; sobald bewertet, gelten die regulären Tage, weiterhin ab dem ersten Auftreten.",
+      "grace": "Endet eine Risikoakzeptanz (abgelaufen oder ersetzt) nach der regulären Fälligkeit, ist das Finding nach der Nachfrist fällig.",
+      "warning": "Findings sind in der Vorwarnzeit vor ihrer Fälligkeit „bald fällig“."
+    }
+  },
+  "access": {
+    "fields": {
+      "username": "Benutzername",
+      "displayName": "Name",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "initialPassword": "Anfangspasswort",
+      "newPassword": "Neues Passwort",
+      "user": "Benutzer",
+      "role": "Rolle",
+      "scope": "Geltungsbereich",
+      "lastLogin": "Letzte Anmeldung",
+      "lockedUntil": "Gesperrt bis",
+      "createdAt": "Angelegt",
+      "team": "Team",
+      "owner": "Eigentümer",
+      "tokenName": "Token-Name",
+      "expiresAt": "Läuft ab",
+      "lastUsed": "Zuletzt verwendet",
+      "mfa": "Zwei-Faktor",
+      "group": "Gruppe",
+      "subject": "Subject",
+      "issuer": "Identitätsanbieter",
+      "lastSSOLogin": "Letzte Single-Sign-on-Anmeldung"
+    },
+    "hints": {
+      "username": "2–64 Kleinbuchstaben, Ziffern, „.“, „_“ oder „-“. Kann später nicht geändert werden.",
+      "initialPassword": "Ein vorläufiges Passwort: Übermitteln Sie es über einen sicheren Kanal; der Benutzer muss es bei der ersten Anmeldung ändern."
+    },
+    "scope": {
+      "global": "Überall",
+      "team": "Team",
+      "product": "Produkt"
+    },
+    "roles": {
+      "instance_admin": "Instanzadministrator",
+      "security_lead": "Security Lead",
+      "security_analyst": "Security-Analyst",
+      "security_auditor": "Security-Auditor",
+      "security_champion": "Security Champion",
+      "team_owner": "Team-Owner",
+      "team_member": "Teammitglied",
+      "team_viewer": "Team-Betrachter",
+      "service_account": "Dienstkonto",
+      "service_account_reader": "Dienstkonto (Lesen)",
+      "security_tester": "Security-Tester"
+    },
+    "roleHints": {
+      "instance_admin": "Betreibt die Instanz: Benutzer, Rollen und Teams. Sieht den Katalog, kann ihn aber nicht ändern.",
+      "security_lead": "Leitet das Sicherheitsprogramm: verwaltet Teams und den Katalog, vergibt Security-Rollen und legt die Triage-Freigaberichtlinie fest.",
+      "security_analyst": "Bewertet Findings und pflegt den Katalog im Geltungsbereich.",
+      "security_auditor": "Lesezugriff für Audits im Geltungsbereich.",
+      "security_champion": "Sicherheitsansprechpartner eines Teams; genehmigt die Triage-Vorschläge des Teams innerhalb der Grenzen der Richtlinie.",
+      "team_owner": "Verwaltet die Produkte und Assets des Teams und vergibt die Teamrollen.",
+      "team_member": "Bearbeitet die Findings des Teams oder Produkts; schlägt Triage-Änderungen vor, die eine Genehmigung brauchen.",
+      "team_viewer": "Lesezugriff auf das Team oder Produkt.",
+      "service_account": "Maschinenzugriff für Pipelines und Integrationen: lädt Scans hoch und liest Katalog und Scan-Status im Geltungsbereich.",
+      "service_account_reader": "Maschinenzugriff für Pipelines mit Quality Gates: wie ein Dienstkonto, liest zusätzlich Findings im Geltungsbereich.",
+      "security_tester": "Erfasst Befunde von Hand und schreibt die Entwürfe der Assessments, die ihn nennen; kann nicht bewerten, veröffentlichen oder Berichte herunterladen."
+    },
+    "assignments": {
+      "title": "Rollen",
+      "yours": "Ihre Rollen",
+      "emptyUser": "Dieser Benutzer hat keine Rollen und sieht daher nichts.",
+      "emptyYours": "Sie haben noch keine Rollen. Bitten Sie einen Administrator oder Ihren Team-Owner um Zugriff.",
+      "grant": "Rolle vergeben",
+      "granting": "Wird vergeben…",
+      "revoke": "Entziehen",
+      "confirmRevoke": "Wirklich entziehen?",
+      "confirmRevokeYes": "Ja, entziehen",
+      "sso": "SSO",
+      "ssoHint": "Durch eine Gruppenzuordnung vergeben: folgt bei jeder Single-Sign-on-Anmeldung den Gruppen der Person."
+    },
+    "members": {
+      "title": "Mitglieder",
+      "teamIntro": "Wer welche Rolle in diesem Team und seinen Produkten hat.",
+      "productIntro": "Wer welche Rolle in diesem Produkt hat. Teamrollen gelten hier ebenfalls.",
+      "empty": "Hier wurden keine Rollen vergeben."
+    },
+    "users": {
+      "title": "Benutzer",
+      "intro": "Lokale Benutzerkonten. Was ein Benutzer sehen und tun darf, hängt von seinen Rollen ab.",
+      "new": "Neuer Benutzer",
+      "empty": "Keine Benutzer gefunden.",
+      "searchPlaceholder": "Benutzername, Name oder E-Mail",
+      "noMatch": "Kein passender aktiver Benutzer.",
+      "includeDisabled": "Deaktivierte anzeigen",
+      "disabled": "Deaktiviert",
+      "locked": "Gesperrt",
+      "never": "Nie",
+      "enable": "Aktivieren",
+      "disable": "Deaktivieren",
+      "disabledNotice": "Dieses Konto ist deaktiviert: Der Benutzer kann sich nicht anmelden. Seine Rollen bleiben erhalten.",
+      "mfaOn": "Aktiv",
+      "mfaOff": "Aus",
+      "mustChangePassword": "Muss Passwort ändern",
+      "disabledInactive": "Deaktiviert: inaktiv",
+      "onlySSOInactive": "Nur wegen Single-Sign-on-Inaktivität deaktivierte Personen"
+    },
+    "serviceAccounts": {
+      "title": "Dienstkonten",
+      "intro": "Nicht-persönliche Konten für CI-Pipelines und Integrationen. Sie können sich nicht anmelden, verwenden API-Tokens und erhalten nur die Dienstkonto-Rolle.",
+      "new": "Neues Dienstkonto",
+      "empty": "Keine Dienstkonten gefunden.",
+      "searchPlaceholder": "Benutzername oder Name",
+      "allTeams": "Alle Teams",
+      "instanceLevel": "Instanz (kein Team)",
+      "ownerHint": "Das Dienstkonto eines Teams kann nur Rollen innerhalb dieses Teams erhalten und wird von den Team-Ownern verwaltet.",
+      "displayNameHint": "Zum Beispiel die Pipeline oder das System, das es verwendet.",
+      "noTeams": "Es gibt kein Team, für das Sie Dienstkonten anlegen dürfen.",
+      "badge": "Dienstkonto",
+      "confirmDelete": "Das Dienstkonto mit allen Tokens und Rollen löschen?",
+      "disabledNotice": "Dieses Dienstkonto ist deaktiviert: Seine Tokens werden abgewiesen. Tokens und Rollen bleiben erhalten.",
+      "rolesIntro": "Worauf das Dienstkonto mit seinen Tokens zugreifen darf.",
+      "rolesTeamIntro": "Worauf das Dienstkonto mit seinen Tokens zugreifen darf; nur innerhalb seines Teams.",
+      "noRoles": "Dieses Dienstkonto hat keine Rollen; seine Tokens gewähren daher keinen Zugriff.",
+      "ofTeam": "Dienstkonten dieses Teams"
+    },
+    "tokens": {
+      "title": "API-Tokens",
+      "intro": "Senden Sie ein Token als „Authorization: Bearer <Token>“. Jedes Token läuft ab; legen Sie vorher ein neues an und widerrufen Sie das alte.",
+      "empty": "Dieses Dienstkonto hat keine Tokens.",
+      "new": "Neues Token",
+      "create": "Token anlegen",
+      "nameHint": "Wo das Token verwendet wird, zum Beispiel github-actions. Eindeutig je Dienstkonto.",
+      "lifetimeHint": "Der Server erlaubt möglicherweise nur kürzere Laufzeiten.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "created": "Token „{{name}}“ angelegt.",
+      "copyNow": "Kopieren Sie es jetzt: Es wird nur einmal angezeigt und kann später nicht abgerufen werden.",
+      "secret": "API-Token",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "dismiss": "Ich habe das Token gespeichert",
+      "expired": "Abgelaufen",
+      "revoke": "Widerrufen",
+      "confirmRevoke": "Token widerrufen? Clients, die es verwenden, funktionieren sofort nicht mehr.",
+      "confirmRevokeYes": "Ja, widerrufen"
+    },
+    "password": {
+      "title": "Passwort zurücksetzen",
+      "intro": "Setzt ein vorläufiges Passwort und meldet den Benutzer überall ab. Übermitteln Sie es über einen sicheren Kanal; der Benutzer muss bei der nächsten Anmeldung ein eigenes Passwort wählen.",
+      "hint": "Der Benutzer muss es bei der nächsten Anmeldung ändern.",
+      "submit": "Passwort setzen",
+      "submitting": "Wird gesetzt…",
+      "success": "Das Passwort wurde gesetzt und alle Sitzungen des Benutzers wurden beendet.",
+      "sso": "Diese Person meldet sich nur über den Identity Provider an, daher kann die Administration kein Passwort setzen. Trennen Sie zuerst die Identität, wenn die Person eine Anmeldung mit Passwort braucht."
+    },
+    "errors": {
+      "username_taken": "Dieser Benutzername ist bereits vergeben.",
+      "email_taken": "Diese E-Mail-Adresse wird bereits verwendet.",
+      "assignment_exists": "Der Benutzer hat diese Rolle in diesem Geltungsbereich bereits.",
+      "last_admin": "Dies ist der letzte aktive Instanzadministrator. Machen Sie zuerst jemand anderen zum Administrator.",
+      "self": "Dies ist für Ihr eigenes Konto nicht möglich.",
+      "scope_archived": "Das Team oder Produkt ist archiviert; das ist daher nicht möglich.",
+      "token_name_taken": "Das Dienstkonto hat bereits ein Token mit diesem Namen.",
+      "password": {
+        "too_short_one": "Das Passwort muss mindestens {{count}} Zeichen lang sein.",
+        "too_short_other": "Das Passwort muss mindestens {{count}} Zeichen lang sein.",
+        "too_long": "Das Passwort ist zu lang.",
+        "contains_username": "Das Passwort darf den Benutzernamen nicht enthalten.",
+        "breached": "Dieses Passwort ist zu verbreitet oder aus Datenlecks bekannt. Wählen Sie ein anderes."
+      },
+      "invalid": "Der Wert von „{{field}}“ ist ungültig.",
+      "forbidden": "Dazu sind Sie nicht berechtigt.",
+      "notFound": "Dieses Objekt existiert nicht mehr oder Sie dürfen es nicht sehen.",
+      "generic": "Die Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
+      "sso_disabled": "Single Sign-on ist auf dieser Instanz nicht konfiguriert.",
+      "managed_by_sso": "Das Profil dieses Benutzers stammt vom Identitätsanbieter und wird bei jeder Anmeldung aktualisiert.",
+      "identity_taken": "Ein anderer Benutzer ist bereits mit dieser Identität verknüpft.",
+      "identity_exists": "Der Benutzer ist bereits mit einer Identität verknüpft. Heben Sie die Verknüpfung zuerst auf.",
+      "mapping_exists": "Diese Gruppe hat diese Rolle in diesem Geltungsbereich bereits."
+    },
+    "mfa": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "intro": "Hat der Benutzer sein Gerät und seine Wiederherstellungscodes verloren, löschen Sie den zweiten Faktor. Seine Sitzungen enden, und er richtet bei der nächsten Anmeldung einen neuen ein, wenn die Instanz es verlangt. Vergewissern Sie sich, mit der richtigen Person zu sprechen.",
+      "reset": "Zwei-Faktor-Authentifizierung zurücksetzen",
+      "confirm": "Den zweiten Faktor und die Wiederherstellungscodes dieses Benutzers löschen?",
+      "confirmYes": "Ja, zurücksetzen",
+      "success": "Der zweite Faktor wurde gelöscht und alle Sitzungen des Benutzers wurden beendet."
+    },
+    "authSettings": {
+      "title": "Anmeldeeinstellungen",
+      "intro": "Gilt für alle lokalen Benutzer dieser Instanz. Dienstkonten verwenden API-Tokens und sind nicht betroffen.",
+      "mfa": "Zwei-Faktor-Authentifizierung",
+      "saved": "Die Einstellung wurde gespeichert.",
+      "enrollWarning": "Betroffene Benutzer ohne zweiten Faktor, auch Sie, können ab ihrer nächsten Anfrage nichts anderes tun, bis sie einen eingerichtet haben.",
+      "policies": {
+        "optional": {
+          "label": "Freiwillig",
+          "description": "Jeder Benutzer entscheidet selbst."
+        },
+        "required_for_privileged": {
+          "label": "Für privilegierte Benutzer verpflichtend (empfohlen)",
+          "description": "Instanzadministratoren sowie die Rollen Security Lead, Analyst und Auditor in jedem Geltungsbereich müssen sie verwenden."
+        },
+        "required_for_all": {
+          "label": "Für alle verpflichtend",
+          "description": "Jeder Benutzer muss sie verwenden."
+        }
+      },
+      "localLogin": "Anmeldung mit Passwort",
+      "localLogins": {
+        "everyone": {
+          "label": "Alle",
+          "description": "Lokale Konten können sich neben Single Sign-on weiterhin mit Passwort anmelden."
+        },
+        "instance_admins_only": {
+          "label": "Nur Instanzadministratoren (Notfallzugang)",
+          "description": "Alle anderen melden sich über den Identitätsanbieter an; Administratoren behalten einen Zugang, wenn er ausfällt."
+        }
+      },
+      "inactiveDays": "Deaktivieren nach Tagen ohne Single-Sign-on-Anmeldung",
+      "inactiveDaysHint": "Personen mit einer Single-Sign-on-Identität, die keine Instanzadministration sind und sich so viele Tage nicht darüber angemeldet haben, werden jede Nacht deaktiviert; ihre nächste Single-Sign-on-Anmeldung aktiviert sie wieder. Personen mit einer Identität melden sich nur über den Identity Provider an. 0 schaltet es ab; Standard ist 90."
+    },
+    "groupMappings": {
+      "title": "Gruppenzuordnungen",
+      "intro": "Mitglieder einer Gruppe beim Identitätsanbieter erhalten die Rolle bei ihrer nächsten Single-Sign-on-Anmeldung und verlieren sie bei der ersten Anmeldung ohne die Gruppe. Das Löschen einer Zuordnung entzieht ihre Rollen sofort. Gruppen können keine Instanzadministratoren ernennen.",
+      "empty": "Noch keine Gruppen zugeordnet.",
+      "add": "Gruppe zuordnen",
+      "groupHint": "Ein Wert des groups-Claims, exakt verglichen (Groß-/Kleinschreibung beachtet).",
+      "confirmDelete": "Zuordnung löschen und den Mitgliedern die Rolle entziehen?",
+      "confirmDeleteYes": "Ja, löschen"
+    },
+    "identity": {
+      "title": "Single Sign-on",
+      "badge": "SSO",
+      "linkedIntro": "Dieses Konto meldet sich über den Identitätsanbieter an, der auch Name und E-Mail-Adresse pflegt.",
+      "unlinkedIntro": "Verknüpfen Sie das Konto mit der Identität der Person beim Identitätsanbieter, damit ihre erste Single-Sign-on-Anmeldung dieses Konto verwendet und seine Rollen behält.",
+      "subjectHint": "Die ID der Person beim Identitätsanbieter (der sub-Claim), z. B. aus dessen Admin-Konsole.",
+      "link": "Verknüpfen",
+      "unlink": "Verknüpfung aufheben",
+      "confirmUnlink": "Verknüpfung aufheben? Die Sitzungen des Benutzers und seine Rollen aus Gruppenzuordnungen enden.",
+      "confirmUnlinkYes": "Ja, aufheben"
+    }
+  },
+  "audit": {
+    "title": "Audit-Log",
+    "intro": "Sicherheitsrelevante Ereignisse: Anmeldungen, Änderungen an Konten, Rollen und API-Tokens, Katalogänderungen, Scan-Uploads und Report-Downloads. Neueste zuerst.",
+    "empty": "Keine Ereignisse gefunden.",
+    "all": "Alle",
+    "details": "Details",
+    "viaToken": "über API-Token {{id}}",
+    "requestId": "Request-ID",
+    "actorLink": "Im Audit-Log anzeigen",
+    "filteredActor": "Akteur {{id}}",
+    "filteredTarget": "Betrifft {{target}}",
+    "clearFilter": "Filter entfernen",
+    "fields": {
+      "category": "Kategorie",
+      "outcome": "Ergebnis",
+      "from": "Von",
+      "to": "Bis",
+      "time": "Zeit",
+      "action": "Aktion",
+      "actor": "Akteur",
+      "target": "Objekt",
+      "client": "Client"
+    },
+    "outcome": {
+      "success": "Erfolgreich",
+      "failure": "Fehlgeschlagen",
+      "denied": "Verweigert"
+    },
+    "category": {
+      "auth": "Authentifizierung",
+      "user": "Benutzer",
+      "role": "Rollen",
+      "service_account": "Dienstkonten",
+      "token": "API-Tokens",
+      "team": "Teams",
+      "product": "Produkte",
+      "asset": "Assets",
+      "version": "Versionen",
+      "scan": "Scans",
+      "triage_policy": "Triage-Richtlinie",
+      "sla_policy": "SLA-Richtlinie",
+      "finding_events": "Befund-Historie",
+      "saved_filter": "Geteilte Filter",
+      "tag": "Tags",
+      "finding": "Befunde (Exporte, manuelle Befunde)",
+      "settings": "Systemeinstellungen",
+      "jira": "Jira",
+      "attachment": "Anhänge",
+      "assessment": "Assessments"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "intro": "Die Befunde aller Produkte, die Sie sehen dürfen: was zu tun ist, wie schwer, was überfällig ist. Jede Zahl öffnet die Befunde, die sie zählt.",
+    "noAccess": "Sie haben keine Rolle, die Befunde anzeigt. Bitten Sie eine Administratorin oder einen Administrator um Zugriff auf ein Team oder Produkt.",
+    "noProducts": "Noch keine Produkte vorhanden.",
+    "loadFailed": "Das Dashboard konnte nicht geladen werden.",
+    "live": "Aktuelle Zahlen.",
+    "asOf_one": "Zahlen von {{count}} Produkt, Stand",
+    "asOf_other": "Zahlen von {{count}} Produkten, Stand",
+    "notYet": "Die Zahlen werden berechnet und erscheinen in wenigen Minuten.",
+    "findings": "Befunde",
+    "none": "Nichts anzuzeigen.",
+    "since": "seit {{date}}",
+    "tiles": {
+      "active": "Aktiv",
+      "overdue": "Überfällig",
+      "dueSoon": "Bald fällig",
+      "unknown": "Schweregrad zu bewerten",
+      "new": "Neu in 7 Tagen",
+      "mitigated": "Behoben in 7 Tagen",
+      "kev": "Bekannt ausgenutzt"
+    },
+    "severity": {
+      "title": "Aktive Befunde nach Schweregrad"
+    },
+    "sla": {
+      "title": "SLA",
+      "oldest": "Am längsten überfällig",
+      "dueOn": "fällig am {{date}}",
+      "allOverdue": "Alle überfälligen Befunde"
+    },
+    "triage": {
+      "title": "Triage-Status",
+      "intro": "Offene Befunde nach dem Triage-Status ihrer Versionen; ein Befund mit Versionen in zwei Status zählt für beide."
+    },
+    "tools": {
+      "title": "Werkzeuge",
+      "intro": "Aktive Befunde je meldendem Werkzeug; ein von zwei Werkzeugen gemeldeter Befund zählt für beide."
+    },
+    "top": {
+      "productsBySeverity": "Produkte mit den schwersten Befunden",
+      "productsByOverdue": "Produkte mit den meisten überfälligen Befunden",
+      "assetsBySeverity": "Assets mit den schwersten Befunden",
+      "assetsByOverdue": "Assets mit den meisten überfälligen Befunden",
+      "product": "Produkt",
+      "asset": "Asset"
+    },
+    "activity": {
+      "title": "Letzte Aktivität",
+      "new": "Neu",
+      "mitigated": "Behoben",
+      "days_one": "Letzter {{count}} Tag",
+      "days_other": "Letzte {{count}} Tage",
+      "windows": "Kalendertage in UTC: die letzten 7 Tage seit {{week}}, die letzten 30 Tage seit {{month}}."
+    },
+    "unavailable": {
+      "query_timeout": "Die Berechnung dieses Dashboards hat zu lange gedauert und wurde abgebrochen. Versuchen Sie es später erneut; passiert das öfter, wenden Sie sich an eine Administratorin oder einen Administrator.",
+      "busy": "Ein Live-Produkt-Dashboard von Ihnen wird noch geladen (nur eines gleichzeitig), oder der Server berechnet bereits so viele, wie er zulässt."
+    },
+    "tryAgain": "Erneut versuchen",
+    "tagFilter": "Produkte mit dem Tag",
+    "allProducts": "Alle Produkte",
+    "noTaggedProducts": "Kein Produkt mit dem Tag {{tag}}.",
+    "kevHint": "Im CISA-KEV-Katalog"
+  },
+  "trends": {
+    "title": "Verlauf",
+    "range": "Zeitraum",
+    "ranges": {
+      "30d": "30 Tage",
+      "90d": "90 Tage",
+      "1y": "1 Jahr",
+      "2y": "2 Jahre"
+    },
+    "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+    "noData": "Noch kein Verlauf: Tage werden jede Nacht (UTC) erfasst. Frühere Tage lassen sich mit `triagex metrics backfill` rekonstruieren.",
+    "introDaily": "Tag für Tag vom {{from}} bis {{to}} (UTC); jeder Tag zeigt den Stand an seinem Ende.",
+    "introMonthly": "Monat für Monat vom {{from}} bis {{to}} (UTC); Stände am Monatsende, neue und behobene Befunde aufsummiert.",
+    "active": "Aktive Befunde",
+    "overdue": "Überfällige Befunde",
+    "flowDaily": "Neu und behoben je Tag",
+    "flowMonthly": "Neu und behoben je Monat",
+    "new": "Neu",
+    "mitigated": "Behoben",
+    "complianceAsOf": "SLA-Einhaltung, Stand",
+    "compliance": {
+      "title": "SLA-Einhaltung nach Fälligkeitsmonat",
+      "intro": "Von den in einem Monat fällig gewordenen Befunden: rechtzeitig behoben, später behoben oder noch offen. Per Triage geschlossene Befunde (False Positive, nicht zutreffend, Duplikat) zählen nicht.",
+      "none": "In diesem Zeitraum wurden keine Befunde fällig.",
+      "month": "Fälligkeitsmonat",
+      "inTime": "Rechtzeitig",
+      "counts": "Rechtzeitig / verspätet / offen",
+      "breakdown": "{{met}} / {{late}} / {{open}}",
+      "met": "Rechtzeitig behoben",
+      "late": "Verspätet behoben",
+      "open": "Noch offen"
+    },
+    "ttr": {
+      "title": "Behebungsdauer",
+      "intro": "Vom ersten Auftreten bis zur Behebung, für Befunde mit Fälligkeitsdatum. Genau auf die angezeigten Spannen; wieder geöffnete Befunde zählen je Behebung.",
+      "none": "In diesem Zeitraum wurden keine Befunde behoben.",
+      "remediated": "Behoben",
+      "median": "Median",
+      "p90": "90 % innerhalb",
+      "chart": "Median der Behebungsdauer (oberes Ende der Spanne)",
+      "under_one": "unter {{count}} Tag",
+      "under_other": "unter {{count}} Tagen",
+      "over_one": "über {{count}} Tag",
+      "over_other": "über {{count}} Tage",
+      "between": "{{from}}–{{to}} Tage",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage"
+    },
+    "queryTimeout": "Die Berechnung des Verlaufs hat zu lange gedauert und wurde abgebrochen. Wählen Sie einen kürzeren Zeitraum oder versuchen Sie es später erneut."
+  },
+  "charts": {
+    "showTable": "Als Tabelle anzeigen",
+    "period": "Zeitraum",
+    "noData": "keine Daten",
+    "reconstructed": "rekonstruiert",
+    "reconstructedLine": "Gestrichelt: aus dem Verlauf rekonstruiert (ungefähr)",
+    "reconstructedArea": "Blass: aus dem Verlauf rekonstruiert (ungefähr)"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht.",
+    "backHome": "Zurück zur Startseite"
+  },
+  "footer": {
+    "version": "Version {{version}}"
+  },
+  "fix": {
+    "anyState": "Beliebiger Fix-Status",
+    "state": {
+      "available": "Fix verfügbar",
+      "none": "Kein Fix",
+      "unknown": "Fix unbekannt"
+    },
+    "reported": "{{tool}}: {{installed}} → {{fixed}}",
+    "notReported": "In dieser Version nicht mehr gemeldet"
+  },
+  "remediation": {
+    "title": "Behebung",
+    "intro": "Upgrades, die aktive Schwachstellen einer Version beheben, wie die Scanner sie melden: gruppiert nach Paket, installierter Version und behobenen Versionen, die kritischsten zuerst. TriageX vergleicht keine Versionen; prüfen Sie, welche der behobenen Versionen für Sie passt.",
+    "productIntro": "Upgrades, die aktive Schwachstellen in den Standardversionen der Assets des Produkts beheben, wie die Scanner sie melden, die kritischsten zuerst. TriageX vergleicht keine Versionen.",
+    "totals": "Aktive Schwachstellen: {{available}} mit Fix, {{none}} ohne Fix, {{unknown}} unbekannt (noch nicht erneut gescannt, oder das Tool macht keine Angabe).",
+    "empty": "Kein Scanner meldet einen Fix für die aktiven Schwachstellen.",
+    "package": "Paket",
+    "installed": "Installiert",
+    "fixed": "Behoben in",
+    "findings": "Findings",
+    "assets": "Assets",
+    "findingCount_one": "{{count}} Finding",
+    "findingCount_other": "{{count}} Findings",
+    "truncated": "Nur die ersten {{count}} Gruppen werden angezeigt.",
+    "defaultVersion": "{{name}} (Standard)",
+    "queryTimeout": "Die Berechnung der Behebungsansicht dauerte zu lange. Versuchen Sie es später erneut.",
+    "loadFailed": "Die Behebungsansicht konnte nicht geladen werden."
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "intro": "Was Sie und Ihre Findings betrifft. Ungelesene Benachrichtigungen sind hervorgehoben; beim Öffnen gelten sie als gelesen.",
+    "settingsLink": "Benachrichtigungseinstellungen",
+    "bell": "Benachrichtigungen",
+    "bellUnread_one": "Benachrichtigungen: {{count}} ungelesen",
+    "bellUnread_other": "Benachrichtigungen: {{count}} ungelesen",
+    "unreadOnly": "Nur ungelesene",
+    "unread": "ungelesen",
+    "markRead": "Als gelesen markieren",
+    "markAllRead": "Alle als gelesen markieren",
+    "markReadError": "Die Benachrichtigungen konnten nicht als gelesen markiert werden. Versuchen Sie es erneut.",
+    "none": "Sie haben keine Benachrichtigungen.",
+    "noneUnread": "Sie haben keine ungelesenen Benachrichtigungen.",
+    "system": "TriageX",
+    "mentionHint": "Geben Sie @ ein, um jemanden zu erwähnen, der dieses Finding sehen kann; die Person wird benachrichtigt.",
+    "mentionSuggestions": "Personen zum Erwähnen",
+    "text": {
+      "mention": "{{actor}} hat Sie in einem Kommentar zu {{title}} ({{product}}) erwähnt",
+      "assigned_one": "{{actor}} hat Ihnen {{title}} ({{product}}) zugewiesen",
+      "assigned_other": "{{actor}} hat Ihnen {{count}} Findings von {{product}} zugewiesen",
+      "proposal_waiting_one": "{{actor}} hat eine Änderung von {{title}} ({{product}}) zur Freigabe vorgeschlagen",
+      "proposal_waiting_other": "{{count}} Vorschläge in {{product}} warten auf Ihre Freigabe",
+      "proposal_decided": {
+        "approved": "{{actor}} hat Ihren Vorschlag zu {{title}} ({{product}}) freigegeben",
+        "rejected": "{{actor}} hat Ihren Vorschlag zu {{title}} ({{product}}) abgelehnt",
+        "superseded": "Ihr Vorschlag zu {{title}} ({{product}}) wurde durch eine andere Entscheidung ersetzt"
+      },
+      "held_waiting_one": "Ein Scan von {{product}} hält {{held}} Behebung(en) zurück; bestätigen oder verwerfen Sie sie",
+      "held_waiting_other": "{{count}} Scans von {{product}} halten Behebungen zurück; bestätigen oder verwerfen Sie sie",
+      "sla_due_soon_one": "{{title}} ({{product}}) ist bald fällig",
+      "sla_due_soon_other": "{{count}} Findings von {{product}} sind bald fällig",
+      "sla_overdue_one": "{{title}} ({{product}}) ist überfällig",
+      "sla_overdue_other": "{{count}} Findings von {{product}} sind überfällig",
+      "risk_acceptance_expiring_one": "Die Risikoakzeptanz von {{title}} ({{product}}) läuft in 7 Tagen ab",
+      "risk_acceptance_expiring_other": "{{count}} Risikoakzeptanzen in {{product}} laufen in 7 Tagen ab",
+      "version_end_of_life": "{{actor}} hat Version {{version}} von {{asset}} ({{product}}) auf End of Life gesetzt",
+      "version_archived_one": "Version {{version}} von {{asset}} ({{product}}) wurde automatisch archiviert: {{open}} offene Findings zählen nicht mehr in SLAs",
+      "version_archived_other": "{{count}} Versionen von {{product}} wurden automatisch archiviert: {{open}} offene Findings zählen nicht mehr in SLAs",
+      "account_security": "{{action}}. Wenn Sie das nicht waren, wenden Sie sich sofort an Ihre Administration.",
+      "digest_one": "Tägliche Zusammenfassung für {{product}}: {{count}} Ereignis",
+      "digest_other": "Tägliche Zusammenfassung für {{product}}: {{count}} Ereignisse",
+      "accounts_disabled_inactive_one": "{{count}} Konto wurde deaktiviert, weil sich seit {{days}} Tagen niemand per Single Sign-on daran angemeldet hat",
+      "accounts_disabled_inactive_other": "{{count}} Konten wurden deaktiviert, weil sich seit {{days}} Tagen niemand per Single Sign-on daran angemeldet hat",
+      "intel_problem": {
+        "kev": {
+          "stale": "Der CISA-KEV-Katalog ist {{days}} Tage alt; laden Sie einen aktuellen oder prüfen Sie den Download",
+          "download_failing": "Der Download des CISA-KEV-Katalogs schlägt seit {{days}} Tagen fehl"
+        },
+        "epss": {
+          "stale": "Die EPSS-Werte sind {{days}} Tage alt; laden Sie aktuelle oder prüfen Sie den Download",
+          "download_failing": "Der Download der EPSS-Werte schlägt seit {{days}} Tagen fehl"
+        }
+      }
+    },
+    "digestItem": {
+      "mention_one": "{{count}} Erwähnung",
+      "mention_other": "{{count}} Erwähnungen",
+      "assigned_one": "{{count}} Finding Ihnen zugewiesen",
+      "assigned_other": "{{count}} Findings Ihnen zugewiesen",
+      "proposal_waiting_one": "{{count}} Vorschlag wartet auf Freigabe",
+      "proposal_waiting_other": "{{count}} Vorschläge warten auf Freigabe",
+      "proposal_decided_one": "{{count}} Ihrer Vorschläge entschieden",
+      "proposal_decided_other": "{{count}} Ihrer Vorschläge entschieden",
+      "held_waiting_one": "{{count}} Scan mit zurückgehaltenen Behebungen",
+      "held_waiting_other": "{{count}} Scans mit zurückgehaltenen Behebungen",
+      "sla_due_soon_one": "{{count}} Finding bald fällig",
+      "sla_due_soon_other": "{{count}} Findings bald fällig",
+      "sla_overdue_one": "{{count}} Finding überfällig geworden",
+      "sla_overdue_other": "{{count}} Findings überfällig geworden",
+      "risk_acceptance_expiring_one": "{{count}} Risikoakzeptanz läuft in 7 Tagen ab",
+      "risk_acceptance_expiring_other": "{{count}} Risikoakzeptanzen laufen in 7 Tagen ab",
+      "version_end_of_life_one": "{{count}} Version auf End of Life gesetzt",
+      "version_end_of_life_other": "{{count}} Versionen auf End of Life gesetzt",
+      "version_archived_one": "{{count}} Version mit offenen Findings automatisch archiviert",
+      "version_archived_other": "{{count}} Versionen mit offenen Findings automatisch archiviert"
+    },
+    "actions": {
+      "auth": {
+        "mfa_enroll": "Für Ihr Konto wurde ein zweiter Faktor (TOTP) eingerichtet",
+        "mfa_remove": "Der zweite Faktor Ihres Kontos wurde entfernt",
+        "recovery_codes_regenerate": "Für Ihr Konto wurden neue Wiederherstellungscodes erstellt",
+        "password_change": "Ihr Passwort wurde geändert"
+      },
+      "user": {
+        "mfa_reset": "Eine Administratorin oder ein Administrator hat den zweiten Faktor Ihres Kontos zurückgesetzt",
+        "password_set": "Für Ihr Konto wurde von der Administration ein neues Passwort gesetzt"
+      }
+    },
+    "kinds": {
+      "mention": "Erwähnungen",
+      "assigned": "Zuweisungen",
+      "proposal_waiting": "Freizugebende Vorschläge",
+      "proposal_decided": "Entscheidungen über meine Vorschläge",
+      "held_waiting": "Zurückgehaltene Behebungen",
+      "sla_due_soon": "Bald fällige Findings",
+      "sla_overdue": "Überfällige Findings",
+      "risk_acceptance_expiring": "Ablaufende Risikoakzeptanzen",
+      "version_end_of_life": "Versionen am End of Life",
+      "version_archived": "Automatisch archivierte Versionen",
+      "account_security": "Kontosicherheit",
+      "accounts_disabled_inactive": "Inaktive Konten deaktiviert",
+      "intel_problem": "Schwachstelleninformationen"
+    },
+    "kindHints": {
+      "mention": "Jemand nennt Sie in einem Kommentar mit @Benutzername.",
+      "assigned": "Jemand weist Ihnen Findings zu.",
+      "proposal_waiting": "Ein Vorschlag wartet auf jemanden, der ihn freigeben darf, etwa Sie.",
+      "proposal_decided": "Ihr Vorschlag wird freigegeben, abgelehnt oder ersetzt.",
+      "held_waiting": "Ein Scan würde ungewöhnlich viele Findings beheben und wartet auf Bestätigung.",
+      "sla_due_soon": "Ihre Findings oder nicht zugewiesene Findings Ihres Teams werden bald fällig.",
+      "sla_overdue": "Ihre Findings oder nicht zugewiesene Findings Ihres Teams sind überfällig geworden.",
+      "risk_acceptance_expiring": "Eine Risikoakzeptanz von Ihnen oder Ihrem Team läuft in 7 Tagen ab.",
+      "version_end_of_life": "Eine Version wird auf End of Life gesetzt; ihre Findings zählen nicht mehr.",
+      "version_archived": "Versionen mit offenen Findings werden automatisch archiviert, weil niemand sie gescannt hat; ihre Findings zählen nicht mehr.",
+      "account_security": "Ihr Passwort oder zweiter Faktor ändert sich. Immer aktiv.",
+      "accounts_disabled_inactive": "Für Instanzadministration und Security Leads: Personen, die sich nicht mehr per Single Sign-on angemeldet haben, wurden deaktiviert. Höchstens einmal am Tag; nie Teil der Zusammenfassung.",
+      "intel_problem": "Für Instanzadministratoren: Der KEV-Katalog oder die EPSS-Werte sind veraltet, oder ihr täglicher Download schlägt wiederholt fehl. Einmal je Problem; nie Teil der Zusammenfassung."
+    },
+    "delivery": {
+      "immediate": "Sofort",
+      "digest": "Tägliche Zusammenfassung",
+      "off": "Aus",
+      "auto": "Automatisch (sofort für Ihr Team, Zusammenfassung für globale Rollen)",
+      "always": "Immer, sofort"
+    },
+    "settings": {
+      "title": "Benachrichtigungen",
+      "kind": "Ereignis",
+      "delivery": "Zustellung",
+      "email": "E-Mail",
+      "deliveryOf": "Zustellung von {{kind}}",
+      "emailOf": "E-Mail für {{kind}}",
+      "emailLanguage": "Sprache der E-Mails",
+      "defaultLanguage": "Standard der Instanz ({{language}})",
+      "languageHint": "Wenn Sie die Sprache der Oberfläche ändern, ändert sich auch diese.",
+      "emailDisabled": "Diese Instanz versendet keine E-Mails; Benachrichtigungen erscheinen nur in TriageX.",
+      "noAddress": "Ihr Konto hat keine E-Mail-Adresse; bitten Sie die Administration, eine einzutragen, um E-Mails zu erhalten.",
+      "saveError": "Die Einstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut."
+    }
+  },
+  "emailDeliveries": {
+    "title": "E-Mail-Zustellungen",
+    "intro": "E-Mails, die TriageX versendet hat, versendet und nicht versenden konnte. Fehlgeschlagene Sendungen werden bis zu 10-mal wiederholt; die letzte Antwort des Mailservers wird angezeigt. Vor jedem Versuch prüft TriageX den Empfänger erneut: E-Mails an deaktivierte Personen, an geänderte Adressen oder an Personen ohne Zugriff werden nicht versendet.",
+    "disabled": "E-Mail ist nicht konfiguriert (email.smtp.host): TriageX versendet keine E-Mails.",
+    "status": "Status",
+    "all": "Alle",
+    "none": "Keine E-Mails.",
+    "created": "Erstellt",
+    "recipient": "Empfänger",
+    "subject": "Betreff",
+    "attempts": "Versuche",
+    "statuses": {
+      "pending": "Wartend",
+      "sent": "Versendet",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Nicht versendet"
+    },
+    "skipReasons": {
+      "inactive": "Die Person wurde deaktiviert",
+      "address_changed": "Die Adresse hat sich geändert",
+      "no_access": "Die Person hat keinen Zugriff mehr"
+    }
+  },
+  "jira": {
+    "fields": {
+      "name": "Name",
+      "kind": "Typ",
+      "baseUrl": "Site-URL",
+      "accountEmail": "E-Mail-Adresse des Kontos",
+      "token": "Token",
+      "includeDescriptions": "Scanner-Beschreibungen einschließen",
+      "enabled": "Aktiviert",
+      "state": "Zustand",
+      "health": "Verbindung",
+      "connection": "Jira-Verbindung",
+      "project": "Projekt",
+      "issueType": "Vorgangstyp",
+      "doneStatus": "Status bei Behebung",
+      "findings": "Findings",
+      "summary": "Zusammenfassung des Vorgangs",
+      "key": "Vorgangsschlüssel"
+    },
+    "kind": {
+      "cloud": "Jira Cloud",
+      "data_center": "Jira Data Center"
+    },
+    "connections": {
+      "title": "Jira-Verbindungen",
+      "intro": "Jira-Sites, in denen Teams aus Findings Vorgänge anlegen. Jede Verbindung nutzt ein technisches Konto; das Token wird verschlüsselt und nie wieder angezeigt. Der Jira-Status wird alle 5 Minuten gelesen und an Findings angezeigt, aber nie auf sie übertragen.",
+      "networkNotice": "TriageX verbindet sich nur über HTTPS mit öffentlichen Adressen. Ein Jira-Server in einem internen Netz muss in der Serverkonfiguration erlaubt werden (integrations.allowed_networks).",
+      "new": "Neue Verbindung",
+      "edit": "{{name}} ändern",
+      "empty": "Noch keine Jira-Verbindungen.",
+      "baseUrlHint": "Die Adresse der Site ohne Pfad zu einer Seite, z. B. https://example.atlassian.net oder https://jira.example.com/jira.",
+      "tokenCloudHint": "Ein API-Token des Kontos (id.atlassian.com → Sicherheit → API-Token).",
+      "tokenDataCenterHint": "Ein persönliches Zugriffstoken des Kontos (Profil → Persönliche Zugriffstoken).",
+      "tokenKeepHint": "Leer lassen, um das gespeicherte Token zu behalten. Eine Änderung von URL, Typ oder Konto erfordert das Token erneut.",
+      "includeDescriptionsHint": "Aus: Vorgänge enthalten Titel, Schweregrad, Fundort und einen Rücklink, aber nicht die Beschreibungen und Behebungstexte der Scanner. Nur einschalten, wenn die Jira-Site sie enthalten darf.",
+      "enabledHint": "Deaktivierte Verbindungen legen keine Vorgänge an und werden nicht synchronisiert.",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "account": "Konto: {{name}}",
+      "lastSync": "Synchronisiert",
+      "lastError": "Fehlgeschlagen: {{error}}",
+      "untested": "Noch nicht getestet",
+      "test": "Testen",
+      "testing": "Wird getestet…",
+      "testOk": "Verbunden als {{name}}.",
+      "confirmDelete": "Verbindung {{name}} löschen? Nur möglich, solange kein Produkt und kein Vorgang sie nutzt."
+    },
+    "mapping": {
+      "title": "Jira",
+      "intro": "Vorgänge zu den Findings dieses Produkts werden in diesem Jira-Projekt angelegt. Sind alle Findings eines Vorgangs behoben, kommentiert TriageX ihn und kann ihn in einen Status verschieben.",
+      "none": "Das Produkt ist keinem Jira-Projekt zugeordnet.",
+      "map": "Einem Jira-Projekt zuordnen",
+      "remove": "Zuordnung entfernen",
+      "confirmRemove": "Jira-Projekt entfernen? Bestehende Vorgänge bleiben verknüpft; neue können nicht angelegt werden.",
+      "choose": "Auswählen…",
+      "commentOnly": "Nur Kommentar (keine Statusänderung)",
+      "doneStatusHint": "Ein Status des Workflows des Vorgangstyps, in den Jira Vorgänge aus ihrem aktuellen Status verschieben kann.",
+      "connectionDisabled": "Die Jira-Verbindung ist deaktiviert: Es werden keine Vorgänge angelegt und keine synchronisiert."
+    },
+    "issue": {
+      "title": "Jira",
+      "none": "Noch kein Jira-Vorgang.",
+      "create": "Jira-Vorgang in {{project}} anlegen",
+      "creating": "Wird angefordert…",
+      "unlink": "Verknüpfung lösen",
+      "confirmUnlink": "Verknüpfung lösen? Der Vorgang bleibt in Jira; TriageX verfolgt ihn nicht mehr.",
+      "confirmUnlinkGrouped": "Verknüpfung mit diesem Finding lösen? Der Vorgang bleibt mit den anderen Findings verknüpft (insgesamt {{count}}).",
+      "missing": "In Jira nicht gefunden",
+      "grouped_one": "{{count}} Finding",
+      "grouped_other": "{{count}} Findings",
+      "assignee": "Bearbeiter: {{name}}",
+      "requested": "Angefordert von {{name}}",
+      "synced": "synchronisiert",
+      "reportedMitigated": "als behoben gemeldet",
+      "lastError": "Letzter Fehler: {{error}}",
+      "failedHint": "Prüfen Sie Jira: Wurde der Vorgang angelegt, verknüpfen Sie ihn über seinen Schlüssel; sonst lösen Sie diese Verknüpfung und fordern ihn erneut an.",
+      "link": "Vorhandenen Vorgang verknüpfen",
+      "linkSubmit": "Verknüpfen",
+      "linking": "Wird verknüpft…",
+      "linkHint": "Der Schlüssel eines Vorgangs in {{project}}, den das Jira-Konto der Verbindung sehen kann, z. B. {{project}}-123.",
+      "syncError": "Das Lesen des Vorgangs aus Jira ist fehlgeschlagen: {{error}}"
+    },
+    "state": {
+      "pending": "Wird angelegt",
+      "created": "Angelegt",
+      "failed": "Anlegen fehlgeschlagen"
+    },
+    "category": {
+      "todo": "Zu erledigen",
+      "in_progress": "In Arbeit",
+      "done": "Erledigt"
+    },
+    "outcome": {
+      "exists": "Das Finding hat bereits einen Vorgang.",
+      "existsKey": "Das Finding hat bereits den Vorgang {{key}}.",
+      "forbidden": "Sie dürfen für dieses Finding keine Vorgänge anlegen.",
+      "not_found": "Das Finding wurde nicht gefunden.",
+      "conflict": "Das Finding kann nicht mit einem Vorgang verknüpft werden.",
+      "not_mapped": "Das Produkt des Findings ist keinem Jira-Projekt zugeordnet.",
+      "connection_disabled": "Die Jira-Verbindung des Produkts ist deaktiviert."
+    },
+    "bulk": {
+      "title": "Jira-Vorgang",
+      "intro": "Vorgänge werden innerhalb von Sekunden im Jira-Projekt des Produkts jedes Findings angelegt. Findings mit einem Vorgang behalten ihn.",
+      "grouped": "Ein Vorgang für alle ausgewählten Findings",
+      "groupedHint": "Sonst ein Vorgang pro Finding.",
+      "groupedOneProduct": "Ein gemeinsamer Vorgang ist nur für Findings eines Produkts möglich.",
+      "submit_one": "Vorgang anlegen",
+      "submit_other": "{{count}} Vorgänge anlegen",
+      "submitGrouped": "Einen Vorgang für {{count}} Findings anlegen",
+      "tooMany": "Höchstens {{max}} Findings auf einmal.",
+      "counts": {
+        "queued_one": "{{count}} angefordert",
+        "queued_other": "{{count}} angefordert",
+        "exists_one": "{{count}} hat bereits einen Vorgang",
+        "exists_other": "{{count}} haben bereits einen Vorgang",
+        "forbidden_one": "{{count}} nicht erlaubt",
+        "forbidden_other": "{{count}} nicht erlaubt",
+        "not_found_one": "{{count}} nicht gefunden",
+        "not_found_other": "{{count}} nicht gefunden",
+        "conflict_one": "{{count}} nicht möglich",
+        "conflict_other": "{{count}} nicht möglich",
+        "not_mapped_one": "{{count}} ohne Jira-Projekt",
+        "not_mapped_other": "{{count}} ohne Jira-Projekt",
+        "connection_disabled_one": "{{count}} mit deaktivierter Verbindung",
+        "connection_disabled_other": "{{count}} mit deaktivierter Verbindung"
+      }
+    },
+    "filter": {
+      "label": "Jira",
+      "all": "Alle",
+      "none": "Kein Vorgang",
+      "any": "Mit Vorgang",
+      "todo": "Vorgang zu erledigen",
+      "in_progress": "Vorgang in Arbeit",
+      "done": "Vorgang erledigt"
+    },
+    "errors": {
+      "generic": "Die Jira-Anfrage ist fehlgeschlagen.",
+      "forbidden": "Sie dürfen das nicht.",
+      "notFound": "Nicht gefunden.",
+      "invalid": "Prüfen Sie das Feld: {{field}}.",
+      "remote": "Jira war nicht erreichbar oder hat die Anfrage abgelehnt: {{reason}}.",
+      "name_taken": "Eine andere Verbindung hat diesen Namen.",
+      "connection_in_use": "Produkte oder Vorgänge nutzen diese Verbindung; deaktivieren Sie sie stattdessen.",
+      "connection_disabled": "Die Jira-Verbindung ist deaktiviert.",
+      "not_mapped": "Das Produkt ist keinem Jira-Projekt zugeordnet.",
+      "archived": "Das Produkt ist archiviert.",
+      "already_linked": "Ein Finding ist bereits mit einem Vorgang dieser Verbindung verknüpft.",
+      "token_required": "Eine Änderung von URL, Typ oder Konto erfordert das Token erneut."
+    },
+    "remote": {
+      "refused_by_policy": "die Adresse ist nicht erlaubt (internes Netz)",
+      "dns": "der Name konnte nicht aufgelöst werden",
+      "connect": "keine Verbindung",
+      "tls": "TLS fehlgeschlagen (Zertifikat)",
+      "timeout": "Zeitüberschreitung",
+      "redirect": "die Site leitet woandershin um (URL prüfen)",
+      "unauthorized": "Konto oder Token wurde abgelehnt",
+      "forbidden": "dem Konto fehlt eine Berechtigung",
+      "not_found": "nicht gefunden (URL oder Projekt prüfen)",
+      "rate_limited": "zu viele Anfragen, später erneut versuchen",
+      "rejected": "Jira hat die Anfrage abgelehnt",
+      "server_error": "Jira-Serverfehler",
+      "invalid_response": "unerwartete Antwort",
+      "invalid_url": "ungültige URL",
+      "token_unreadable": "das gespeicherte Token kann nicht entschlüsselt werden (neu eingeben)"
+    }
+  },
+  "assignment": {
+    "title": "Zuweisungsregeln",
+    "intro": "Neue Findings ohne Zuständige werden beim Import von Scans zugewiesen: der Person der ersten passenden Regel, die das Produkt sehen kann, sonst dem Owner aus der CODEOWNERS-Datei des Assets. Regeln ersetzen nie eine bestehende Zuweisung.",
+    "none": "Noch keine Regeln.",
+    "edit": "Regeln bearbeiten",
+    "apply": "Auf nicht zugewiesene Findings anwenden",
+    "notAssignable": "nicht zuweisbar: deaktiviert oder ohne Zugriff auf das Produkt",
+    "someNotAssignable": "Regeln, deren Person nicht zuweisbar ist, werden übersprungen, bis die Person wieder Zugriff hat.",
+    "fields": {
+      "pattern": "Muster",
+      "asset": "Asset",
+      "allAssets": "Alle Assets",
+      "assignee": "Zuständig",
+      "assigneeOf": "Zuständig für Regel {{position}}",
+      "searchAssignee": "Personen suchen",
+      "chooseAssignee": "Person wählen"
+    },
+    "editor": {
+      "syntax": "Muster folgen der CODEOWNERS-Syntax: /services/payments/ (Verzeichnis ab der Wurzel), *.tf (beliebige Tiefe), docs/** (alles unter docs). package:<Name> passt auf Pakete, z. B. package:pkg:npm/lodash oder package:openssl*. Die erste passende Regel gilt.",
+      "add": "Regel hinzufügen",
+      "up": "Regel {{position}} nach oben",
+      "down": "Regel {{position}} nach unten",
+      "remove": "Regel {{position}} entfernen"
+    },
+    "run": {
+      "queued": "Das Anwenden der Regeln ist eingeplant.",
+      "running": "Regeln werden angewendet: {{examined}} Findings geprüft, bisher {{assigned}} zugewiesen.",
+      "done": "Zuletzt angewendet {{date}}: {{examined}} nicht zugewiesene Findings geprüft, {{assigned}} zugewiesen.",
+      "failed": "Das Anwenden der Regeln ist {{date}} nach {{assigned}} Zuweisungen fehlgeschlagen; bitte erneut versuchen.",
+      "skipped_one": "{{count}} Owner wurde übersprungen",
+      "skipped_other": "{{count}} Owner wurden übersprungen"
+    },
+    "test": {
+      "title": "Regeln testen",
+      "path": "Pfad",
+      "package": "Paket",
+      "packageHint": "Eine Paket-URL (pkg:npm/lodash) oder ein Paketname.",
+      "packageName": "Paketname",
+      "packageUrl": "Paket-URL",
+      "noAsset": "Kein Asset (nur Produktregeln für alle Assets)",
+      "run": "Testen",
+      "nobody": "Niemand würde zugewiesen.",
+      "product": "Regel {{position}} ({{pattern}}) weist {{name}} zu.",
+      "codeowners": "CODEOWNERS-Zeile {{position}} ({{pattern}}) weist {{name}} zu.",
+      "skipped": {
+        "team": "{{owner}} (Zeile {{position}}) ist ein Team; TriageX kennt seine Mitglieder nicht.",
+        "unknown": "{{owner}} (Zeile {{position}}) ist keine Person in TriageX.",
+        "not_assignable": "{{owner}} (Regel oder Zeile {{position}}) ist nicht zuweisbar: deaktiviert oder ohne Zugriff auf das Produkt."
+      }
+    },
+    "codeowners": {
+      "title": "CODEOWNERS-Dateien",
+      "none": "Noch keine CODEOWNERS-Datei. Laden Sie eine mit einem Scan hoch (triagexctl scan upload --codeowners DATEI).",
+      "uploaded": "Hochgeladen",
+      "lines": "Regeln",
+      "scan": "Scan {{id}}",
+      "invalid_one": "{{count}} ungültige Zeile übersprungen",
+      "invalid_other": "{{count}} ungültige Zeilen übersprungen",
+      "remove": "Verwerfen",
+      "confirmRemove": "Die CODEOWNERS-Datei von {{asset}} verwerfen? Der nächste Scan mit einer Datei bringt sie zurück."
+    },
+    "errors": {
+      "generic": "Die Zuweisungsregeln konnten nicht geändert werden. Bitte erneut versuchen.",
+      "archived": "Das Produkt oder sein Team ist archiviert.",
+      "apply_running": "Die Regeln des Produkts werden bereits angewendet.",
+      "forbidden": "Sie dürfen die Zuweisungsregeln des Produkts nicht verwalten.",
+      "notFound": "Nicht gefunden.",
+      "invalid": "Bitte das Feld {{field}} prüfen.",
+      "rule": {
+        "pattern": "Regel {{position}}: Das Muster ist ungültig ({{reason}}).",
+        "assignee_id": "Regel {{position}}: Die Person ist nicht zuweisbar: deaktiviert oder ohne Zugriff auf die Findings des Produkts.",
+        "asset_id": "Regel {{position}}: Das Asset gehört nicht zum Produkt."
+      }
+    }
+  },
+  "components": {
+    "title": "Komponenten",
+    "intro": "Welche Versionen Ihrer Produkte ein Paket enthalten, wie ihre SBOMs (CycloneDX, SPDX) es aufführen. Suchen Sie nach Name oder dem Anfang einer Package-URL.",
+    "search": "Komponenten suchen",
+    "searchPlaceholder": "log4j-core oder pkg:maven/org.apache.logging.log4j/log4j-core",
+    "searchHint_one": "Geben Sie mindestens {{count}} Zeichen ein.",
+    "searchHint_other": "Geben Sie mindestens {{count}} Zeichen ein.",
+    "noResults": "Keine Komponente Ihrer Produkte passt.",
+    "noContainers": "Keine Version Ihrer Produkte enthält diese Komponente.",
+    "noComponents": "Für diese Version führt noch keine SBOM Komponenten auf. Laden Sie eine mit triagexctl scan upload --format cyclonedx oder spdx hoch.",
+    "loadFailed": "Die Komponenten konnten nicht geladen werden.",
+    "notCheckedNotice": "Diese Versionen enthalten das Paket; das heißt nicht, dass sie von seinen Schwachstellen betroffen sind. Das sagen nur Befunde: siehe „Befunde dieses Pakets“.",
+    "allVersions": "Alle Versionen",
+    "versionOption_one": "{{version}} ({{count}} Version)",
+    "versionOption_other": "{{version}} ({{count}} Versionen)",
+    "findingsOfPackage": "Befunde dieses Pakets",
+    "exportCsv": "CSV exportieren",
+    "exportFailed": "Der Export ist fehlgeschlagen.",
+    "sectionTitle": "Komponenten",
+    "sectionIntro": "Die Pakete, die die SBOMs dieses Assets aufführen, je Version. Jedes Werkzeug hat eine eigene Liste, die seine nächste vollständige SBOM ersetzt.",
+    "dependency": {
+      "direct": "Direkt",
+      "transitive": "Transitiv",
+      "unknown": "Unbekannt"
+    },
+    "fields": {
+      "name": "Name",
+      "ecosystem": "Ökosystem",
+      "componentVersions": "Komponentenversionen",
+      "products": "Produkte",
+      "versions": "Versionen",
+      "product": "Produkt",
+      "asset": "Asset",
+      "version": "Version",
+      "componentVersion": "Komponentenversion",
+      "dependency": "Abhängigkeit",
+      "source": "Quelle",
+      "licenses": "Lizenzen",
+      "findings": "Befunde"
+    },
+    "scanStats": "Komponenten",
+    "scanReported": "Aufgeführt",
+    "scanAdded": "Hinzugefügt",
+    "scanRemoved": "Entfernt"
+  },
+  "licensePolicy": {
+    "title": "Lizenzrichtlinie",
+    "intro": "Legt fest, welche Lizenzen von Komponenten zu Lizenz-Findings führen: erlaubte Lizenzen zu keinem, zu prüfende zu Findings mittlerer, verbotene zu Findings hoher Schwere. Eine Wahl zwischen Lizenzen (A OR B) zählt als ihre am wenigsten strenge Lizenz, Lizenzen, die alle gelten (A AND B), als die strengste. Neue Importe folgen Änderungen sofort; die Findings gespeicherter Komponenten werden im Hintergrund neu bewertet. Ausnahmen für einzelne Pakete sind Triage-Entscheidungen an ihren Findings. Ein Ausgangspunkt, keine Rechtsberatung.",
+    "saved": "Die Lizenzrichtlinie wurde gespeichert. Gespeicherte Komponenten werden im Hintergrund neu bewertet.",
+    "evaluationPending": "Die Lizenz-Findings gespeicherter Komponenten werden nach einer Änderung neu bewertet; bis dahin folgen sie der vorherigen Richtlinie.",
+    "fallbacks": "Lizenzen, die die Liste nicht bewertet",
+    "default": "Andere SPDX-Lizenzen",
+    "defaultHint": "SPDX-Lizenzen, die nicht in der Liste unten stehen.",
+    "unrecognized": "Nicht erkannte Lizenzen",
+    "unrecognizedHint": "Gemeldete Lizenzen, die keine SPDX-Lizenz sind, etwa ein freier Name oder eine nicht gelistete LicenseRef-.",
+    "notReported": "Keine Lizenz gemeldet",
+    "notReportedHint": "Komponenten ohne Lizenzangaben. Viele SBOM-Generatoren und Scanner melden für manche Ökosysteme keine.",
+    "includeOS": "Betriebssystempakete bewerten",
+    "includeOSHint": "Pakete von Distributionen (Alpine, Debian, RPM, …), wie ein Image sie mitbringt. Standardmäßig aus: Fast jedes Image enthält GPL-Pakete seiner Distribution.",
+    "licenses_one": "{{count}} bewertete Lizenz",
+    "licenses_other": "{{count}} bewertete Lizenzen",
+    "listVersion": "SPDX-Lizenzliste {{version}}",
+    "filter": "Lizenzen filtern",
+    "add": "Lizenz hinzufügen",
+    "addPlaceholder": "SPDX-ID oder LicenseRef-…",
+    "addButton": "Hinzufügen",
+    "categoryLabel": "Kategorie",
+    "categoryOf": "Kategorie von {{id}}",
+    "license": "Lizenz",
+    "name": "Name",
+    "remove": "Entfernen",
+    "removeOf": "{{id}} entfernen",
+    "none": "Keine Lizenz passt.",
+    "save": "Richtlinie speichern",
+    "saving": "Wird gespeichert …",
+    "category": {
+      "allowed": "Erlaubt",
+      "review": "Prüfen",
+      "denied": "Verboten"
+    },
+    "errors": {
+      "unknown": "„{{id}}“ ist keine aktuelle SPDX-Lizenz-ID oder LicenseRef-.",
+      "listed": "{{id}} ist bereits gelistet.",
+      "tooMany": "Eine Richtlinie listet höchstens {{max}} Lizenzen."
+    }
+  },
+  "intel": {
+    "title": "Schwachstelleninformationen",
+    "intro": "Der CISA-Katalog bekannt ausgenutzter Schwachstellen (KEV) und das FIRST Exploit Prediction Scoring System (EPSS) markieren die Befunde, deren CVE aktiv ausgenutzt wird oder wahrscheinlich ausgenutzt werden wird. Sie ändern weder Schweregrade noch SLA-Fristen; nutzen Sie sie zum Filtern, Sortieren und für Quality Gates.",
+    "kevBadge": "KEV",
+    "kevTitle": "Im CISA-Katalog bekannt ausgenutzter Schwachstellen: wird aktiv ausgenutzt",
+    "epssBadge": "EPSS {{score}}",
+    "epssTitle": "EPSS: {{score}} Wahrscheinlichkeit von Ausnutzungsaktivität in den nächsten 30 Tagen (Perzentil {{percentile}})",
+    "kind": {
+      "kev": "CISA-KEV-Katalog",
+      "epss": "FIRST-EPSS-Werte"
+    },
+    "kindIntro": {
+      "kev": "CVEs, die bekanntermaßen aktiv ausgenutzt werden. CISA veröffentlicht den Katalog als known_exploited_vulnerabilities.json; er ändert sich einige Male pro Woche.",
+      "epss": "Die Wahrscheinlichkeit, dass eine CVE innerhalb von 30 Tagen ausgenutzt wird. FIRST veröffentlicht die Werte täglich als epss_scores-JJJJ-MM-TT.csv.gz."
+    },
+    "current": "{{entries}} Einträge vom {{date}} (Version {{version}}).",
+    "none": "Noch nicht geladen: Befunde zeigen keine Kennzeichen dieser Art.",
+    "stale": "Veraltet",
+    "applying": "Befunde werden aktualisiert",
+    "staleHint": "Die Daten sind älter als {{days}} Tage. Sie werden weiter verwendet, aber neuere Änderungen fehlen: Laden Sie eine aktuelle Datei oder prüfen Sie den Download.",
+    "downloadFailing": "Der Download schlägt seit {{since}} fehl: {{error}}",
+    "downloadedAt": "Zuletzt heruntergeladen {{at}}.",
+    "loadFailed": "Die Datei konnte nicht geladen werden.",
+    "upload": {
+      "kev": "KEV-Katalog laden (JSON)",
+      "epss": "EPSS-Werte laden (CSV, mit gzip komprimiert oder nicht)",
+      "submit": "Laden",
+      "tooLarge": "Die Datei ist größer als 64 MiB.",
+      "implausible": "Die Datei hat weit weniger Einträge als die aktuellen Daten oder ein älteres Datum. Laden Sie sie trotzdem nur, wenn sie stimmt.",
+      "force": "Trotzdem laden",
+      "unchanged": "Diese Datei ist bereits geladen; nichts hat sich geändert.",
+      "staged": "{{entries}} Einträge geladen. Die Befunde werden innerhalb von Minuten im Hintergrund aktualisiert."
+    },
+    "loads": {
+      "title": "Letzte Ladevorgänge",
+      "state": "Status",
+      "fileDate": "Daten vom",
+      "entries": "Einträge",
+      "source": "Quelle",
+      "loadedAt": "Geladen",
+      "sha256": "SHA-256"
+    },
+    "loadState": {
+      "loading": "Wird geladen",
+      "staged": "Wartet",
+      "current": "In Verwendung",
+      "replaced": "Ersetzt",
+      "discarded": "Verworfen"
+    },
+    "source": {
+      "upload": "Hochgeladen",
+      "cli": "Kommandozeile",
+      "download": "Download"
+    },
+    "download": {
+      "title": "Täglicher Download",
+      "intro": "TriageX kann beide Dateien täglich von den festen Adressen von CISA und FIRST über seinen ausgehenden HTTP-Client abrufen. Standardmäßig aus: Instanzen ohne Internetzugang laden die Dateien hier oder mit triagex intel load.",
+      "enabled": "Dateien täglich herunterladen",
+      "on": "Die Dateien werden täglich heruntergeladen.",
+      "off": "Die Dateien werden nicht heruntergeladen; ein Administrator lädt sie.",
+      "failed": "Die Einstellung konnte nicht geändert werden."
+    },
+    "filter": {
+      "kev": "KEV",
+      "kevAny": "Alle",
+      "kev_yes": "Im KEV-Katalog",
+      "kev_no": "Nicht im KEV-Katalog",
+      "epss": "EPSS",
+      "epssAny": "Jeder Wert",
+      "epssAtLeast": "Mindestens {{score}}"
+    },
+    "finding": {
+      "title": "Ausnutzung",
+      "kev": "CISA KEV",
+      "dateAdded": "In KEV seit",
+      "cisaDue": "CISA-Frist",
+      "cisaDueHint": "(für US-Bundesbehörden; das SLA hier bleibt unverändert)",
+      "ransomware": "Ransomware",
+      "ransomwareKnown": "Bekanntermaßen in Ransomware-Kampagnen verwendet",
+      "ransomwareUnknown": "Nicht bekannt",
+      "requiredAction": "Erforderliche Maßnahme",
+      "epss": "EPSS",
+      "epssValue": "{{score}} Wahrscheinlichkeit einer Ausnutzung in 30 Tagen (Perzentil {{percentile}})",
+      "stale": "Diese Daten sind veraltet."
+    }
+  },
+  "risk": {
+    "badgeTitle": "Risikowert {{score}} von 100: {{priority}}",
+    "priority": {
+      "p1": "P1 – sofort",
+      "p2": "P2 – bald",
+      "p3": "P3 – geplant",
+      "p4": "P4 – niedrig"
+    },
+    "priorityShort": {
+      "p1": "P1",
+      "p2": "P2",
+      "p3": "P3",
+      "p4": "P4"
+    },
+    "filter": {
+      "priority": "Priorität",
+      "priorityAny": "Jede Priorität"
+    },
+    "breakdown": {
+      "title": "Risikowert {{score}}",
+      "base": "Schweregrad",
+      "baseValue": "{{points}} Punkte ({{severity}})",
+      "threat": "Bedrohung",
+      "threatKEV": "+{{points}} Punkte: die CVE steht im CISA-KEV-Katalog",
+      "threatEPSS": "+{{points}} Punkte aus dem EPSS-Wert (Stufe {{band}})",
+      "threatNone": "keine: weder KEV-Eintrag noch EPSS-Wert",
+      "criticality": "Kritikalität",
+      "exposure": "Erreichbarkeit",
+      "environment": "Umgebung",
+      "multiplier": "{{value}}: × {{factor}}",
+      "tags": "Tags",
+      "noTags": "keine, die die Richtlinie gewichtet",
+      "tag": "{{tag}} {{modifier}}",
+      "tagTotal": "zusammen {{total}}, höchstens ±20",
+      "formula": "Wert = (Schweregrad + Bedrohung) × Kritikalität × Erreichbarkeit × Umgebung + Tags, gerundet, zwischen 0 und 100 (Formelversion {{version}}).",
+      "pending": "Der gespeicherte Wert ({{stored}}) wird nach einer Änderung der Risikorichtlinie oder des Assets aktualisiert; Liste und Filter verwenden ihn bis dahin."
+    },
+    "policy": {
+      "title": "Risikorichtlinie",
+      "intro": "Wie der Risikowert von Findings entsteht: die Punkte des Schweregrads und bekannter Ausnutzung, multipliziert mit dem Kontext des Assets, plus Tag-Modifikatoren. Die Findings-Liste sortiert danach, P1 bis P4 sind seine Stufen. Security Leads ändern die Gewichte; nach einer Änderung werden gespeicherte Werte im Hintergrund aktualisiert.",
+      "formula": "Wert = runden((Schweregrad + Bedrohung) × Kritikalität × Erreichbarkeit × Umgebung + Tags), 0–100 · Formelversion {{version}}",
+      "saved": "Die Risikorichtlinie wurde gespeichert. Gespeicherte Werte werden aktualisiert.",
+      "pending_one": "Die Werte von {{count}} Produkt werden aktualisiert.",
+      "pending_other": "Die Werte von {{count}} Produkten werden aktualisiert.",
+      "base": "Punkte je Schweregrad",
+      "baseHint": "Der wirksame Schweregrad (nach einer Übersteuerung) gibt die Grundpunkte, 0 bis 100.",
+      "threat": "Bekannte Ausnutzung",
+      "threatHint": "Eine CVE im CISA-KEV-Katalog bringt die KEV-Punkte; sonst bringt der EPSS-Wert bis zu den EPSS-Punkten, ab dem angegebenen Wert voll und darunter anteilig.",
+      "kev": "KEV-Punkte",
+      "epssPoints": "EPSS-Punkte",
+      "epssFullAt": "Volle Punkte ab EPSS",
+      "context": "Kontext des Assets",
+      "contextHint": "Faktoren von 0 bis 2 mit höchstens zwei Nachkommastellen; Schweregrad- und Bedrohungspunkte werden mit allen dreien multipliziert.",
+      "criticality": "Kritikalität (ein Asset, das sie erbt, hat die seines Produkts)",
+      "exposure": "Erreichbarkeit",
+      "environment": "Umgebung",
+      "tags_one": "Tag-Modifikatoren ({{count}})",
+      "tags_other": "Tag-Modifikatoren ({{count}})",
+      "tagsHint": "Punkte, die nach den Faktoren zu Findings von Assets addiert werden, die das Tag tragen oder deren Produkt es trägt, von −20 bis +20; die Summe eines Findings ist auf ±20 begrenzt. Tags, die die Richtlinie gewichtet, können nicht gelöscht werden.",
+      "tag": "Tag",
+      "modifier": "Modifikator",
+      "addTag": "Hinzufügen",
+      "remove": "Entfernen",
+      "removeOf": "{{tag}} entfernen",
+      "noTags": "Kein Tag verändert den Wert.",
+      "priorities": "Prioritätsstufen",
+      "prioritiesHint": "Der niedrigste Wert von P1, P2 und P3; niedrigere Werte sind P4. Gate-Regeln wie introduced:p1 verwenden sie ebenfalls.",
+      "threshold": "{{priority}} ab",
+      "save": "Risikorichtlinie speichern",
+      "saving": "Wird gespeichert…",
+      "errors": {
+        "unknownTag": "{{tag}} ist kein Tag des Katalogs.",
+        "listedTag": "{{tag}} wird bereits gewichtet.",
+        "tooManyTags": "Die Richtlinie gewichtet höchstens {{max}} Tags.",
+        "modifier": "Der Modifikator muss eine ganze Zahl von −20 bis +20 sein, nicht 0."
+      }
+    },
+    "dashboard": {
+      "title": "Priorität",
+      "hint": "Aktive Findings je Prioritätsstufe des Risikowerts, mit den Schwellen der Risikorichtlinie."
+    }
+  },
+  "attachments": {
+    "title": "Anhänge",
+    "attach": "Dateien anhängen",
+    "uploading": "Wird hochgeladen …",
+    "hint_one": "Bis zu {{count}} Datei: Bilder, PDF, Text, Archive.",
+    "hint_other": "Bis zu {{count}} Dateien: Bilder, PDF, Text, Archive.",
+    "selected": "Anzuhängende Dateien",
+    "remove": "Entfernen",
+    "metadataWarning": "Dateien werden unverändert gespeichert. Entfernen Sie vorher Geheimnisse und Bildmetadaten (etwa den Standort).",
+    "purge": "Bereinigen",
+    "purgeReason": "Grund der Bereinigung",
+    "purgeHint": "Die Datei wird für alle gelöscht; der Grund bleibt im Verlauf.",
+    "removed": {
+      "deleted": "{{name}} wurde entfernt",
+      "purged": "{{name}} wurde bereinigt",
+      "expired": "{{name}} ist abgelaufen"
+    },
+    "errors": {
+      "generic": "Die Datei konnte nicht verarbeitet werden. Bitte versuchen Sie es erneut.",
+      "tooLarge": "Die Datei ist größer als erlaubt.",
+      "quota": "Das Speicherkontingent des Produkts ist aufgebraucht.",
+      "limit": "Zu viele Dateien: Die Grenze für dieses Finding oder für Ihre ausstehenden Uploads ist erreicht.",
+      "kept": "Dateien von Entscheidungen und Vorschlägen bleiben als Nachweis erhalten; nur das Security-Team kann sie bereinigen.",
+      "refused": "Dieser Dateityp wird nicht angenommen.",
+      "refusedBecause": "Die Datei wurde abgelehnt: {{reason}}",
+      "busy": "Der Server ist ausgelastet. Bitte versuchen Sie es gleich erneut.",
+      "forbidden": "Dazu sind Sie nicht berechtigt.",
+      "gone": "Die Datei existiert nicht mehr."
+    }
+  },
+  "manual": {
+    "title": "Manuell erfasst",
+    "new": "Befund erfassen",
+    "newHint": "Ein Befund aus einem manuellen Test, von Hand erfasst. Er wird über einen manuellen Scan in den gewählten Versionen gemeldet und wie jeder andere Befund bewertet; Nachweise fügen Sie auf seiner Seite hinzu.",
+    "create": "Befund anlegen",
+    "edit": "Bearbeiten",
+    "preview": "Vorschau",
+    "nothingToPreview": "Nichts anzuzeigen.",
+    "markdownHint": "Markdown: Tabellen, Aufgabenlisten und Durchstreichen; HTML wird als Text angezeigt. Eine Datei des Befunds verlinken Sie mit [Name](attachment:ID), ein Bild zeigen Sie mit ![Alt](attachment:ID). Höchstens 64 KiB.",
+    "referencesHint": "Eine http- oder https-Adresse pro Zeile, höchstens {{max}}.",
+    "cwesHint": "CWE-IDs, durch Kommas getrennt, höchstens {{max}}.",
+    "versionsHint": "Keine gewählt: die Standardversion des Assets.",
+    "staleHint": "Jemand hat den Befund inzwischen geändert. Laden Sie die Seite neu; Ihre Änderungen sind nicht gespeichert.",
+    "addEvidence": "Nachweise hinzufügen",
+    "evidence": "Nachweise",
+    "enteredBy": "Erfasst von",
+    "fromAssessment": "aus dem Assessment",
+    "fields": {
+      "title": "Titel",
+      "description": "Beschreibung",
+      "references": "Referenzen",
+      "rating": "Bewertung",
+      "versions": "Versionen",
+      "discoveredOn": "Entdeckt am"
+    },
+    "rating": {
+      "cvss": "CVSS-Vektor",
+      "severity": "Schweregrad von Hand gewählt"
+    },
+    "retest": {
+      "action": "Nachtest erfassen",
+      "title": "Nachtests",
+      "none": "Noch keine Nachtests.",
+      "at": "Wann",
+      "result": "Ergebnis",
+      "by": "Von",
+      "note": "Notiz",
+      "record": "Nachtest erfassen",
+      "results": {
+        "fixed": "Behoben",
+        "present": "Weiterhin vorhanden"
+      },
+      "hints": {
+        "fixed": "Markiert den Befund als in der Version nicht mehr gefunden.",
+        "present": "Hält den Befund in der Version offen, öffnet ihn erneut oder meldet ihn dort erstmals."
+      }
+    },
+    "errors": {
+      "generic": "Die Änderung ist fehlgeschlagen. Versuchen Sie es erneut.",
+      "forbidden": "Sie dürfen diese Änderung nicht vornehmen.",
+      "notFound": "Nicht gefunden; möglicherweise wurde es gelöscht.",
+      "busy": "Ein Scan des Assets wird gerade importiert. Versuchen Sie es gleich noch einmal.",
+      "invalid": "Prüfen Sie {{field}}: {{reason}}",
+      "conflict": {
+        "stale_revision": "Jemand hat es inzwischen geändert. Laden Sie die Seite neu und wiederholen Sie Ihre Änderungen.",
+        "has_published": "Das Assessment hat veröffentlichte Befunde und kann nicht gelöscht werden.",
+        "product_has_drafts": "Ein Produkt mit Entwürfen kann nicht aus dem Assessment entfernt werden.",
+        "assessment_completed": "Das Assessment ist abgeschlossen: seine Entwürfe sind schreibgeschützt.",
+        "draft_published": "Der Entwurf ist veröffentlicht und schreibgeschützt.",
+        "limit_reached": "Die Höchstzahl ist erreicht."
+      }
+    }
+  },
+  "assessments": {
+    "title": "Assessments",
+    "intro": "Penetrationstests, Code-Reviews und andere Assessments: was von wem getestet wird. Tester schreiben Befunde als Entwürfe, die das Security-Team veröffentlicht.",
+    "new": "Neues Assessment",
+    "create": "Assessment anlegen",
+    "none": "Keine Assessments.",
+    "allStatuses": "Alle",
+    "wholeProduct": "das ganze Produkt",
+    "fields": {
+      "name": "Name",
+      "type": "Art",
+      "status": "Status",
+      "startsOn": "Beginn",
+      "endsOn": "Ende",
+      "period": "Zeitraum",
+      "products": "Produkte",
+      "scope": "Umfang",
+      "rules": "Rules of Engagement",
+      "testers": "Tester",
+      "drafts": "Entwürfe",
+      "published": "Veröffentlicht"
+    },
+    "type": {
+      "pentest": "Penetrationstest",
+      "red_team": "Red Team",
+      "code_review": "Code-Review",
+      "audit": "Audit",
+      "bug_bounty": "Bug-Bounty",
+      "other": "Sonstiges"
+    },
+    "status": {
+      "planned": "Geplant",
+      "in_progress": "Laufend",
+      "reporting": "Berichterstellung",
+      "completed": "Abgeschlossen"
+    },
+    "form": {
+      "noAssets": "Keine Assets.",
+      "assetsHint": "Keine gewählt: das ganze Produkt gehört zum Umfang.",
+      "statusHint": "Entwürfe eines abgeschlossenen Assessments sind schreibgeschützt.",
+      "noProducts": "Sie verwalten in keinem Produkt Assessments.",
+      "testersHint": "TriageX-Benutzer schreiben Entwürfe, wo sie Befunde erfassen dürfen; externe Personen werden nur genannt.",
+      "external": "extern",
+      "addUser": "Benutzer hinzufügen",
+      "externalName": "Externer Tester",
+      "addExternal": "Externen Tester hinzufügen"
+    },
+    "tabs": {
+      "label": "Assessment",
+      "drafts": "Entwürfe",
+      "findings_one": "{{count}} Befund",
+      "findings_other": "{{count}} Befunde",
+      "files": "Dateien"
+    },
+    "drafts": {
+      "intro": "Entwürfe sehen nur die Tester und Verwalter des Assessments, bis sie veröffentlicht werden. Beim Veröffentlichen werden sie über einen manuellen Scan pro Produkt zu Befunden.",
+      "new": "Neuer Entwurf",
+      "newHint": "Ein Befund des Assessments, den bis zur Veröffentlichung nur seine Tester und Verwalter sehen.",
+      "create": "Entwurf anlegen",
+      "publish_one": "{{count}} Entwurf veröffentlichen",
+      "publish_other": "{{count}} Entwürfe veröffentlichen",
+      "completed": "Das Assessment ist abgeschlossen: seine Entwürfe sind schreibgeschützt.",
+      "published_one": "{{count}} Entwurf veröffentlicht.",
+      "published_other": "{{count}} Entwürfe veröffentlicht.",
+      "none": "Keine Entwürfe.",
+      "select": "Auswählen",
+      "selectOne": "{{title}} auswählen",
+      "author": "Geschrieben von",
+      "updated": "Geändert",
+      "publishedFinding": "zum Befund",
+      "isPublished": "Dieser Entwurf ist veröffentlicht und schreibgeschützt:"
+    },
+    "findings": {
+      "none": "Noch keine Befunde veröffentlicht.",
+      "open_one": "Offen in {{count}} Version",
+      "open_other": "Offen in {{count}} Versionen",
+      "mitigated": "Behoben"
+    },
+    "files": {
+      "none": "Keine Dateien.",
+      "draftHint": "Dateien des Entwurfs werden bei der Veröffentlichung zu Nachweisen des Befunds. Im Markdown referenzieren Sie eine mit {{example}}."
+    }
+  },
+  "cvss": {
+    "version": "CVSS-Version",
+    "group": {
+      "base": "Basismetriken",
+      "threat": "Bedrohungsmetriken",
+      "supplemental": "Ergänzende Metriken"
+    },
+    "metric": {
+      "3": {
+        "AV": "Angriffsvektor",
+        "AC": "Angriffskomplexität",
+        "PR": "Erforderliche Berechtigungen",
+        "UI": "Benutzerinteraktion",
+        "S": "Auswirkungsbereich",
+        "C": "Vertraulichkeit",
+        "I": "Integrität",
+        "A": "Verfügbarkeit"
+      },
+      "4": {
+        "AV": "Angriffsvektor",
+        "AC": "Angriffskomplexität",
+        "AT": "Angriffsvoraussetzungen",
+        "PR": "Erforderliche Berechtigungen",
+        "UI": "Benutzerinteraktion",
+        "VC": "Vertraulichkeit (verwundbares System)",
+        "VI": "Integrität (verwundbares System)",
+        "VA": "Verfügbarkeit (verwundbares System)",
+        "SC": "Vertraulichkeit (nachgelagerte Systeme)",
+        "SI": "Integrität (nachgelagerte Systeme)",
+        "SA": "Verfügbarkeit (nachgelagerte Systeme)",
+        "E": "Ausnutzungsreife",
+        "S": "Sicherheit (Safety)",
+        "AU": "Automatisierbar",
+        "R": "Wiederherstellung",
+        "V": "Wertdichte",
+        "RE": "Reaktionsaufwand",
+        "U": "Dringlichkeit des Anbieters"
+      }
+    },
+    "value": {
+      "3": {
+        "AV": {
+          "N": "Netzwerk",
+          "A": "Benachbart",
+          "L": "Lokal",
+          "P": "Physisch"
+        },
+        "AC": {
+          "L": "Niedrig",
+          "H": "Hoch"
+        },
+        "PR": {
+          "N": "Keine",
+          "L": "Niedrig",
+          "H": "Hoch"
+        },
+        "UI": {
+          "N": "Keine",
+          "R": "Erforderlich"
+        },
+        "S": {
+          "U": "Unverändert",
+          "C": "Geändert"
+        },
+        "C": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "I": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "A": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        }
+      },
+      "4": {
+        "AV": {
+          "N": "Netzwerk",
+          "A": "Benachbart",
+          "L": "Lokal",
+          "P": "Physisch"
+        },
+        "AC": {
+          "L": "Niedrig",
+          "H": "Hoch"
+        },
+        "AT": {
+          "N": "Keine",
+          "P": "Vorhanden"
+        },
+        "PR": {
+          "N": "Keine",
+          "L": "Niedrig",
+          "H": "Hoch"
+        },
+        "UI": {
+          "N": "Keine",
+          "P": "Passiv",
+          "A": "Aktiv"
+        },
+        "VC": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "VI": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "VA": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "SC": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "SI": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "SA": {
+          "H": "Hoch",
+          "L": "Niedrig",
+          "N": "Keine"
+        },
+        "E": {
+          "X": "Nicht definiert",
+          "A": "Angegriffen",
+          "P": "Proof of Concept",
+          "U": "Nicht gemeldet"
+        },
+        "S": {
+          "X": "Nicht definiert",
+          "N": "Vernachlässigbar",
+          "P": "Vorhanden"
+        },
+        "AU": {
+          "X": "Nicht definiert",
+          "N": "Nein",
+          "Y": "Ja"
+        },
+        "R": {
+          "X": "Nicht definiert",
+          "A": "Automatisch",
+          "U": "Benutzer",
+          "I": "Nicht wiederherstellbar"
+        },
+        "V": {
+          "X": "Nicht definiert",
+          "D": "Diffus",
+          "C": "Konzentriert"
+        },
+        "RE": {
+          "X": "Nicht definiert",
+          "L": "Niedrig",
+          "M": "Mittel",
+          "H": "Hoch"
+        },
+        "U": {
+          "X": "Nicht definiert",
+          "Clear": "Clear",
+          "Green": "Green",
+          "Amber": "Amber",
+          "Red": "Red"
+        }
+      }
+    },
+    "score": "Bewertung {{score}}",
+    "invalid": "Der Vektor ist kein gültiger CVSS-3.0-, -3.1- oder -4.0-Vektor.",
+    "vector": "Vektor",
+    "vectorHint": "Wählen Sie die Metriken oben oder fügen Sie einen Vektor ein; der Server berechnet die Bewertung, und der Schweregrad folgt ihr."
+  }
+}

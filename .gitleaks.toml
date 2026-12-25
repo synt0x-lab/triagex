@@ -1,0 +1,47 @@
+# gitleaks configuration: the default rules plus allowlists for known false
+# positives. Every allowlist must name the files and rules it covers and say why the
+# match is not a secret. Never allowlist whole directories of test data: secret-scanner
+# sample reports are exactly where a real secret could slip in.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = """
+Paths ignored by .gitignore (keep in sync): build output, the Trivy database cache, \
+dependencies, root binaries, key rings, uploaded reports and local configuration of a \
+development checkout (`.env.example`, if one is ever committed, is scanned in the \
+history). \
+They are never committed, so the working-tree scan skips them; anything forced in \
+with `git add -f` is still caught by the history scan. CI checkouts contain none of \
+them."""
+paths = [
+  '''^/repo/(bin|dist|data|secrets|forblog|\.task|web/node_modules|web/dist|web/build)/''',
+  '''^/repo/triagex\.yaml$''',
+  '''^/repo/(triagex|triagexctl|fakejira|seed|licenses|release|diffcheck|commonpasswords)$''',
+  '''^/repo/(.*/)?[^/]*\.(exe|keys)$''',
+  '''^/repo/(.*/)?(\.env|\.env\.[^/]+|[^/]*\.env)$''',
+]
+
+[[allowlists]]
+description = """
+Trivy sample report of a public demo project and its golden file: the description of a \
+public PyJWT advisory (GHSA, HMAC key confusion) contains an example token from the \
+advisory text. It is not a credential of anything."""
+targetRules = ["jwt"]
+paths = [
+  '''(^|/)internal/importer/parser/trivy/testdata/reports/trivy-0\.76\.2-repo\.json$''',
+  '''(^|/)internal/importer/parser/trivy/testdata/golden/trivy-0\.76\.2-repo\.json\.json$''',
+]
+
+[[allowlists]]
+description = """
+Redacted gitleaks sample report: the `commitSha` partial fingerprints are git commit \
+IDs of the public trufflesecurity/test_keys repository (40 hex digits), which the \
+sourcegraph-access-token rule mistakes for tokens. Only those lines are allowed; the \
+snippets of the report are redacted and must stay so."""
+targetRules = ["sourcegraph-access-token"]
+condition = "AND"
+regexTarget = "line"
+regexes = ['''^\s*"commitSha": "[0-9a-f]{40}",$''']
+paths = ['''(^|/)internal/importer/parser/sarif/testdata/reports/gitleaks-8\.30\.1\.sarif$''']

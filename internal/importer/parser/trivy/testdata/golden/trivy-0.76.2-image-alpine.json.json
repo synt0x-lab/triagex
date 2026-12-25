@@ -1,0 +1,197 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "Trivy",
+        "version": "0.76.2"
+      }
+    ],
+    "targets": [
+      {
+        "asset_type": "container_image",
+        "identifier": "alpine:3.10",
+        "version": "3.10",
+        "version_kind": "release"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "Trivy",
+      "kind": "vulnerability",
+      "rule_id": "CVE-2021-36159",
+      "title": "libfetch: an out of boundary read while libfetch uses strtol to parse the relevant numbers into address bytes leads to information leak or crash",
+      "description": "libfetch before 2021-07-26, as used in apk-tools, xbps, and other products, mishandles numeric strings for the FTP and HTTP protocols. The FTP passive mode implementation allows an out-of-bounds read because strtol is used to parse the relevant numbers into address bytes. It does not check if the line ends prematurely. If it does, the for-loop condition checks for the '\\0' terminator one byte too late.",
+      "references": [
+        "https://avd.aquasec.com/nvd/cve-2021-36159",
+        "https://access.redhat.com/security/cve/CVE-2021-36159",
+        "https://github.com/freebsd/freebsd-src/commits/main/lib/libfetch",
+        "https://gitlab.alpinelinux.org/alpine/apk-tools/-/issues/10749",
+        "https://lists.apache.org/thread.html/r61db8e7dcb56dc000a5387a88f7a473bacec5ee01b9ff3f55308aacc@%3Cdev.kafka.apache.org%3E",
+        "https://lists.apache.org/thread.html/r61db8e7dcb56dc000a5387a88f7a473bacec5ee01b9ff3f55308aacc@%3Cusers.kafka.apache.org%3E",
+        "https://lists.apache.org/thread.html/rbf4ce74b0d1fa9810dec50ba3ace0caeea677af7c27a97111c06ccb7@%3Cdev.kafka.apache.org%3E",
+        "https://lists.apache.org/thread.html/rbf4ce74b0d1fa9810dec50ba3ace0caeea677af7c27a97111c06ccb7@%3Cusers.kafka.apache.org%3E",
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-36159",
+        "https://www.cve.org/CVERecord?id=CVE-2021-36159"
+      ],
+      "vulnerability_ids": [
+        "CVE-2021-36159"
+      ],
+      "cwes": [
+        125
+      ],
+      "location": {
+        "package_name": "apk-tools",
+        "package_url": "pkg:apk/alpine/apk-tools@2.10.6-r0?arch=x86_64\u0026distro=3.10.9",
+        "installed_version": "2.10.6-r0",
+        "fixed_versions": [
+          "2.10.7-r0"
+        ],
+        "fix_state": "available"
+      },
+      "tool_severity": "CRITICAL",
+      "cvss": {
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H",
+        "score": 9.1
+      },
+      "severity": "critical",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "pkg:apk/alpine/apk-tools",
+          ""
+        ]
+      }
+    }
+  ],
+  "components": [
+    {
+      "target": 0,
+      "name": "alpine-baselayout",
+      "version": "3.1.2-r0",
+      "package_url": "pkg:apk/alpine/alpine-baselayout@3.1.2-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "GPL-2.0-only"
+    },
+    {
+      "target": 0,
+      "name": "alpine-keys",
+      "version": "2.1-r2",
+      "package_url": "pkg:apk/alpine/alpine-keys@2.1-r2?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "apk-tools",
+      "version": "2.10.6-r0",
+      "package_url": "pkg:apk/alpine/apk-tools@2.10.6-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "GPL-2.0-only"
+    },
+    {
+      "target": 0,
+      "name": "busybox",
+      "version": "1.30.1-r5",
+      "package_url": "pkg:apk/alpine/busybox@1.30.1-r5?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "GPL-2.0-only"
+    },
+    {
+      "target": 0,
+      "name": "ca-certificates-cacert",
+      "version": "20191127-r2",
+      "package_url": "pkg:apk/alpine/ca-certificates-cacert@20191127-r2?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "MPL-2.0 AND GPL-2.0-or-later"
+    },
+    {
+      "target": 0,
+      "name": "libc-utils",
+      "version": "0.7.1-r0",
+      "package_url": "pkg:apk/alpine/libc-utils@0.7.1-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "libcrypto1.1",
+      "version": "1.1.1k-r0",
+      "package_url": "pkg:apk/alpine/libcrypto1.1@1.1.1k-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "OpenSSL"
+    },
+    {
+      "target": 0,
+      "name": "libssl1.1",
+      "version": "1.1.1k-r0",
+      "package_url": "pkg:apk/alpine/libssl1.1@1.1.1k-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "OpenSSL"
+    },
+    {
+      "target": 0,
+      "name": "libtls-standalone",
+      "version": "2.9.1-r0",
+      "package_url": "pkg:apk/alpine/libtls-standalone@2.9.1-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "ISC"
+    },
+    {
+      "target": 0,
+      "name": "musl",
+      "version": "1.1.22-r4",
+      "package_url": "pkg:apk/alpine/musl@1.1.22-r4?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "musl-utils",
+      "version": "1.1.22-r4",
+      "package_url": "pkg:apk/alpine/musl-utils@1.1.22-r4?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "MIT AND BSD-3-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "target": 0,
+      "name": "scanelf",
+      "version": "1.2.3-r0",
+      "package_url": "pkg:apk/alpine/scanelf@1.2.3-r0?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "GPL-2.0-only"
+    },
+    {
+      "target": 0,
+      "name": "ssl_client",
+      "version": "1.30.1-r5",
+      "package_url": "pkg:apk/alpine/ssl_client@1.30.1-r5?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "GPL-2.0-only"
+    },
+    {
+      "target": 0,
+      "name": "zlib",
+      "version": "1.2.11-r1",
+      "package_url": "pkg:apk/alpine/zlib@1.2.11-r1?arch=x86_64\u0026distro=3.10.9",
+      "ecosystem": "apk",
+      "dependency": "direct",
+      "licenses": "Zlib"
+    }
+  ]
+}

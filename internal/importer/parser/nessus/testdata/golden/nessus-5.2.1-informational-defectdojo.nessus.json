@@ -1,0 +1,26 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "Nessus",
+        "version": "5.2.1"
+      }
+    ],
+    "targets": [
+      {
+        "asset_type": "host",
+        "identifier": "preprod.boardvantage.net"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "credentialed_checks_failed",
+        "target": 0
+      }
+    ],
+    "skipped": {
+      "informational": 7
+    }
+  },
+  "findings": null
+}

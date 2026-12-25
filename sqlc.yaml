@@ -1,0 +1,330 @@
+# sqlc configuration. https://docs.sqlc.dev/en/stable/reference/config.html
+#
+# sqlc reads the goose migrations as the schema (only the "+goose Up" sections),
+# type-checks each package's queries.sql against it and generates Go code into
+# that package's db/ directory. Regenerate with `task sqlc`; CI fails if the
+# generated code is out of date (`task sqlc:check`).
+#
+# Every domain package that owns tables gets its own entry below, following the
+# convention in docs/project-structure.md. sqlc rejects unknown keys, so
+# shared options cannot be factored out: copy the "gen.go" block of an existing
+# entry and change only "out".
+version: "2"
+
+sql:
+  - name: settings
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/settings/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/settings/db
+        sql_package: database/sql
+        emit_empty_slices: true # Never return nil slices from :many queries.
+        emit_json_tags: false # Generated rows are storage types, never API payloads.
+        emit_interface: false # Domain packages define their own store interfaces.
+        omit_unused_structs: true
+
+  - name: user
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/user/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/user/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: auth
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/auth/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/auth/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: audit
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/audit/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/audit/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: catalog
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/catalog/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/catalog/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: access
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/access/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/access/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: importer
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/importer/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/importer/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: finding
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/finding/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/finding/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: metrics
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/metrics/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/metrics/db
+        sql_package: database/sql
+        # The snapshot job writes many rows per transaction.
+        emit_prepared_queries: true
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: jobs
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/platform/jobs/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/platform/jobs/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: outbox
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/notify/outbox/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/notify/outbox/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: notify
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/notify/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/notify/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: jira
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/jira/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/jira/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: assign
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/assign/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/assign/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: component
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/component/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/component/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: license
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/license/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/license/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: risk
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/risk/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/risk/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: intel
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/intel/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/intel/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: attachment
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/attachment/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/attachment/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: manual
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/manual/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/manual/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true
+
+  - name: assessment
+    engine: mysql
+    schema: internal/platform/database/migrations
+    queries: internal/assessment/queries.sql
+    strict_function_checks: true
+    gen:
+      go:
+        package: db
+        out: internal/assessment/db
+        sql_package: database/sql
+        emit_empty_slices: true
+        emit_json_tags: false
+        emit_interface: false
+        omit_unused_structs: true

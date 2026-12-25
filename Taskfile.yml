@@ -1,0 +1,433 @@
+# https://taskfile.dev
+# Run `task` to list all available tasks.
+version: "3"
+
+vars:
+  MODULE: github.com/synt0x-lab/triagex
+  BIN_DIR: bin
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+  COMMIT:
+    sh: git rev-parse HEAD 2>/dev/null || echo ""
+  DATE: '{{dateInZone "2006-01-02T15:04:05Z" now "UTC"}}'
+  LDFLAGS: >-
+    -s -w
+    -X {{.MODULE}}/internal/buildinfo.version={{.VERSION}}
+    -X {{.MODULE}}/internal/buildinfo.commit={{.COMMIT}}
+    -X {{.MODULE}}/internal/buildinfo.date={{.DATE}}
+  TOOLS: go tool -modfile=tools/go.mod
+  COMPOSE: docker compose -f deploy/compose/docker-compose.yml
+  # The audit key ring of local development (git-ignored bin/); created by dev:keys.
+  DEV_AUDIT_KEYS: "{{.BIN_DIR}}/dev-audit.keys"
+  # The secrets key ring (TOTP keys) of local development; created by dev:keys.
+  DEV_SECRETS_KEYS: "{{.BIN_DIR}}/dev-secrets.keys"
+  WEB_DIR: web
+  # Security tool images, pinned like in .github/workflows/ci.yml (keep in sync).
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  ZIZMOR_IMAGE: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+  TRIVY_RUN: >-
+    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+    -v "{{.ROOT_DIR}}/bin/trivy-cache:/root/.cache/trivy" -v "{{.ROOT_DIR}}:/repo:ro"
+
+env:
+  CGO_ENABLED: "0"
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  # --- Build & run -----------------------------------------------------------
+
+  build:
+    desc: Build the triagex binary (with the embedded web UI) into ./bin
+    deps: [web:build]
+    sources:
+      - "**/*.go"
+      - "internal/platform/database/migrations/*.sql"
+      - "{{.WEB_DIR}}/dist/**/*"
+      - go.mod
+      - go.sum
+      - exclude: "{{.WEB_DIR}}/node_modules/**/*"
+    generates: ["{{.BIN_DIR}}/triagex{{exeExt}}"]
+    cmds:
+      - go build -trimpath -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/triagex{{exeExt}} ./cmd/triagex
+
+  build:ctl:
+    desc: Build the triagexctl CI client into ./bin
+    cmds:
+      - go build -trimpath -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/triagexctl{{exeExt}} ./cmd/triagexctl
+
+  build:api-only:
+    desc: Build the triagex binary without the web UI (no Node.js required)
+    cmds:
+      - go build -trimpath -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/triagex{{exeExt}} ./cmd/triagex
+
+  run:
+    desc: Run the server locally against the development database (see `task dev:db`)
+    deps: [build, dev:keys]
+    env:
+      TRIAGEX_LOG__FORMAT: text
+      TRIAGEX_LOG__LEVEL: debug
+      TRIAGEX_SERVER__ADDR: 127.0.0.1:8080
+      TRIAGEX_DATABASE__AUTO_MIGRATE: "true"
+      TRIAGEX_DATABASE__HOST: 127.0.0.1
+      TRIAGEX_DATABASE__PORT: '{{.TRIAGEX_DB_HOST_PORT | default "3306"}}'
+      TRIAGEX_DATABASE__PASSWORD: '{{.TRIAGEX_DB_PASSWORD | default "triagex-dev"}}'
+      TRIAGEX_DATABASE__MIGRATE_USER: triagex_migrate
+      TRIAGEX_DATABASE__MIGRATE_PASSWORD: '{{.TRIAGEX_DB_MIGRATE_PASSWORD | default "triagex-migrate-dev"}}'
+      TRIAGEX_AUDIT__KEYS_FILE: '{{.DEV_AUDIT_KEYS}}'
+      TRIAGEX_SECRETS__KEYS_FILE: '{{.DEV_SECRETS_KEYS}}'
+    cmds:
+      - ./{{.BIN_DIR}}/triagex{{exeExt}} serve
+
+  user:create:
+    desc: "Create a user in the development database, e.g. task user:create -- --username admin --display-name Admin"
+    deps: [build:api-only, dev:keys]
+    interactive: true
+    env:
+      TRIAGEX_DATABASE__HOST: 127.0.0.1
+      TRIAGEX_DATABASE__PORT: '{{.TRIAGEX_DB_HOST_PORT | default "3306"}}'
+      TRIAGEX_DATABASE__PASSWORD: '{{.TRIAGEX_DB_PASSWORD | default "triagex-dev"}}'
+      TRIAGEX_DATABASE__MIGRATE_USER: triagex_migrate
+      TRIAGEX_DATABASE__MIGRATE_PASSWORD: '{{.TRIAGEX_DB_MIGRATE_PASSWORD | default "triagex-migrate-dev"}}'
+      TRIAGEX_AUDIT__KEYS_FILE: '{{.DEV_AUDIT_KEYS}}'
+    cmds:
+      - ./{{.BIN_DIR}}/triagex{{exeExt}} migrate up
+      - ./{{.BIN_DIR}}/triagex{{exeExt}} user create {{.CLI_ARGS}}
+
+  role:grant:
+    desc: "Grant a role in the development database, e.g. task role:grant -- --username admin --role instance_admin"
+    deps: [build:api-only, dev:keys]
+    env:
+      TRIAGEX_DATABASE__HOST: 127.0.0.1
+      TRIAGEX_DATABASE__PORT: '{{.TRIAGEX_DB_HOST_PORT | default "3306"}}'
+      TRIAGEX_DATABASE__PASSWORD: '{{.TRIAGEX_DB_PASSWORD | default "triagex-dev"}}'
+      TRIAGEX_DATABASE__MIGRATE_USER: triagex_migrate
+      TRIAGEX_DATABASE__MIGRATE_PASSWORD: '{{.TRIAGEX_DB_MIGRATE_PASSWORD | default "triagex-migrate-dev"}}'
+      TRIAGEX_AUDIT__KEYS_FILE: '{{.DEV_AUDIT_KEYS}}'
+    cmds:
+      - ./{{.BIN_DIR}}/triagex{{exeExt}} role grant {{.CLI_ARGS}}
+
+  # --- Web UI ----------------------------------------------------------------
+
+  web:install:
+    desc: Install web UI dependencies from the lockfile
+    dir: "{{.WEB_DIR}}"
+    sources: [package.json, package-lock.json]
+    generates: [node_modules/.package-lock.json]
+    cmds:
+      - npm ci
+
+  web:dev:
+    desc: Run the Vite dev server on http://127.0.0.1:5173 (proxies /api to `task run`)
+    deps: [web:install]
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm run dev
+
+  web:build:
+    desc: Build the web UI into web/dist (embedded by `task build`)
+    deps: [web:install]
+    dir: "{{.WEB_DIR}}"
+    sources:
+      - src/**/*
+      - public/**/*
+      - index.html
+      - package-lock.json
+      - "*.config.*"
+      - tsconfig*.json
+    generates: [dist/index.html, build/bundled-packages.json]
+    cmds:
+      - npm run build
+
+  web:lint:
+    desc: Lint, format-check and type-check the web UI
+    deps: [web:install]
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm run lint
+      - npm run format:check
+      - npm run typecheck
+
+  web:fmt:
+    desc: Format the web UI sources (Prettier)
+    deps: [web:install]
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm run format
+
+  web:test:
+    desc: Run web UI unit tests (Vitest)
+    deps: [web:install]
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm test
+
+  # --- Quality ---------------------------------------------------------------
+
+  fmt:
+    desc: Format Go code (gofumpt + goimports via golangci-lint)
+    cmds:
+      - golangci-lint fmt
+
+  lint:
+    desc: Run linters
+    cmds:
+      - golangci-lint run
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - go test -count=1 ./...
+
+  test:race:
+    desc: Run unit tests with the race detector (requires cgo / a C compiler)
+    env:
+      CGO_ENABLED: "1"
+    cmds:
+      - go test -race -count=1 ./...
+
+  test:golden:
+    desc: Rewrite the golden files of the report parsers (review the diff afterwards)
+    cmds:
+      - go test -count=1 -run TestGolden ./internal/importer/parser/sarif/ ./internal/importer/parser/trivy/ -update
+
+  test:fuzz:
+    desc: "Fuzz the report parsers, e.g. task test:fuzz FUZZTIME=5m (default 1m each)"
+    vars:
+      FUZZTIME: '{{.FUZZTIME | default "1m"}}'
+    cmds:
+      - go test -run '^$' -fuzz FuzzParse -fuzztime {{.FUZZTIME}} ./internal/importer/parser/sarif/
+      - go test -run '^$' -fuzz FuzzParse -fuzztime {{.FUZZTIME}} ./internal/importer/parser/trivy/
+
+  cvss:reference:
+    desc: Regenerate the CVSS reference vectors of internal/severity from the pinned FIRST calculators (network; review the diff afterwards)
+    cmds:
+      - node scripts/cvssref/generate.mjs reference internal/severity/testdata/cvss-reference.txt
+      - node scripts/cvssref/generate.mjs all40 internal/severity/testdata/cvss-all40.txt
+      - gzip -9 -n -f internal/severity/testdata/cvss-all40.txt
+      - go test -count=1 ./internal/severity/
+
+  test:integration:
+    desc: Run integration tests (requires a running Docker daemon)
+    vars:
+      # Every package (test binary) starts its own MySQL container with its data in
+      # memory (internal/platform/database/dbtest) and removes it when its tests have run
+      # (dbtest.Main). PACKAGES therefore bounds the packages and the containers at once.
+      # PARALLEL bounds the parallel tests in each package (default: the number of CPUs).
+      PACKAGES: '{{.PACKAGES | default "4"}}'
+      PARALLEL: '{{.PARALLEL | default ""}}'
+    cmds:
+      # The timeout is per package; the slowest (finding, httpapi) take about a minute.
+      - go test -count=1 -timeout 15m -p {{.PACKAGES}} {{if .PARALLEL}}-parallel {{.PARALLEL}} {{end}}-tags integration ./...
+
+  test:authz:update:
+    desc: Rewrite the authorization matrix golden file (requires Docker; review the diff afterwards)
+    cmds:
+      - go test -count=1 -timeout 30m -tags integration -run '^TestAuthorizationMatrix$' ./internal/httpapi/ -update
+
+  cover:
+    desc: Run unit tests with coverage report
+    cmds:
+      - go test -count=1 -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  vuln:
+    desc: Scan Go dependencies for known vulnerabilities (reachability-aware)
+    cmds:
+      - "{{.TOOLS}} govulncheck ./..."
+
+  osv:
+    desc: Scan all lockfiles (Go modules incl. tools, npm) against the OSV database
+    cmds:
+      # Call analysis is disabled: govulncheck (`task vuln`) already covers reachability
+      # for the main module, and tools/go.mod has no packages to analyse. testdata/
+      # holds sample reports and SBOMs of other software (parser fixtures), not
+      # dependencies of TriageX.
+      - "{{.TOOLS}} osv-scanner scan source --config osv-scanner.toml --no-call-analysis go --x-exclude 'g:**/testdata' --recursive ."
+
+  security:secrets:
+    desc: Scan the working tree and the git history for committed secrets (gitleaks, Docker)
+    cmds:
+      - docker run --rm -v "{{.ROOT_DIR}}:/repo" {{.GITLEAKS_IMAGE}} git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+      - docker run --rm -v "{{.ROOT_DIR}}:/repo" {{.GITLEAKS_IMAGE}} dir /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+
+  security:workflows:
+    desc: Lint the GitHub Actions workflows (zizmor, Docker)
+    cmds:
+      - docker run --rm -v "{{.ROOT_DIR}}:/repo" -w /repo {{.ZIZMOR_IMAGE}} --offline --persona regular .github/workflows
+
+  security:images:
+    desc: Build both images and fail on fixable high/critical vulnerabilities (Trivy, Docker)
+    cmds:
+      - docker build -q -f deploy/docker/Dockerfile -t triagex:scan .
+      - docker build -q -f deploy/docker/Dockerfile.triagexctl -t triagexctl:scan .
+      - for: [triagex:scan, triagexctl:scan]
+        cmd: >-
+          {{.TRIVY_RUN}} {{.TRIVY_IMAGE}} image --quiet --scanners vuln --severity HIGH,CRITICAL
+          --ignore-unfixed --ignorefile /repo/.trivyignore.yaml --exit-code 1 {{.ITEM}}
+
+  security:deploy:
+    desc: Scan the Dockerfiles for misconfigurations and deploy/ for secrets (Trivy, Docker)
+    cmds:
+      - >-
+        {{.TRIVY_RUN}} {{.TRIVY_IMAGE}} fs --quiet --scanners misconfig,secret --severity HIGH,CRITICAL
+        --ignorefile /repo/.trivyignore.yaml --exit-code 1 /repo/deploy
+
+  sbom:
+    desc: Write CycloneDX SBOMs of both images into ./bin/sbom (run security:images first)
+    cmds:
+      - for: [triagex, triagexctl]
+        cmd: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          -v "{{.ROOT_DIR}}/bin/trivy-cache:/root/.cache/trivy" -v "{{.ROOT_DIR}}/bin/sbom:/out"
+          {{.TRIVY_IMAGE}} image --quiet --format cyclonedx --output /out/{{.ITEM}}.cdx.json {{.ITEM}}:scan
+
+  licenses:
+    desc: Write the third-party license notices of the server and the client into ./bin (fails on licenses that are not allowed)
+    deps: [web:build]
+    cmds:
+      - go run ./scripts/licenses -title triagex -npm {{.WEB_DIR}}/build/bundled-packages.json -o {{.BIN_DIR}}/THIRD_PARTY_LICENSES.triagex ./cmd/triagex
+      - go run ./scripts/licenses -title triagexctl -o {{.BIN_DIR}}/THIRD_PARTY_LICENSES.triagexctl ./cmd/triagexctl
+
+  check:security:
+    desc: Run the Docker-based security checks of CI (secrets, workflows, images, deploy files)
+    cmds:
+      - task: security:secrets
+      - task: security:workflows
+      - task: security:images
+      - task: security:deploy
+
+  tidy:
+    desc: Tidy Go modules
+    cmds:
+      - go mod tidy
+      - cd tools && go mod tidy
+
+  check:
+    desc: Run everything CI runs (lint, tests, vulnerability scan, generated-file drift)
+    cmds:
+      - task: lint
+      - task: test
+      - task: vuln
+      - task: osv
+      - task: web:lint
+      - task: web:test
+      - task: openapi:check
+      - task: sqlc:check
+
+  # --- Database code generation ----------------------------------------------
+
+  sqlc:
+    desc: Generate type-safe Go code from the queries.sql files (see sqlc.yaml)
+    cmds:
+      - "{{.TOOLS}} sqlc generate"
+
+  sqlc:check:
+    desc: Fail if the sqlc-generated code is out of date
+    cmds:
+      - "{{.TOOLS}} sqlc diff"
+
+  # --- API -------------------------------------------------------------------
+
+  openapi:
+    desc: Regenerate api/openapi.yaml from code and the TypeScript API types from it
+    cmds:
+      - go run ./cmd/triagex openapi --format yaml --output api/openapi.yaml
+      - task: web:api
+
+  openapi:check:
+    desc: Fail if api/openapi.yaml or the generated TypeScript API types are out of date
+    vars:
+      TMP_SPEC: "{{.BIN_DIR}}/openapi.check.yaml"
+      TMP_TYPES: "{{.BIN_DIR}}/schema.check.ts"
+    cmds:
+      - go run ./cmd/triagex openapi --format yaml --output {{.TMP_SPEC}}
+      - go run ./scripts/diffcheck api/openapi.yaml {{.TMP_SPEC}}
+      - task: web:api
+        vars: { OUTPUT: "../{{.TMP_TYPES}}" }
+      - go run ./scripts/diffcheck {{.WEB_DIR}}/src/api/schema.ts {{.TMP_TYPES}}
+
+  web:api:
+    internal: true
+    deps: [web:install]
+    dir: "{{.WEB_DIR}}"
+    vars:
+      OUTPUT: '{{.OUTPUT | default "src/api/schema.ts"}}'
+    cmds:
+      # npm exec uses the locked local version and never downloads packages.
+      - npm exec --no -- openapi-typescript ../api/openapi.yaml --output {{.OUTPUT}}
+
+  # --- Containers ------------------------------------------------------------
+
+  dev:db:
+    desc: Start only MySQL for local development (127.0.0.1, port TRIAGEX_DB_HOST_PORT or 3306; TRIAGEX_DB_BUFFER_POOL=4G before seeding millions of findings)
+    cmds:
+      - "{{.COMPOSE}} up -d --wait mysql"
+
+  dev:keys:
+    desc: Create the audit and secrets key rings of local development (bin/dev-audit.keys, bin/dev-secrets.keys) if they do not exist
+    deps: [build:api-only]
+    status:
+      - test -f {{.DEV_AUDIT_KEYS}}
+      - test -f {{.DEV_SECRETS_KEYS}}
+    cmds:
+      - ./{{.BIN_DIR}}/triagex{{exeExt}} audit keygen --file {{.DEV_AUDIT_KEYS}} --if-missing
+      - ./{{.BIN_DIR}}/triagex{{exeExt}} secrets keygen --file {{.DEV_SECRETS_KEYS}} --if-missing
+
+  dev:seed:
+    desc: "Fill the (empty) development database with generated findings, e.g. task dev:seed -- -findings 1000000 (start the database with TRIAGEX_DB_BUFFER_POOL=4G for millions)"
+    env:
+      TRIAGEX_DATABASE__HOST: 127.0.0.1
+      TRIAGEX_DATABASE__PORT: '{{.TRIAGEX_DB_HOST_PORT | default "3306"}}'
+      TRIAGEX_DATABASE__PASSWORD: '{{.TRIAGEX_DB_PASSWORD | default "triagex-dev"}}'
+      TRIAGEX_DATABASE__MIGRATE_USER: triagex_migrate
+      TRIAGEX_DATABASE__MIGRATE_PASSWORD: '{{.TRIAGEX_DB_MIGRATE_PASSWORD | default "triagex-migrate-dev"}}'
+      TRIAGEX_AUDIT__KEYS_FILE: '{{.DEV_AUDIT_KEYS}}'
+    cmds:
+      - go run ./scripts/seed {{.CLI_ARGS}}
+
+  compose:up:
+    desc: Build and start TriageX + MySQL with Docker Compose
+    cmds:
+      - "{{.COMPOSE}} up -d --build --wait"
+
+  compose:down:
+    desc: Stop the Docker Compose stack (keeps data volume)
+    cmds:
+      - "{{.COMPOSE}} down"
+
+  compose:logs:
+    desc: Follow logs of the Docker Compose stack
+    cmds:
+      - "{{.COMPOSE}} logs -f"
+
+  docker:build:
+    desc: Build the container image
+    cmds:
+      - >-
+        docker build -f deploy/docker/Dockerfile
+        --build-arg VERSION={{.VERSION}}
+        --build-arg COMMIT={{.COMMIT}}
+        --build-arg DATE={{.DATE}}
+        -t triagex:{{.VERSION}} .
+
+  docker:build:ctl:
+    desc: Build the triagexctl container image
+    cmds:
+      - >-
+        docker build -f deploy/docker/Dockerfile.triagexctl
+        --build-arg VERSION={{.VERSION}}
+        --build-arg COMMIT={{.COMMIT}}
+        --build-arg DATE={{.DATE}}
+        -t triagexctl:{{.VERSION}} .
+
+  clean:
+    desc: Remove build artefacts
+    cmds:
+      - go clean -cache -testcache
+      - '{{if eq OS "windows"}}powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue {{.BIN_DIR}}, coverage.out"{{else}}rm -rf {{.BIN_DIR}} coverage.out{{end}}'

@@ -1,0 +1,306 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "licensegen"
+      }
+    ],
+    "targets": [
+      {
+        "asset_type": "repository",
+        "identifier": "https://gitlab.com/cznic/sqlite"
+      }
+    ]
+  },
+  "findings": null,
+  "components": [
+    {
+      "target": 0,
+      "name": "Go",
+      "dependency": "unknown",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "NixOS/nixpkgs",
+      "dependency": "unknown",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "SQLite",
+      "version": "3.53.4",
+      "package_url": "pkg:generic/sqlite@3.53.4",
+      "ecosystem": "generic",
+      "dependency": "direct",
+      "licenses": "LicenseRef-SQLite-PublicDomain"
+    },
+    {
+      "target": 0,
+      "name": "SQLite TCL test suite",
+      "dependency": "direct",
+      "licenses": "LicenseRef-SQLite-PublicDomain"
+    },
+    {
+      "target": 0,
+      "name": "SQLite `test_demovfs.c`",
+      "dependency": "direct",
+      "licenses": "LicenseRef-SQLite-PublicDomain"
+    },
+    {
+      "target": 0,
+      "name": "github.com/chzyer/readline",
+      "version": "v1.5.1",
+      "package_url": "pkg:golang/github.com/chzyer/readline@v1.5.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "github.com/dustin/go-humanize",
+      "version": "v1.0.1",
+      "package_url": "pkg:golang/github.com/dustin/go-humanize@v1.0.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "github.com/google/pprof",
+      "version": "v0.0.0-20260802141513-ef3492d7dac3",
+      "package_url": "pkg:golang/github.com/google/pprof@v0.0.0-20260802141513-ef3492d7dac3",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "Apache-2.0 AND BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "package_url": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "github.com/hashicorp/golang-lru/v2",
+      "version": "v2.0.7",
+      "package_url": "pkg:golang/github.com/hashicorp/golang-lru/v2@v2.0.7",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "MPL-2.0 AND BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "github.com/ianlancetaylor/demangle",
+      "version": "v0.0.0-20250417193237-f615e6bd150b",
+      "package_url": "pkg:golang/github.com/ianlancetaylor/demangle@v0.0.0-20250417193237-f615e6bd150b",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "github.com/mattn/go-isatty",
+      "version": "v0.0.24",
+      "package_url": "pkg:golang/github.com/mattn/go-isatty@v0.0.24",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "github.com/ncruces/go-strftime",
+      "version": "v1.0.0",
+      "package_url": "pkg:golang/github.com/ncruces/go-strftime@v1.0.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "package_url": "pkg:golang/github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "go-netdb",
+      "dependency": "unknown",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "golang.org/x/mod",
+      "version": "v0.41.0",
+      "package_url": "pkg:golang/golang.org/x/mod@v0.41.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "golang.org/x/sync",
+      "version": "v0.23.0",
+      "package_url": "pkg:golang/golang.org/x/sync@v0.23.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "golang.org/x/sys",
+      "version": "v0.48.0",
+      "package_url": "pkg:golang/golang.org/x/sys@v0.48.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "golang.org/x/tools",
+      "version": "v0.50.0",
+      "package_url": "pkg:golang/golang.org/x/tools@v0.50.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/cc/v4",
+      "version": "v4.29.7",
+      "package_url": "pkg:golang/modernc.org/cc/v4@v4.29.7",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/ccgo/v4",
+      "version": "v4.36.1",
+      "package_url": "pkg:golang/modernc.org/ccgo/v4@v4.36.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/fileutil",
+      "version": "v1.4.0",
+      "package_url": "pkg:golang/modernc.org/fileutil@v1.4.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/gc/v2",
+      "version": "v2.6.5",
+      "package_url": "pkg:golang/modernc.org/gc/v2@v2.6.5",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/gc/v3",
+      "version": "v3.1.5",
+      "package_url": "pkg:golang/modernc.org/gc/v3@v3.1.5",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/goabi0",
+      "version": "v0.2.0",
+      "package_url": "pkg:golang/modernc.org/goabi0@v0.2.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/libc",
+      "version": "v1.77.1",
+      "package_url": "pkg:golang/modernc.org/libc@v1.77.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "package_url": "pkg:golang/modernc.org/mathutil@v1.7.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/memory",
+      "version": "v1.12.1",
+      "package_url": "pkg:golang/modernc.org/memory@v1.12.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause AND LicenseRef-L5"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/opt",
+      "version": "v0.2.0",
+      "package_url": "pkg:golang/modernc.org/opt@v0.2.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/sortutil",
+      "version": "v1.2.1",
+      "package_url": "pkg:golang/modernc.org/sortutil@v1.2.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/strutil",
+      "version": "v1.2.1",
+      "package_url": "pkg:golang/modernc.org/strutil@v1.2.1",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "modernc.org/token",
+      "version": "v1.1.0",
+      "package_url": "pkg:golang/modernc.org/token@v1.1.0",
+      "ecosystem": "golang",
+      "dependency": "direct",
+      "licenses": "BSD-3-Clause"
+    },
+    {
+      "target": 0,
+      "name": "musl libc",
+      "dependency": "unknown",
+      "licenses": "MIT"
+    },
+    {
+      "target": 0,
+      "name": "sqlite-vec",
+      "version": "v0.1.9",
+      "package_url": "pkg:github/asg017/sqlite-vec@v0.1.9",
+      "ecosystem": "github",
+      "dependency": "direct",
+      "licenses": "MIT"
+    }
+  ]
+}

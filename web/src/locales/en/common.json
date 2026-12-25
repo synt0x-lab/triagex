@@ -1,0 +1,2625 @@
+{
+  "app": {
+    "name": "TriageX",
+    "tagline": "Vulnerability management and triage",
+    "skipToContent": "Skip to main content"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "teams": "Teams",
+    "products": "Products",
+    "findings": "Findings",
+    "proposals": "Proposals",
+    "scans": "Scans",
+    "users": "Users",
+    "serviceAccounts": "Service accounts",
+    "triagePolicy": "Triage policy",
+    "slaPolicy": "SLA policy",
+    "licensePolicy": "License policy",
+    "riskPolicy": "Risk policy",
+    "audit": "Audit log",
+    "emailDeliveries": "E-mail",
+    "tags": "Tags",
+    "jira": "Jira",
+    "components": "Components",
+    "intel": "Vulnerability intelligence",
+    "assessments": "Assessments"
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb",
+    "create": "Create",
+    "creating": "Creating…",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "confirmDelete": "Really delete?",
+    "confirmDeleteYes": "Yes, delete",
+    "archived": "Archived",
+    "default": "Default",
+    "search": "Search",
+    "includeArchived": "Show archived",
+    "loading": "Loading…",
+    "loadMore": "Load more",
+    "loadError": "The data could not be loaded. Please try again later.",
+    "notFound": "This object does not exist or you are not allowed to see it.",
+    "optional": "optional",
+    "close": "Close"
+  },
+  "auth": {
+    "logout": "Log out",
+    "login": {
+      "title": "Log in",
+      "intro": "Log in with your TriageX account.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "invalid": "Invalid username or password, or the account is temporarily locked after too many failed attempts.",
+      "error": "Login is not possible right now. Please try again later.",
+      "throttled": "Too many failed login attempts from your network. Please wait a few minutes and try again."
+    },
+    "account": {
+      "title": "Your account",
+      "displayName": "Name",
+      "username": "Username"
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat new password",
+      "hint": "Use a long passphrase. Your other sessions will be logged out.",
+      "submit": "Change password",
+      "submitting": "Changing…",
+      "success": "Your password has been changed. All other sessions were logged out.",
+      "mismatch": "The new passwords do not match.",
+      "error": "The password could not be changed. Please try again later.",
+      "reasons": {
+        "wrong_password": "The current password is wrong.",
+        "too_short_one": "The new password must be at least {{count}} character long.",
+        "too_short_other": "The new password must be at least {{count}} characters long.",
+        "too_long": "The new password is too long.",
+        "contains_username": "The new password must not contain your username.",
+        "breached": "This password is too common or known from data breaches. Choose another one, for example a passphrase of several words.",
+        "throttled": "Too many failed attempts from your network. Please wait a few minutes and try again.",
+        "unchanged": "The new password must differ from the current one."
+      }
+    },
+    "mfaLogin": {
+      "intro": "Enter the six-digit code shown by your authenticator app.",
+      "recoveryIntro": "Enter one of your recovery codes. Each code works only once.",
+      "submit": "Verify",
+      "submitting": "Verifying…",
+      "invalid": "The code is wrong or was used already, or the login has expired. Try again, or start over.",
+      "useRecoveryCode": "Use a recovery code instead",
+      "useCode": "Use a code of the authenticator app",
+      "restart": "Start over"
+    },
+    "mfa": {
+      "title": "Two-factor authentication",
+      "code": "Code of the authenticator app",
+      "recoveryCode": "Recovery code",
+      "recoveryCodes": "Recovery codes",
+      "status": "Status",
+      "statusEnrolled": "On (authenticator app)",
+      "since": "Set up",
+      "lastUsed": "Last used",
+      "recoveryCodesLeft": "Unused recovery codes",
+      "fewRecoveryCodes_one": "Only {{count}} recovery code is left. Generate new ones.",
+      "fewRecoveryCodes_other": "Only {{count}} recovery codes are left. Generate new ones.",
+      "notEnrolled": "Two-factor authentication is off. With it, logging in also needs a code of an authenticator app on your phone, so a stolen password alone is not enough.",
+      "notEnrolledRequired": "This instance requires two-factor authentication for your account. Set it up now.",
+      "setUp": "Set up",
+      "replace": "Replace authenticator app",
+      "newRecoveryCodes": "Generate new recovery codes",
+      "newRecoveryCodesIntro": "New recovery codes replace all existing ones. Confirm with your password and a code.",
+      "remove": "Turn off",
+      "removeIntro": "Turning two-factor authentication off deletes the key and the recovery codes. Confirm with your password and a code.",
+      "requiredNote": "The instance setting requires two-factor authentication for you, so it cannot be turned off.",
+      "setupIntro": "Confirm with your current password. You need an authenticator app (for example on your phone) that supports TOTP codes.",
+      "replaceIntro": "Confirm with your current password and a code of your current authenticator app (or a recovery code). The current app keeps working until the new one is confirmed.",
+      "continue": "Continue",
+      "scanStep": "Scan the QR code with your authenticator app, or enter the key by hand.",
+      "confirmStep": "Enter the six-digit code the app shows to confirm.",
+      "qrLabel": "QR code with the key for the authenticator app",
+      "manualEntry": "Cannot scan the code?",
+      "secret": "Key",
+      "manualHint": "Time-based (TOTP), six digits, 30 seconds. Spaces do not matter.",
+      "confirm": "Confirm",
+      "enrolled": "Two-factor authentication is on. Your other sessions were logged out.",
+      "recoveryCodesIntro": "Store these recovery codes in a safe place, for example a password manager. Each works once to log in when you do not have your device. They are shown only now.",
+      "copy": "Copy",
+      "download": "Download",
+      "copied": "Copied.",
+      "stored": "I have stored the recovery codes",
+      "finish": "Done",
+      "errors": {
+        "wrong_code": "The code is wrong or was used already. Wait for the next code and try again.",
+        "code_required": "Enter a code of your authenticator app or a recovery code.",
+        "no_pending_enrollment": "The setup has expired. Please start again.",
+        "not_enrolled": "Two-factor authentication is not set up.",
+        "mfa_required_by_policy": "The instance setting requires two-factor authentication for you; it cannot be turned off.",
+        "generic": "The change could not be made. Please try again later."
+      }
+    },
+    "setup": {
+      "passwordTitle": "Choose a new password",
+      "passwordIntro": "Your password was set by an administrator. Choose your own password before you continue.",
+      "mfaTitle": "Set up two-factor authentication",
+      "mfaIntro": "This instance requires two-factor authentication for your account. Set up an authenticator app before you continue."
+    },
+    "sso": {
+      "intro": "Log in with your organization's account.",
+      "button": "Single sign-on",
+      "or": "or with a TriageX password",
+      "adminLogin": "Administrator login with a password",
+      "errors": {
+        "failed": "Single sign-on failed. Please try again.",
+        "unavailable": "The identity provider cannot be reached right now. Please try again later.",
+        "expired": "The login took too long. Please try again.",
+        "denied": "The identity provider did not complete the login.",
+        "account_exists": "A TriageX account with your e-mail address already exists. Ask an administrator to link it to your single sign-on identity.",
+        "not_provisioned": "You do not have a TriageX account yet. Ask an administrator to create one for you.",
+        "disabled": "Your TriageX account is disabled."
+      }
+    }
+  },
+  "catalog": {
+    "fields": {
+      "slug": "Slug",
+      "name": "Name",
+      "description": "Description",
+      "team": "Team",
+      "product": "Product",
+      "criticality": "Business criticality",
+      "autoCreateAssets": "Imports may create assets",
+      "type": "Type",
+      "identifier": "Identifier",
+      "identityKey": "Identity",
+      "environment": "Environment",
+      "exposure": "Exposure",
+      "defaultVersion": "Default version",
+      "version": "Version",
+      "kind": "Kind",
+      "state": "State",
+      "status": "Status",
+      "actions": "Actions",
+      "reportQuota": "Report quota in GiB",
+      "reportStorage": "Storage",
+      "tags": "Tags",
+      "tag": "Tag"
+    },
+    "defaultQuota": "Instance default",
+    "storage": {
+      "used": "{{used}} of {{quota}} ({{percent}} %)",
+      "usedOwn": "{{used}} of {{quota}} ({{percent}} %, quota of this product)",
+      "unlimited": "{{used}}, no quota",
+      "nearlyFull": "The stored reports and attachments of this product have nearly used up its quota. Uploads beyond it are refused until the retention policy deletes old reports or a security lead raises the quota.",
+      "parts": "Reports {{reports}}, attachments {{attachments}}"
+    },
+    "hints": {
+      "teamSlug": "Lowercase letters, digits and hyphens. Used in URLs.",
+      "productSlug": "Lowercase letters, digits and hyphens, unique across all teams. CI pipelines use it to upload scans; changing it later breaks them.",
+      "autoCreateAssets": "When a scan names an asset that does not exist yet, it is created. Turn off to accept scans only for assets created beforehand.",
+      "identifier": "For example https://github.com/acme/payments, ghcr.io/acme/api, https://app.example.com, web01.example.com, aws:123456789012 or pkg:npm/%40acme/utils. Different spellings of the same target are recognized.",
+      "assetName": "Defaults to the identity.",
+      "defaultVersion": "Defaults to main for repositories, latest for container images and current otherwise.",
+      "inheritedCriticality": "inherited from the product: {{value}}",
+      "reportQuota": "How much the stored reports of this product may take, e.g. 50 or 0.5. Leave empty for the instance default.",
+      "productTags": "Tags from the catalog, e.g. data:pii or pci. The product’s assets inherit them.",
+      "assetTags": "The asset’s own tags; it also has its product’s (dashed)."
+    },
+    "criticality": {
+      "inherit": "Inherit from product",
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "assetType": {
+      "repository": "Repository",
+      "container_image": "Container image",
+      "web_application": "Web application",
+      "host": "Host",
+      "cloud_account": "Cloud account",
+      "kubernetes_cluster": "Kubernetes cluster",
+      "package": "Package",
+      "other": "Other"
+    },
+    "environment": {
+      "production": "Production",
+      "staging": "Staging",
+      "development": "Development",
+      "test": "Test",
+      "none": "Not deployed"
+    },
+    "exposure": {
+      "internet_facing": "Internet-facing",
+      "internal": "Internal",
+      "isolated": "Isolated",
+      "unknown": "Unknown"
+    },
+    "versionKind": {
+      "branch": "Branch",
+      "release": "Release"
+    },
+    "versionState": {
+      "active": "Active",
+      "maintained": "Maintained",
+      "end_of_life": "End of life",
+      "archived": "Archived"
+    },
+    "errors": {
+      "slug_taken": "This slug is already in use.",
+      "name_taken": "This name is already in use.",
+      "identity_taken": "The product already has an asset of this type with the same identity.",
+      "version_exists": "The asset already has a version with this name.",
+      "archived": "This object is archived and therefore read-only. Restore it first.",
+      "parent_archived": "The team, product or asset this belongs to is archived.",
+      "not_empty": "This object is not empty. Delete its contents first.",
+      "default_version": "The default version cannot be deleted, archived or marked end of life. Make another version the default first.",
+      "not_versioned": "Assets of this type have a single version.",
+      "inactive_version": "An end-of-life or archived version cannot become the default.",
+      "limit_reached": "The limit of this instance is reached: a product holds a limited number of assets (archived ones included), an asset a limited number of versions that are not archived. Delete or archive some first.",
+      "busy": "Other assets of this product are being created right now. Try again in a moment.",
+      "invalid": "The value of “{{field}}” is not valid.",
+      "forbidden": "You are not allowed to do this.",
+      "criticality_lowered": "Lowering the criticality lengthens the deadlines of the open findings, so the security team makes this change. Ask them, or raise the criticality instead.",
+      "notFound": "This object no longer exists.",
+      "generic": "The change could not be saved. Please try again later.",
+      "too_many_tags": "The tag catalog is full. Delete tags that are no longer used first.",
+      "tag_in_risk_policy": "The risk policy weighs this tag. Remove it from the risk policy first."
+    },
+    "archivedNotice": "This object is archived and read-only. Restore it to make changes.",
+    "parentArchivedNotice": "This object belongs to an archived team, product or asset and is read-only.",
+    "teams": {
+      "title": "Teams",
+      "intro": "Teams own products. Every finding belongs to exactly one team.",
+      "new": "New team",
+      "empty": "No teams found."
+    },
+    "team": {
+      "products": "Products of this team"
+    },
+    "products": {
+      "title": "Products",
+      "intro": "Products are business applications or services, the unit of SLAs and policies.",
+      "new": "New product",
+      "empty": "No products found."
+    },
+    "product": {
+      "assets": "Assets",
+      "assetsIntro": "Assets are the concrete scan targets of the product: repositories, container images, web applications, hosts and more.",
+      "newAsset": "New asset",
+      "emptyAssets": "This product has no assets yet. Imports will create them automatically."
+    },
+    "asset": {
+      "versions": "Versions",
+      "versionsIntro": "Branches, tags and releases. Only active and maintained versions count in dashboards and SLAs.",
+      "newVersion": "New version",
+      "emptyVersions": "No versions found.",
+      "makeDefault": "Make default",
+      "notVersioned": "Assets of this type have a single version."
+    },
+    "tags": {
+      "title": "Tags",
+      "intro": "Tags describe products and assets, e.g. what data they process or which compliance scope they are in. Findings can be filtered by the tags of their asset, dashboards by the tags of their products.",
+      "readOnly": "The security leads keep this catalog; you can apply its tags to the products and assets you manage.",
+      "new": "New tag",
+      "name": "Name",
+      "nameHint": "A key, or key:value (letters, digits, dot, underscore, dash; at most 64 characters each). Names are stored in lowercase and cannot be changed later.",
+      "empty": "No tags yet.",
+      "usedBy": "Used by",
+      "usage": "Products: {{products}} · Assets: {{assets}}",
+      "changedBy": "Last changed by",
+      "editDescription": "Edit the description of {{name}}",
+      "deleteUsed": "Delete {{name}}? It is removed from {{products}} products and {{assets}} assets.",
+      "deleteUnused": "Delete {{name}}?",
+      "inherited": "from the product",
+      "inheritedHint": "Inherited from the product",
+      "remove": "Remove tag {{name}}",
+      "add": "Add a tag…",
+      "catalogEmpty": "The tag catalog is empty",
+      "full_one": "At most {{count}} tag",
+      "full_other": "At most {{count}} tags",
+      "allTags": "All tags",
+      "effectiveFilter": "Tag (own or the product’s)"
+    },
+    "archiving": {
+      "title": "Automatic version archiving",
+      "intro": "An hourly job archives active versions that had no scan for a number of days: their findings stop counting in dashboards and SLAs, and a new scan brings them back. The default version of an asset, maintained and end-of-life versions are never archived. Products may set their own thresholds.",
+      "mode": "Mode",
+      "modes": {
+        "dry_run": {
+          "label": "Dry run",
+          "description": "The job only counts what it would archive (shown below). The default until you decide."
+        },
+        "enabled": {
+          "label": "Enabled",
+          "description": "The job archives stale versions, at most 5,000 per run. Each one is in the audit log."
+        },
+        "disabled": {
+          "label": "Disabled",
+          "description": "The job does nothing."
+        }
+      },
+      "branchDays": "Branch versions: days without a scan",
+      "releaseDays": "Release versions: days without a scan",
+      "daysHint": "0 never archives; at most {{max}}.",
+      "enableWarning": "Check the versions below before you save: they will be archived within the hour, and their findings stop counting in dashboards and SLAs.",
+      "saved": "The setting was saved.",
+      "asset": "Asset",
+      "lastScan": "Last scan",
+      "neverScanned": "never scanned",
+      "threshold": "Threshold",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "never": "never",
+      "instanceValue": "{{value}} (instance setting)",
+      "automatic": "archived automatically",
+      "preview": {
+        "title": "What the job would archive now",
+        "noRun": "The job has not run yet.",
+        "lastRun": {
+          "dry_run": "Last run (dry run): {{stale}} stale versions, none archived.",
+          "enabled": "Last run: {{stale}} stale versions, {{archived}} archived, {{remaining}} left for the next run."
+        },
+        "disabled": "Archiving is disabled.",
+        "none": "No version is stale.",
+        "nextDryRun_one": "{{count}} version is stale and would be archived once the job is enabled. The first {{shown}}:",
+        "nextDryRun_other": "{{count}} versions are stale and would be archived once the job is enabled. The first {{shown}}:",
+        "nextEnabled_one": "{{count}} version is stale and will be archived at the next run. The first {{shown}}:",
+        "nextEnabled_other": "{{count}} versions are stale and will be archived at the next run. The first {{shown}}:"
+      },
+      "productTitle": "Version archiving",
+      "productIntro": "Active versions without a scan for this long are archived automatically; their findings stop counting in dashboards and SLAs until a new scan arrives. The default version of each asset is never archived.",
+      "instanceMode": {
+        "dry_run": "The instance runs archiving as a dry run: nothing is archived yet.",
+        "disabled": "Archiving is disabled for the instance."
+      },
+      "change": "Change",
+      "useInstance": "Use the instance setting",
+      "ownDays": "Days without a scan"
+    }
+  },
+  "scans": {
+    "title": "Scans",
+    "intro": "Uploaded scan reports and the result of their import, newest first. CI pipelines upload with triagexctl.",
+    "productIntro": "Reports uploaded into this product. Each import updates the findings of the scanned asset and version.",
+    "scanTitle": "Scan {{id}}",
+    "empty": "No scans found.",
+    "allProducts": "All products",
+    "allStatuses": "All",
+    "fromReport": "From the report",
+    "uploadReport": "Upload report",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "download": "Download",
+    "compressed": "gzip",
+    "reportDeleted": "Deleted by the retention policy on",
+    "reportDeletedSecrets": "Deleted because it contained secrets, on",
+    "containsSecrets": "Contains secrets",
+    "sensitive": {
+      "contains_secrets": "The report contains secrets: only security roles can download it.",
+      "unknown": "The content of the report is not known yet: only security roles can download it."
+    },
+    "processingNotice": "The report is being processed. This page refreshes automatically.",
+    "supersededNotice": "A newer upload of the same tool for the same version was applied first, so this scan changed nothing.",
+    "noTarget": "No target imported",
+    "noTargetNotice": "None of the scan targets in the report is an asset of this product, so nothing was imported or closed.",
+    "burpCleanHosts": "Burp Suite reports list issues only: a host without issues is not in the report, so its findings stay open. To close the findings of a host, upload its report with the asset named.",
+    "failed": "Processing failed.",
+    "noChanges": "No findings were changed.",
+    "results_one": "Result: {{count}} finding",
+    "results_other": "Result: {{count}} findings",
+    "assetCreated": "The import created the asset.",
+    "versionCreated": "The import created the version.",
+    "versionReactivated": "The import made the archived version active again.",
+    "bySeverity": "By severity",
+    "byKind": "By kind",
+    "targets": "Scan targets in the report",
+    "targetCount_one": "{{count}} scan target",
+    "targetCount_other": "{{count}} scan targets",
+    "applied": {
+      "title_one": "Imported into {{count}} asset",
+      "title_other": "Imported into {{count}} assets",
+      "applied": "Applied",
+      "superseded": "Superseded",
+      "partial": "Applied, partial: nothing mitigated"
+    },
+    "warnings": {
+      "credentialed_checks_failed": "Credentialed checks failed on {{asset}}: local checks did not run, so nothing was mitigated there; the host may look cleaner than it is.",
+      "unknown_target": "Unknown target {{asset}}: it is not an asset of this product, and reports with several targets do not create assets, so its findings were skipped. Name the asset on upload or add it to the product.",
+      "moreUnknown_one": "… and {{count}} more unknown target.",
+      "moreUnknown_other": "… and {{count}} more unknown targets."
+    },
+    "changesShort": "{{new}} new, {{reopened}} reopened, {{mitigated}} mitigated",
+    "fields": {
+      "uploadedAt": "Uploaded",
+      "status": "Status",
+      "product": "Product",
+      "target": "Asset",
+      "requested": "Named on upload",
+      "tool": "Tool",
+      "format": "Format",
+      "mode": "Mode",
+      "findings": "Findings",
+      "uploader": "Uploaded by",
+      "startedAt": "Started",
+      "finishedAt": "Finished",
+      "report": "Report",
+      "file": "Report file",
+      "assetType": "Asset type",
+      "asset": "Asset",
+      "version": "Version",
+      "versionKind": "Version kind",
+      "full": "Full scan",
+      "codeowners": "CODEOWNERS file"
+    },
+    "hints": {
+      "file": "The report as the tool wrote it, optionally gzip-compressed.",
+      "target": "Leave it to the report unless the report does not name the asset, e.g. for SARIF results of a repository.",
+      "version": "Branch, tag or release, e.g. main. Defaults to what the report names, else to the asset's default version.",
+      "full": "The report covers everything its tools check in this version: findings of these tools that it no longer contains are mitigated. Needs the permission to triage findings.",
+      "codeowners": "The repository's CODEOWNERS file: assigns new findings without an assignee to their owners, after the product's assignment rules. At most 64 KiB."
+    },
+    "status": {
+      "queued": "Queued",
+      "processing": "Processing",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "superseded": "Superseded"
+    },
+    "format": {
+      "sarif": "SARIF",
+      "trivy": "Trivy JSON",
+      "zap-json": "ZAP JSON",
+      "zap-xml": "ZAP XML",
+      "burp-xml": "Burp Suite XML",
+      "nessus": "Nessus",
+      "cyclonedx": "CycloneDX SBOM",
+      "spdx": "SPDX SBOM",
+      "manual": "Manual"
+    },
+    "mode": {
+      "full": "Full: findings missing from the report are mitigated",
+      "partial": "Partial: no findings are mitigated"
+    },
+    "changes": {
+      "title": "Changes",
+      "new": "New",
+      "reopened": "Reopened",
+      "unchanged": "Unchanged",
+      "mitigated": "Mitigated",
+      "duplicates": "Duplicates in the report",
+      "held": "Held for confirmation",
+      "assigned": "Assigned by rules"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info",
+      "unknown": "Unknown"
+    },
+    "kind": {
+      "vulnerability": "Vulnerabilities",
+      "weakness": "Weaknesses",
+      "misconfiguration": "Misconfigurations",
+      "secret": "Secrets",
+      "license": "Licenses"
+    },
+    "skipped": {
+      "title": "Not imported",
+      "not_failing": "Passed checks",
+      "suppressed": "Suppressed in the report",
+      "license": "License results",
+      "informational": "Informational (Nessus)",
+      "other_target": "Other scan targets",
+      "not_a_package": "Not packages (applications, files, containers)"
+    },
+    "errorCodes": {
+      "invalid_json": "The report is not valid JSON.",
+      "invalid_report": "The report does not match its format.",
+      "unsupported_report": "This kind of report is not supported.",
+      "parser_failure": "The report could not be read because of an internal error.",
+      "invalid_gzip": "The report is not valid gzip.",
+      "report_too_large": "The decompressed report is larger than the server accepts.",
+      "too_many_findings": "The report contains more findings than the server accepts in one scan.",
+      "report_missing": "The stored report file is missing.",
+      "unsupported_format": "The report format is not supported.",
+      "processing_failed": "Processing failed because of an internal error. Upload the report again later.",
+      "no_asset": "Neither the upload nor the report names the scanned asset. Give the asset type and identifier.",
+      "invalid_target": "The version named in the report is not a valid version name. Give the version on upload.",
+      "asset_not_found": "The asset does not exist and this product does not allow imports to create assets.",
+      "asset_archived": "The asset is archived.",
+      "product_archived": "The product or its team is archived.",
+      "not_versioned": "Assets of this type have a single version; do not name a version.",
+      "limit_reached": "The import would create an asset or version beyond the limits of this instance. Archive or delete unused ones first.",
+      "invalid_xml": "The report is not well-formed XML.",
+      "element_too_large": "An element of the report is larger than the server accepts (16 MiB).",
+      "too_many_targets": "The report covers more scan targets (hosts or web applications) than the server accepts in one scan.",
+      "target_not_in_report": "The asset named on upload is none of the scan targets in the report. Upload without an asset to import all of them.",
+      "too_many_components": "The SBOM lists more components than the server accepts in one document (100,000)."
+    },
+    "uploadErrors": {
+      "asset_not_found": "The asset does not exist and this product does not allow imports to create assets. Create the asset first.",
+      "archived": "The product or asset is archived and accepts no uploads.",
+      "parent_archived": "The team of this product is archived.",
+      "invalid": "The value of “{{field}}” is not valid.",
+      "forbidden": "You are not allowed to upload scans into this product.",
+      "notFound": "This product no longer exists.",
+      "tooLarge": "The report is larger than the server accepts.",
+      "generic": "The report could not be uploaded. Please try again later.",
+      "full_scan": "Uploading a full scan needs the permission to triage findings in this product. Upload a partial scan, or let the pipeline upload with its token.",
+      "quota_exceeded": "The stored reports of this product would exceed its quota. Old reports are deleted by the retention policy; a security lead can raise the quota.",
+      "queue_full": "Too many scans of this product are waiting to be processed. Try again in a minute.",
+      "too_many_uploads": "You are already uploading several reports. Wait until they are done.",
+      "busy": "Another upload into this product is being stored right now. Try again in a moment."
+    },
+    "viaToken": "via token “{{name}}”",
+    "held": {
+      "badge": "Mitigations held",
+      "notice_one": "This scan would have mitigated {{count}} finding at once, more than the approval policy considers usual. It stays open until a second person confirms the mitigation; meanwhile the scan fails its quality gate.",
+      "notice_other": "This scan would have mitigated {{count}} findings at once, more than the approval policy considers usual. They stay open until a second person confirms the mitigations; meanwhile the scan fails its quality gate.",
+      "ownUpload": "You uploaded this scan: someone else has to confirm or discard its mitigations.",
+      "confirm_one": "Confirm {{count}} mitigation",
+      "confirm_other": "Confirm {{count}} mitigations",
+      "discard": "Discard",
+      "confirmDiscard": "Keep the findings open? The scan keeps failing its quality gate.",
+      "confirmDiscardYes": "Yes, discard",
+      "by": "by",
+      "resolved": {
+        "confirmed": "The held mitigations were confirmed and applied",
+        "discarded": "The held mitigations were discarded: the findings stayed open",
+        "void": "The held mitigations no longer apply: a newer scan of the same tool and version decided"
+      },
+      "errors": {
+        "own_upload": "The uploader of a scan cannot confirm or discard its mitigations.",
+        "forbidden": "You are not allowed to confirm or discard the mitigations of this scan.",
+        "not_held": "Nothing is waiting any more: the mitigations were confirmed or discarded meanwhile, or a newer scan decided.",
+        "import_running": "A scan of the same asset is being imported. Try again in a moment.",
+        "generic": "The change failed. Please try again."
+      }
+    },
+    "mitigations": {
+      "title": {
+        "mitigated": "Findings this scan mitigated",
+        "held": "Findings held for confirmation"
+      },
+      "empty": "None.",
+      "finding": "Finding",
+      "severity": "Severity",
+      "status": "Status now",
+      "confirmedBy": "Confirmed by"
+    },
+    "assignmentSkipped": "Assignment skipped {{count}} owners: {{owners}}",
+    "codeownersInvalid": "The CODEOWNERS file has {{count}} invalid lines, which were skipped."
+  },
+  "findings": {
+    "title": "Findings",
+    "intro": "Findings of the products you can see, deduplicated across tools and scans. By default the list shows what still needs work: findings open in some version and new or confirmed there; the most severe at the top.",
+    "empty": "There are no findings yet.",
+    "noMatches": "No findings match the filter.",
+    "invalidFilter": "The filter cannot be used. Search for a vulnerability ID, a package URL or a word of at least three letters.",
+    "queryTimeout": "The search took too long and was stopped. Narrow it down, e.g. to a product, a severity or a longer search term.",
+    "searchBusy": "Too many title searches are running at once. Try again in a moment.",
+    "openFullList": "Open in the findings list",
+    "searchPlaceholder": "CVE, package URL or words",
+    "toolPlaceholder": "Exact name, e.g. Trivy",
+    "allTeams": "All teams",
+    "allProducts": "All products",
+    "allVersions": "All versions",
+    "allKinds": "All kinds",
+    "allFormats": "All formats",
+    "anyStatus": "Open or mitigated",
+    "resetFilters": "Reset filters",
+    "openIn_one": "Open in {{open}} of {{count}} version",
+    "openIn_other": "Open in {{open}} of {{count}} versions",
+    "reopened_one": "Reopened once",
+    "reopened_other": "Reopened {{count}} times",
+    "scanNumber": "Scan {{id}}",
+    "scansIntro": "The first and last scans that reported the finding in each version, and the last scan of each tool.",
+    "remediation": "Remediation",
+    "references": "References",
+    "cwes": "Weaknesses",
+    "fields": {
+      "search": "Search",
+      "team": "Team",
+      "product": "Product",
+      "asset": "Asset",
+      "version": "Version",
+      "versions": "Versions",
+      "status": "Status",
+      "risk": "Risk",
+      "severity": "Severity",
+      "kind": "Kind",
+      "format": "Format",
+      "tool": "Tool",
+      "sort": "Sort by",
+      "title": "Finding",
+      "vulnerabilityId": "Vulnerability",
+      "package": "Package",
+      "rule": "Rule",
+      "cvss": "CVSS",
+      "confidence": "Confidence",
+      "firstSeen": "First seen",
+      "lastSeen": "Last seen",
+      "sla": "SLA",
+      "due": "Due",
+      "statusChanged": "Mitigated / reopened",
+      "scans": "Scans",
+      "triage": "Triage state",
+      "assignee": "Assignee",
+      "justification": "Justification",
+      "expiresAt": "Accepted until",
+      "duplicateOf": "Original finding",
+      "versionScope": "Applies to",
+      "severityOverride": "Severity override",
+      "comment": "Comment",
+      "reason": "Reason",
+      "fix": "Fix",
+      "attachments": "Attachments"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info",
+      "unknown": "Unknown"
+    },
+    "severitySource": {
+      "parser": "rating of the tool",
+      "cvss": "from the CVSS score",
+      "override": "set by a person"
+    },
+    "status": {
+      "open": "Open",
+      "mitigated": "Mitigated"
+    },
+    "kind": {
+      "vulnerability": "Vulnerabilities",
+      "weakness": "Weaknesses",
+      "misconfiguration": "Misconfigurations",
+      "secret": "Secrets",
+      "license": "Licenses"
+    },
+    "kindOne": {
+      "vulnerability": "Vulnerability",
+      "weakness": "Weakness",
+      "misconfiguration": "Misconfiguration",
+      "secret": "Secret",
+      "license": "License"
+    },
+    "confidence": {
+      "confirmed": "Confirmed",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "sort": {
+      "-risk": "Risk, highest first",
+      "risk": "Risk, lowest first",
+      "-severity": "Severity, highest first",
+      "severity": "Severity, lowest first",
+      "-last_seen": "Last seen, newest first",
+      "last_seen": "Last seen, oldest first",
+      "-first_seen": "First seen, newest first",
+      "first_seen": "First seen, oldest first",
+      "-id": "Created, newest first",
+      "id": "Created, oldest first",
+      "due": "Due date, soonest first",
+      "-due": "Due date, latest first",
+      "-epss": "EPSS, highest first",
+      "epss": "EPSS, lowest first"
+    },
+    "location": {
+      "path": "File",
+      "resource": "Resource",
+      "package": "Package",
+      "installedVersion": "Installed version",
+      "fixedVersions": "Fixed in",
+      "snippet": "Code",
+      "request": "Request",
+      "parameter": "Parameter",
+      "port": "Port",
+      "evidence": "Evidence"
+    },
+    "tabs": {
+      "label": "Finding details",
+      "details": "Details",
+      "sources_one": "{{count}} tool",
+      "sources_other": "{{count}} tools",
+      "versions_one": "{{count}} version",
+      "versions_other": "{{count}} versions",
+      "scans_one": "{{count}} scan",
+      "scans_other": "{{count}} scans",
+      "activity": "Activity"
+    },
+    "anyTriage": "Any triage state",
+    "activeTriage": "Needs work",
+    "anyAssignee": "Anyone or nobody",
+    "assigneeFilter": {
+      "me": "Assigned to me",
+      "none": "Unassigned"
+    },
+    "triageMixed": "differs by version",
+    "activeIn_one": "Needs work in {{active}} of {{count}} version",
+    "activeIn_other": "Needs work in {{active}} of {{count}} versions",
+    "unassigned": "Unassigned",
+    "userDisabled": "disabled",
+    "triageHeading": "Triage",
+    "decisionsHeading": "Decisions in effect",
+    "inVersions": "in {{versions}}",
+    "until": "until",
+    "duplicateOfLabel": "duplicate of",
+    "duplicateHint": "The ID of the original finding (in its address, /findings/ID): another finding of the same product that is not a duplicate itself.",
+    "resolvedSeverity": "Severity reported by the tools: {{severity}}",
+    "assigneeSearch": "Search by name",
+    "noAssignable": "Nobody who can see this finding matches.",
+    "addComment": "Add a comment",
+    "commentDeleted": "This comment was deleted.",
+    "edited": "Edited",
+    "previousText": "Previous text",
+    "noActivity": "Nothing has happened yet.",
+    "triage": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "false_positive": "False positive",
+      "risk_accepted": "Risk accepted",
+      "not_applicable": "Not applicable",
+      "duplicate": "Duplicate"
+    },
+    "triageHint": {
+      "confirmed": "The finding is real and needs to be fixed.",
+      "false_positive": "The tool is wrong: the finding is not real. Explain why.",
+      "risk_accepted": "The finding is real but will not be fixed for now. It needs work again when the acceptance expires.",
+      "not_applicable": "The finding is real but does not matter here, e.g. the code is not deployed.",
+      "duplicate": "Another finding describes the same problem; it applies to all versions."
+    },
+    "versionScope": {
+      "all": "All versions, also versions scanned later",
+      "versions": "Only some versions"
+    },
+    "actions": {
+      "decide": "Change triage state",
+      "saveDecision": "Save decision",
+      "assign": "Assign",
+      "reassign": "Reassign",
+      "unassign": "Unassign",
+      "overrideSeverity": "Override severity",
+      "saveOverride": "Save override",
+      "removeOverride": "Remove override",
+      "comment": "Comment"
+    },
+    "events": {
+      "decided": "set the triage state to {{state}}",
+      "byApproval": "by approving a proposal",
+      "proposedState": "proposed setting the triage state to {{state}}",
+      "proposedSeverity": "proposed setting the severity to {{severity}}",
+      "proposedRemoval": "proposed removing the severity override",
+      "proposalRejected": "rejected the proposal",
+      "proposalWithdrawn": "withdrew the proposal",
+      "proposalSuperseded": "made the pending proposal obsolete with a direct change",
+      "expired": "ended the risk acceptance: it expired",
+      "overrideSet": "set the severity to {{severity}}",
+      "overrideRemoved": "removed the severity override",
+      "assigned": "assigned the finding to {{name}}",
+      "unassigned": "removed the assignee",
+      "commented": "commented",
+      "commentEdited": "edited a comment",
+      "commentDeleted": "deleted a comment",
+      "mitigated": "No longer found in {{version}}",
+      "reopened": "Found again in {{version}}",
+      "system": "TriageX",
+      "import": "Import:",
+      "mitigatedConfirmed": "confirmed that it is no longer found in {{version}}",
+      "mitigatedLicensePolicy": "No longer reported in {{version}}: the license policy changed",
+      "reopenedLicensePolicy": "Reported again in {{version}}: the license policy changed",
+      "byRule": "by rule {{pattern}}",
+      "byCodeowners": "by CODEOWNERS {{pattern}}",
+      "attachmentDeleted": "removed the attachment {{name}}",
+      "attachmentPurged": "purged the attachment {{name}}",
+      "manualEdited": "edited the finding",
+      "manualEditedSeverity": "edited the finding: severity {{from}} → {{to}}",
+      "retestedFixed": "retested in {{version}}: fixed",
+      "retestedPresent": "retested in {{version}}: still present"
+    },
+    "errors": {
+      "generic": "The change failed. Please try again.",
+      "stale": "Someone else changed the finding meanwhile. It has been reloaded: check it and try again.",
+      "proposalPending": "Another proposal for this finding is already waiting for approval.",
+      "proposalResolved": "The proposal has been approved, rejected, withdrawn or made obsolete meanwhile.",
+      "commentLimit": "This finding has reached the maximum number of comments.",
+      "invalid": "{{field}} is not valid.",
+      "expiresAt": "It must be in the future and within the approval policy's limit for the finding's severity.",
+      "forbidden": "You are not allowed to make this change.",
+      "notFound": "The finding or comment no longer exists."
+    },
+    "replacesVersionDecisions": "This decision applies to all versions and replaces the decisions made for single versions.",
+    "mitigatedBy": "by",
+    "confirmedBy": "confirmed by",
+    "filters": {
+      "counted": "Counted versions only (active and maintained)",
+      "seenFrom": "First seen since {{date}}",
+      "mitigatedFrom": "Mitigated since {{date}}",
+      "remove": "Remove filter: {{filter}}",
+      "package": "Package {{package}}",
+      "rule": "Rule: {{rule}}",
+      "productTag": "Product tag: {{tag}}"
+    },
+    "export": {
+      "csv": "Export CSV",
+      "json": "Export JSON",
+      "running": "Exporting…",
+      "label": "Export the findings that match the filters",
+      "scopeNote": "Exports contain only findings of products where you may export.",
+      "tooLarge": "The export has more than {{max}} findings. Narrow the filters and try again.",
+      "busy": "An export of yours is still running, or the server runs as many as it allows. Try again in a moment.",
+      "queryTimeout": "Counting the findings took too long. Narrow the filters and try again.",
+      "failed": "The export failed. Try again."
+    },
+    "groups": {
+      "toggle": "Group by rule",
+      "severity": "Worst severity",
+      "rule": "Rule",
+      "tool": "Tool",
+      "findings": "Findings",
+      "assets": "Assets",
+      "truncated": "Only the first 500 groups are shown. Narrow the filters to see the others.",
+      "needsProduct": "Grouping by rule works within one product. Choose a product (or an asset or version) in the filters."
+    },
+    "allEnvironments": "All environments",
+    "allExposures": "All exposures"
+  },
+  "proposals": {
+    "title": "Triage proposals",
+    "tabs": {
+      "review": "To review",
+      "mine": "My proposals",
+      "held": "Held scans"
+    },
+    "intro": {
+      "review": "Proposals of others waiting for approval, newest first. Proposals above the limits of your role are shown without actions.",
+      "mine": "Changes you proposed and what became of them, newest first.",
+      "held": "Scans whose mitigations were unusual for the approval policy, e.g. an empty report that would close every finding of a tool. Open a scan to check its findings and confirm or discard them; uploaders cannot decide on their own scans."
+    },
+    "empty": {
+      "review": "No proposals are waiting for you.",
+      "mine": "You have no proposals.",
+      "held": "No scans are waiting for confirmation."
+    },
+    "fields": {
+      "status": "Status"
+    },
+    "anyStatus": "Any status",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "superseded": "Obsolete"
+    },
+    "resolvedBy": {
+      "pending": "Pending",
+      "approved": "Approved by",
+      "rejected": "Rejected by",
+      "withdrawn": "Withdrawn by",
+      "superseded": "Made obsolete by a direct change"
+    },
+    "pendingHeading": "Waiting for approval",
+    "pendingMarker": "proposal pending",
+    "proposesState": "Set the triage state to",
+    "proposesSeverity": "Set the severity to",
+    "proposesRemoval": "Remove the severity override",
+    "proposedBy": "Proposed by",
+    "approvedBy": "approved by",
+    "cannotApprove": "Approving this proposal is above the limits of your role.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "withdraw": "Withdraw",
+    "confirmWithdraw": "Withdraw the proposal?",
+    "confirmWithdrawYes": "Yes, withdraw",
+    "reasonHint": "The proposer sees it in their proposals.",
+    "needsApproval": "{{label}} (needs approval)",
+    "proposeNotice": "The approval policy requires a second person to approve this change. It takes effect once approved.",
+    "alreadyPending": "This change needs approval, but another proposal is already waiting. Wait for it or ask for it to be withdrawn.",
+    "supersedeNotice": "A proposal is waiting for approval: this change makes it obsolete.",
+    "riskLimit_one": "The approval policy allows at most {{count}} day for {{severity}} findings.",
+    "riskLimit_other": "The approval policy allows at most {{count}} days for {{severity}} findings.",
+    "actions": {
+      "proposeDecision": "Propose decision",
+      "proposeOverride": "Propose override",
+      "proposeRemoval": "Propose removal"
+    }
+  },
+  "bulk": {
+    "label": "Actions on the selected findings",
+    "selected_one": "{{count}} finding selected",
+    "selected_other": "{{count}} findings selected",
+    "selectAll": "Select all loaded findings",
+    "selectFinding": "Select “{{title}}”",
+    "decide": "Change triage state",
+    "assign": "Assign",
+    "comment": "Comment",
+    "clear": "Clear selection",
+    "tooMany": "Select at most {{max}} findings for one action.",
+    "autoNotice": "The decision applies to all versions. Where the approval policy requires a second person, it is proposed for approval instead. Each finding is checked on its own.",
+    "riskLimit": "The approval policy may allow less for some severities; findings beyond their limit are reported and not changed.",
+    "assignHint": "People who can see the first selected finding. Findings the person cannot see are reported and not changed.",
+    "commentHint": "The comment is added to each selected finding.",
+    "decideSubmit_one": "Decide for {{count}} finding",
+    "decideSubmit_other": "Decide for {{count}} findings",
+    "assignSubmit_one": "Assign {{count}} finding",
+    "assignSubmit_other": "Assign {{count}} findings",
+    "commentSubmit_one": "Comment on {{count}} finding",
+    "commentSubmit_other": "Comment on {{count}} findings",
+    "notChanged": "Not changed",
+    "staySelected": "These findings stay selected, so you can try again.",
+    "outcome": {
+      "applied": "Changed.",
+      "proposed": "Proposed for approval.",
+      "unchanged": "Already so.",
+      "forbidden": "Not allowed.",
+      "conflict": "Changed by someone else meanwhile.",
+      "invalid": "Not valid.",
+      "not_found": "No longer exists."
+    },
+    "counts": {
+      "applied_one": "{{count}} changed",
+      "applied_other": "{{count}} changed",
+      "proposed_one": "{{count}} proposed for approval",
+      "proposed_other": "{{count}} proposed for approval",
+      "unchanged_one": "{{count}} already so",
+      "unchanged_other": "{{count}} already so",
+      "forbidden_one": "{{count}} not allowed",
+      "forbidden_other": "{{count}} not allowed",
+      "conflict_one": "{{count}} changed meanwhile",
+      "conflict_other": "{{count}} changed meanwhile",
+      "invalid_one": "{{count}} not valid",
+      "invalid_other": "{{count}} not valid",
+      "not_found_one": "{{count}} no longer exists",
+      "not_found_other": "{{count}} no longer exist"
+    }
+  },
+  "savedFilters": {
+    "label": "Saved filters",
+    "choose": "Choose a filter",
+    "none": "No saved filters",
+    "save": "Save filter",
+    "manage": "Manage",
+    "saveTitle": "Save the current filter",
+    "manageTitle": "Saved filters",
+    "name": "Name",
+    "rename": "Rename",
+    "replace": "Use current filter",
+    "everything": "All findings",
+    "errors": {
+      "nameTaken": "A filter with this name already exists here.",
+      "tooMany": "This list has reached its limit of saved filters. Delete one first.",
+      "invalid": "The filter cannot be saved.",
+      "notFound": "The filter no longer exists.",
+      "generic": "The change failed. Please try again.",
+      "forbidden": "You may not change the filters here."
+    },
+    "scope": {
+      "label": "Visible to",
+      "personal": "My filters",
+      "team": "Team {{team}}",
+      "instance": "Everyone",
+      "sharedHint": "Shared filters are visible to everyone in this scope and can be changed by everyone allowed to publish there. They show only the findings each person may see."
+    },
+    "createdBy": "created by {{name}}",
+    "changedBy": "last changed by {{name}}",
+    "copy": "Copy to my filters",
+    "copied": "Copied"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "intro": "Shortcuts work while the focus is not in a text field or a dialog. They open the same forms as the buttons.",
+    "groups": {
+      "list": "Findings list",
+      "triage": "Selected findings, or the finding page",
+      "everywhere": "Everywhere"
+    },
+    "keys": {
+      "next": "Next finding",
+      "previous": "Previous finding",
+      "select": "Select or unselect the finding",
+      "open": "Open the finding",
+      "search": "Search",
+      "selectAll": "Select all loaded findings",
+      "clear": "Clear the selection",
+      "confirm": "Confirm",
+      "falsePositive": "False positive",
+      "riskAccept": "Accept the risk",
+      "assign": "Assign",
+      "comment": "Comment",
+      "help": "Show this help"
+    }
+  },
+  "policy": {
+    "productHeading": "Triage approval policy",
+    "productIntro": "Which triage changes of this product's findings need a second person's approval, and how long risk acceptances may last. Security leads change it.",
+    "instanceTitle": "Default triage policy",
+    "instanceIntro": "Applies to every product without a policy of its own. Changes take effect immediately, also for proposals waiting for approval, and are recorded in the audit log.",
+    "inherited": "This product uses the default triage policy.",
+    "own": "This product has a policy of its own.",
+    "customize": "Customize",
+    "useDefault": "Use the default",
+    "confirmUseDefault": "Remove this product's policy and use the default?",
+    "confirmUseDefaultYes": "Yes, use the default",
+    "updatedBy": "Last changed by",
+    "saved": "The policy has been saved.",
+    "rulesHeading": "Changes",
+    "rulesIntro": "Severities are the finding's effective severity; unknown counts as critical. Confirming a finding never needs approval, and security analysts and leads apply every change directly.",
+    "riskHeading": "Risk acceptance limits",
+    "riskIntro": "How many days ahead a risk acceptance may expire, by severity. Security leads may exceed them up to {{max}} days.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "fieldOf": "{{field}}: {{change}}",
+    "fields": {
+      "change": "Change",
+      "mode": "Mode",
+      "selfService": "Team applies up to",
+      "champion": "Champion approves up to"
+    },
+    "change": {
+      "false_positive": "False positive",
+      "not_applicable": "Not applicable",
+      "risk_accepted": "Risk accepted",
+      "duplicate": "Duplicate",
+      "severity": "Severity override"
+    },
+    "mode": {
+      "approval_required": "Approval required",
+      "self_service": "Self-service",
+      "security_only": "Security only"
+    },
+    "modeHint": {
+      "approval_required": "team roles propose the change; a security champion (up to their limit) or security analyst approves it",
+      "self_service": "team roles apply the change themselves up to a severity, above it they propose it",
+      "security_only": "only security analysts and leads make the change; nobody else can propose it"
+    },
+    "threshold": {
+      "none": "Nothing",
+      "info": "Info",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "errors": {
+      "stale": "Someone else changed the policy meanwhile. It has been reloaded: check it and try again.",
+      "invalid": "The policy is not valid: {{detail}}",
+      "forbidden": "You are not allowed to change the triage policy.",
+      "notFound": "The product no longer exists.",
+      "generic": "The policy could not be saved. Please try again later."
+    },
+    "holdHeading": "Unusual mitigations",
+    "holdIntro": "A full scan that would mitigate many of the open findings of its tool and version at once is held: the findings stay open until a second person confirms. Both limits must be reached.",
+    "holdEnabled": "Hold unusual mitigations",
+    "holdMinPercent": "At least percent of the open findings",
+    "holdMinCount": "At least findings",
+    "holdRule": "Held when a scan would mitigate at least {{percent}} % and at least {{count}} of the open findings of its tool and version.",
+    "holdOff": "Off: every full scan mitigates what it no longer reports."
+  },
+  "sla": {
+    "anyStatus": "Any SLA status",
+    "status": {
+      "overdue": "Overdue",
+      "due_soon": "Due soon",
+      "on_track": "On track",
+      "none": "No deadline"
+    },
+    "detail": {
+      "noSLA": "No deadline: the SLA policy sets none for this severity and criticality.",
+      "inactive": "No deadline while nothing needs work",
+      "days_one": "{{count}} day from first seen",
+      "days_other": "{{count}} days from first seen",
+      "grace": "grace period after a risk acceptance ended"
+    },
+    "noSLA": "No SLA",
+    "productHeading": "SLA policy",
+    "productIntro": "How many days this product's findings have until they are due, counted from when they were first seen. Security leads change it.",
+    "instanceTitle": "SLA policy",
+    "instanceIntro": "Applies to every product without a policy of its own. Due dates are recomputed in the background after a change, and changes are recorded in the audit log.",
+    "inherited": "This product uses the instance SLA policy.",
+    "own": "This product has an SLA policy of its own.",
+    "useInstance": "Use the instance policy",
+    "confirmUseInstance": "Remove this product's SLA policy and use the instance policy?",
+    "confirmUseInstanceYes": "Yes, use the instance policy",
+    "saved": "The SLA policy has been saved.",
+    "recomputePending": "Due dates are being updated to the latest changes; findings may show the previous due dates for a few minutes.",
+    "matrixHeading": "Days until due",
+    "matrixIntro": "Rows are the finding's effective severity, columns the asset's criticality (the product's when the asset inherits it). An empty cell means no deadline. The clock starts when a finding is first seen and is never reset.",
+    "severityCriticality": "Severity \\ criticality",
+    "cellLabel": "Days for severity {{severity}}, criticality {{criticality}}",
+    "periodsHeading": "Periods",
+    "fields": {
+      "assessment": "Assessment period (days)",
+      "grace": "Grace period (days)",
+      "warning": "Warning period (days)"
+    },
+    "hints": {
+      "assessment": "Findings of unknown severity are due after the assessment period; once rated, the regular days apply, still from first seen.",
+      "grace": "When a risk acceptance ends (it expires or is replaced) after the regular due date, the finding is due after the grace period.",
+      "warning": "Findings are \"due soon\" within the warning period before their due date."
+    }
+  },
+  "access": {
+    "fields": {
+      "username": "Username",
+      "displayName": "Name",
+      "email": "E-mail",
+      "password": "Password",
+      "initialPassword": "Initial password",
+      "newPassword": "New password",
+      "user": "User",
+      "role": "Role",
+      "scope": "Scope",
+      "lastLogin": "Last login",
+      "lockedUntil": "Locked until",
+      "createdAt": "Created",
+      "team": "Team",
+      "owner": "Owner",
+      "tokenName": "Token name",
+      "expiresAt": "Expires",
+      "lastUsed": "Last used",
+      "mfa": "Two-factor",
+      "group": "Group",
+      "subject": "Subject",
+      "issuer": "Identity provider",
+      "lastSSOLogin": "Last single sign-on login"
+    },
+    "hints": {
+      "username": "2–64 lowercase letters, digits, '.', '_' or '-'. Cannot be changed later.",
+      "initialPassword": "A temporary password: give it to the user over a secure channel; they must change it at the first login."
+    },
+    "scope": {
+      "global": "Everywhere",
+      "team": "Team",
+      "product": "Product"
+    },
+    "roles": {
+      "instance_admin": "Instance administrator",
+      "security_lead": "Security lead",
+      "security_analyst": "Security analyst",
+      "security_auditor": "Security auditor",
+      "security_champion": "Security champion",
+      "team_owner": "Team owner",
+      "team_member": "Team member",
+      "team_viewer": "Team viewer",
+      "service_account": "Service account",
+      "service_account_reader": "Service account (reader)",
+      "security_tester": "Security tester"
+    },
+    "roleHints": {
+      "instance_admin": "Operates the instance: users, roles and teams. Sees the catalog but cannot change it.",
+      "security_lead": "Leads the security program: manages teams and the catalog, assigns security roles and sets the triage approval policy.",
+      "security_analyst": "Triages findings and maintains the catalog in the scope.",
+      "security_auditor": "Read-only access for audits in the scope.",
+      "security_champion": "A team's security contact; approves the team's triage proposals within the policy's limits.",
+      "team_owner": "Manages the team's products and assets and assigns the team roles.",
+      "team_member": "Works on the team's or product's findings; proposes triage changes that need approval.",
+      "team_viewer": "Read-only access to the team or product.",
+      "service_account": "Machine access for pipelines and integrations: uploads scans and reads the catalog and scan status in the scope.",
+      "service_account_reader": "Machine access for gating pipelines: like a service account, and also reads findings in the scope (quality gates).",
+      "security_tester": "Enters findings by hand and writes the drafts of the assessments that list them; cannot triage, publish or download reports."
+    },
+    "assignments": {
+      "title": "Roles",
+      "yours": "Your roles",
+      "emptyUser": "This user has no roles and therefore cannot see anything.",
+      "emptyYours": "You have no roles yet. Ask an administrator or your team owner for access.",
+      "grant": "Grant role",
+      "granting": "Granting…",
+      "revoke": "Revoke",
+      "confirmRevoke": "Really revoke?",
+      "confirmRevokeYes": "Yes, revoke",
+      "sso": "SSO",
+      "ssoHint": "Granted by a group mapping: it follows the person's groups at every single sign-on login."
+    },
+    "members": {
+      "title": "Members",
+      "teamIntro": "Who has which role on this team and its products.",
+      "productIntro": "Who has which role on this product. Team roles also apply here.",
+      "empty": "No roles have been granted here."
+    },
+    "users": {
+      "title": "Users",
+      "intro": "Local user accounts. What a user may see and do depends on their roles.",
+      "new": "New user",
+      "empty": "No users found.",
+      "searchPlaceholder": "Username, name or e-mail",
+      "noMatch": "No matching active user.",
+      "includeDisabled": "Show disabled",
+      "disabled": "Disabled",
+      "locked": "Locked",
+      "never": "Never",
+      "enable": "Enable",
+      "disable": "Disable",
+      "disabledNotice": "This account is disabled: the user cannot log in. Their roles are kept.",
+      "mfaOn": "On",
+      "mfaOff": "Off",
+      "mustChangePassword": "Must change password",
+      "disabledInactive": "Disabled: inactive",
+      "onlySSOInactive": "Only people disabled for single sign-on inactivity"
+    },
+    "serviceAccounts": {
+      "title": "Service accounts",
+      "intro": "Non-human accounts for CI pipelines and integrations. They cannot log in; they use API tokens and get only the service account role.",
+      "new": "New service account",
+      "empty": "No service accounts found.",
+      "searchPlaceholder": "Username or name",
+      "allTeams": "All teams",
+      "instanceLevel": "Instance (no team)",
+      "ownerHint": "A team's service account can only get roles within that team, and the team's owners manage it.",
+      "displayNameHint": "For example the pipeline or system that uses it.",
+      "noTeams": "There is no team you can create service accounts for.",
+      "badge": "Service account",
+      "confirmDelete": "Delete the service account with all its tokens and roles?",
+      "disabledNotice": "This service account is disabled: its tokens are rejected. Tokens and roles are kept.",
+      "rolesIntro": "What the service account may access with its tokens.",
+      "rolesTeamIntro": "What the service account may access with its tokens; only within its team.",
+      "noRoles": "This service account has no roles, so its tokens give access to nothing.",
+      "ofTeam": "Service accounts of this team"
+    },
+    "tokens": {
+      "title": "API tokens",
+      "intro": "Send a token as “Authorization: Bearer <token>”. Every token expires; create a new one before then and revoke the old one.",
+      "empty": "This service account has no tokens.",
+      "new": "New token",
+      "create": "Create token",
+      "nameHint": "Where the token is used, for example github-actions. Unique per service account.",
+      "lifetimeHint": "The server may allow shorter lifetimes only.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "created": "Token “{{name}}” created.",
+      "copyNow": "Copy it now: it is shown only once and cannot be retrieved later.",
+      "secret": "API token",
+      "copy": "Copy",
+      "copied": "Copied",
+      "dismiss": "I have stored the token",
+      "expired": "Expired",
+      "revoke": "Revoke",
+      "confirmRevoke": "Revoke the token? Clients using it stop working at once.",
+      "confirmRevokeYes": "Yes, revoke"
+    },
+    "password": {
+      "title": "Reset password",
+      "intro": "Sets a temporary password and logs the user out everywhere. Give it to the user over a secure channel; they must choose their own password at the next login.",
+      "hint": "The user must change it at the next login.",
+      "submit": "Set password",
+      "submitting": "Setting…",
+      "success": "The password has been set and all sessions of the user were ended.",
+      "sso": "This person logs in through the identity provider only, so an administrator cannot set a password. Unlink the identity first if the person needs a password login."
+    },
+    "errors": {
+      "username_taken": "This username is already in use.",
+      "email_taken": "This e-mail address is already in use.",
+      "assignment_exists": "The user already has this role in this scope.",
+      "last_admin": "This is the last active instance administrator. Make someone else administrator first.",
+      "self": "You cannot do this to your own account.",
+      "scope_archived": "The team or product is archived, so this is not possible.",
+      "token_name_taken": "The service account already has a token with this name.",
+      "password": {
+        "too_short_one": "The password must be at least {{count}} character long.",
+        "too_short_other": "The password must be at least {{count}} characters long.",
+        "too_long": "The password is too long.",
+        "contains_username": "The password must not contain the username.",
+        "breached": "This password is too common or known from data breaches. Choose another one."
+      },
+      "invalid": "The value of “{{field}}” is not valid.",
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "This object no longer exists or you are not allowed to see it.",
+      "generic": "The change could not be saved. Please try again later.",
+      "sso_disabled": "Single sign-on is not configured on this instance.",
+      "managed_by_sso": "The profile of this user comes from the identity provider and is updated at every login.",
+      "identity_taken": "Another user is already linked to this identity.",
+      "identity_exists": "The user is already linked to an identity. Unlink it first.",
+      "mapping_exists": "This group already has this role in this scope."
+    },
+    "mfa": {
+      "title": "Two-factor authentication",
+      "intro": "If the user has lost their device and their recovery codes, delete the second factor. Their sessions end, and they set up a new one at the next login when the instance requires it. Make sure you are talking to the right person.",
+      "reset": "Reset two-factor authentication",
+      "confirm": "Delete the second factor and the recovery codes of this user?",
+      "confirmYes": "Yes, reset",
+      "success": "The second factor was deleted and all sessions of the user were ended."
+    },
+    "authSettings": {
+      "title": "Authentication settings",
+      "intro": "Applies to all local users of this instance. Service accounts use API tokens and are not affected.",
+      "mfa": "Two-factor authentication",
+      "saved": "The setting has been saved.",
+      "enrollWarning": "Affected users without a second factor, including you, can do nothing else until they set one up at their next request.",
+      "policies": {
+        "optional": {
+          "label": "Optional",
+          "description": "Every user decides for themselves."
+        },
+        "required_for_privileged": {
+          "label": "Required for privileged users (recommended)",
+          "description": "Instance administrators and the security lead, analyst and auditor roles in any scope must use it."
+        },
+        "required_for_all": {
+          "label": "Required for everybody",
+          "description": "Every user must use it."
+        }
+      },
+      "localLogin": "Login with a password",
+      "localLogins": {
+        "everyone": {
+          "label": "Everyone",
+          "description": "Local accounts can still log in with a password next to single sign-on."
+        },
+        "instance_admins_only": {
+          "label": "Instance administrators only (break glass)",
+          "description": "Everyone else logs in through the identity provider; administrators keep a way in when it is down."
+        }
+      },
+      "inactiveDays": "Disable after days without a single sign-on login",
+      "inactiveDaysHint": "People with a single sign-on identity who are not instance administrators and have not logged in through it for this many days are disabled every night; their next single sign-on login enables them again. People with an identity log in through the identity provider only. 0 switches it off; 90 is the default."
+    },
+    "groupMappings": {
+      "title": "Group mappings",
+      "intro": "Members of a group at the identity provider get the role at their next single sign-on login and lose it at the first login without the group. Deleting a mapping takes its roles at once. Groups cannot make instance administrators.",
+      "empty": "No groups are mapped yet.",
+      "add": "Map a group",
+      "groupHint": "A value of the groups claim, compared exactly (case-sensitive).",
+      "confirmDelete": "Delete the mapping and take the role from its members?",
+      "confirmDeleteYes": "Yes, delete"
+    },
+    "identity": {
+      "title": "Single sign-on",
+      "badge": "SSO",
+      "linkedIntro": "This account logs in through the identity provider, which also maintains its name and e-mail address.",
+      "unlinkedIntro": "Link the account to the person's identity at the identity provider, so that their first single sign-on login uses this account and keeps its roles.",
+      "subjectHint": "The identity provider's ID of the person (the sub claim), e.g. from its admin console.",
+      "link": "Link",
+      "unlink": "Unlink",
+      "confirmUnlink": "Unlink? The user's sessions and their roles from group mappings end.",
+      "confirmUnlinkYes": "Yes, unlink"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "intro": "Security-relevant events: logins, changes to accounts, roles and API tokens, catalog changes, scan uploads and report downloads. Newest first.",
+    "empty": "No events found.",
+    "all": "All",
+    "details": "Details",
+    "viaToken": "via API token {{id}}",
+    "requestId": "Request ID",
+    "actorLink": "Show in the audit log",
+    "filteredActor": "Actor {{id}}",
+    "filteredTarget": "About {{target}}",
+    "clearFilter": "Clear filter",
+    "fields": {
+      "category": "Category",
+      "outcome": "Outcome",
+      "from": "From",
+      "to": "To",
+      "time": "Time",
+      "action": "Action",
+      "actor": "Actor",
+      "target": "Object",
+      "client": "Client"
+    },
+    "outcome": {
+      "success": "Success",
+      "failure": "Failed",
+      "denied": "Denied"
+    },
+    "category": {
+      "auth": "Authentication",
+      "user": "Users",
+      "role": "Roles",
+      "service_account": "Service accounts",
+      "token": "API tokens",
+      "team": "Teams",
+      "product": "Products",
+      "asset": "Assets",
+      "version": "Versions",
+      "scan": "Scans",
+      "triage_policy": "Triage policy",
+      "sla_policy": "SLA policy",
+      "finding_events": "Finding history",
+      "saved_filter": "Shared filters",
+      "tag": "Tags",
+      "finding": "Findings (exports, manual findings)",
+      "settings": "System settings",
+      "jira": "Jira",
+      "attachment": "Attachments",
+      "assessment": "Assessments"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "intro": "The findings of every product you may view: what needs work, how severe, what is overdue. Every number opens the findings it counts.",
+    "noAccess": "You have no role that shows findings. Ask an administrator for access to a team or product.",
+    "noProducts": "No products to show yet.",
+    "loadFailed": "The dashboard could not be loaded.",
+    "live": "Live numbers.",
+    "asOf_one": "Numbers of {{count}} product as of",
+    "asOf_other": "Numbers of {{count}} products as of",
+    "notYet": "The numbers are being computed; they appear within a few minutes.",
+    "findings": "Findings",
+    "none": "Nothing to show.",
+    "since": "since {{date}}",
+    "tiles": {
+      "active": "Active",
+      "overdue": "Overdue",
+      "dueSoon": "Due soon",
+      "unknown": "Needs severity assessment",
+      "new": "New in 7 days",
+      "mitigated": "Mitigated in 7 days",
+      "kev": "Known exploited"
+    },
+    "severity": {
+      "title": "Active findings by severity"
+    },
+    "sla": {
+      "title": "SLA",
+      "oldest": "Overdue the longest",
+      "dueOn": "due {{date}}",
+      "allOverdue": "All overdue findings"
+    },
+    "triage": {
+      "title": "Triage state",
+      "intro": "Open findings by the triage state of their versions; a finding with versions in two states counts for both."
+    },
+    "tools": {
+      "title": "Tools",
+      "intro": "Active findings per reporting tool; a finding reported by two tools counts for both."
+    },
+    "top": {
+      "productsBySeverity": "Products with the most severe findings",
+      "productsByOverdue": "Products with the most overdue findings",
+      "assetsBySeverity": "Assets with the most severe findings",
+      "assetsByOverdue": "Assets with the most overdue findings",
+      "product": "Product",
+      "asset": "Asset"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "new": "New",
+      "mitigated": "Mitigated",
+      "days_one": "Last {{count}} day",
+      "days_other": "Last {{count}} days",
+      "windows": "Calendar days in UTC: the last 7 days since {{week}}, the last 30 days since {{month}}."
+    },
+    "unavailable": {
+      "query_timeout": "Computing this dashboard took too long and was stopped. Try again later; if it keeps happening, ask an administrator.",
+      "busy": "A live product dashboard of yours is still loading (only one at a time), or the server computes as many as it allows."
+    },
+    "tryAgain": "Try again",
+    "tagFilter": "Products with the tag",
+    "allProducts": "All products",
+    "noTaggedProducts": "No product with the tag {{tag}}.",
+    "kevHint": "In the CISA KEV catalog"
+  },
+  "trends": {
+    "title": "Trends",
+    "range": "Range",
+    "ranges": {
+      "30d": "30 days",
+      "90d": "90 days",
+      "1y": "1 year",
+      "2y": "2 years"
+    },
+    "loadFailed": "The trends could not be loaded.",
+    "noData": "No history yet: days are recorded every night (UTC). Earlier days can be reconstructed with `triagex metrics backfill`.",
+    "introDaily": "Day by day from {{from}} to {{to}} (UTC); each day shows the state at its end.",
+    "introMonthly": "Month by month from {{from}} to {{to}} (UTC); states at the end of each month, new and mitigated findings summed.",
+    "active": "Active findings",
+    "overdue": "Overdue findings",
+    "flowDaily": "New and mitigated per day",
+    "flowMonthly": "New and mitigated per month",
+    "new": "New",
+    "mitigated": "Mitigated",
+    "complianceAsOf": "SLA compliance as of",
+    "compliance": {
+      "title": "SLA compliance by due month",
+      "intro": "Of the findings that fell due in a month: fixed by the due date, fixed later, or still open. Findings closed by triage (false positive, not applicable, duplicate) are not counted.",
+      "none": "No findings fell due in this range.",
+      "month": "Due month",
+      "inTime": "In time",
+      "counts": "In time / late / open",
+      "breakdown": "{{met}} / {{late}} / {{open}}",
+      "met": "Fixed in time",
+      "late": "Fixed late",
+      "open": "Still open"
+    },
+    "ttr": {
+      "title": "Time to remediate",
+      "intro": "From first seen to fixed, for findings with a due date. Precise to the ranges shown; reopened findings count once per fix.",
+      "none": "No findings were fixed in this range.",
+      "remediated": "Fixed",
+      "median": "Median",
+      "p90": "90 % within",
+      "chart": "Median time to remediate (upper end of its range)",
+      "under_one": "under {{count}} day",
+      "under_other": "under {{count}} days",
+      "over_one": "over {{count}} day",
+      "over_other": "over {{count}} days",
+      "between": "{{from}}–{{to}} days",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
+    "queryTimeout": "Computing the trends took too long and was stopped. Choose a shorter range or try again later."
+  },
+  "charts": {
+    "showTable": "Show as table",
+    "period": "Period",
+    "noData": "no data",
+    "reconstructed": "reconstructed",
+    "reconstructedLine": "Dashed: reconstructed from the history (approximate)",
+    "reconstructedArea": "Faded: reconstructed from the history (approximate)"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist.",
+    "backHome": "Back to the start page"
+  },
+  "footer": {
+    "version": "Version {{version}}"
+  },
+  "fix": {
+    "anyState": "Any fix state",
+    "state": {
+      "available": "Fix available",
+      "none": "No fix",
+      "unknown": "Fix unknown"
+    },
+    "reported": "{{tool}}: {{installed}} → {{fixed}}",
+    "notReported": "No longer reported in this version"
+  },
+  "remediation": {
+    "title": "Remediation",
+    "intro": "Upgrades that fix active vulnerabilities in a version, as the scanners report them: grouped by package, installed version and fixed versions, most critical first. TriageX does not compare versions; check which of the fixed versions suits you.",
+    "productIntro": "Upgrades that fix active vulnerabilities in the default versions of the product's assets, as the scanners report them, most critical first. TriageX does not compare versions.",
+    "totals": "Active vulnerabilities: {{available}} with a fix, {{none}} without a fix, {{unknown}} unknown (not yet rescanned, or the tool does not say).",
+    "empty": "No scanner reports a fix for the active vulnerabilities.",
+    "package": "Package",
+    "installed": "Installed",
+    "fixed": "Fixed in",
+    "findings": "Findings",
+    "assets": "Assets",
+    "findingCount_one": "{{count}} finding",
+    "findingCount_other": "{{count}} findings",
+    "truncated": "Only the first {{count}} groups are shown.",
+    "defaultVersion": "{{name}} (default)",
+    "queryTimeout": "The remediation view took too long to compute. Try again later.",
+    "loadFailed": "The remediation view could not be loaded."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "What happened to you and your findings. Unread notifications are highlighted; opening one marks it as read.",
+    "settingsLink": "Notification settings",
+    "bell": "Notifications",
+    "bellUnread_one": "Notifications: {{count}} unread",
+    "bellUnread_other": "Notifications: {{count}} unread",
+    "unreadOnly": "Unread only",
+    "unread": "unread",
+    "markRead": "Mark as read",
+    "markAllRead": "Mark all as read",
+    "markReadError": "The notifications could not be marked as read. Try again.",
+    "none": "You have no notifications.",
+    "noneUnread": "You have no unread notifications.",
+    "system": "TriageX",
+    "mentionHint": "Type @ to mention someone who can see this finding; they are notified.",
+    "mentionSuggestions": "People to mention",
+    "text": {
+      "mention": "{{actor}} mentioned you in a comment on {{title}} ({{product}})",
+      "assigned_one": "{{actor}} assigned {{title}} ({{product}}) to you",
+      "assigned_other": "{{actor}} assigned {{count}} findings of {{product}} to you",
+      "proposal_waiting_one": "{{actor}} proposed a change of {{title}} ({{product}}) for your approval",
+      "proposal_waiting_other": "{{count}} proposals in {{product}} wait for your approval",
+      "proposal_decided": {
+        "approved": "{{actor}} approved your proposal for {{title}} ({{product}})",
+        "rejected": "{{actor}} rejected your proposal for {{title}} ({{product}})",
+        "superseded": "Your proposal for {{title}} ({{product}}) was superseded by another decision"
+      },
+      "held_waiting_one": "A scan of {{product}} held {{held}} mitigation(s); confirm or discard them",
+      "held_waiting_other": "{{count}} scans of {{product}} hold mitigations; confirm or discard them",
+      "sla_due_soon_one": "{{title}} ({{product}}) is due soon",
+      "sla_due_soon_other": "{{count}} findings of {{product}} are due soon",
+      "sla_overdue_one": "{{title}} ({{product}}) is overdue",
+      "sla_overdue_other": "{{count}} findings of {{product}} are overdue",
+      "risk_acceptance_expiring_one": "The risk acceptance of {{title}} ({{product}}) expires within 7 days",
+      "risk_acceptance_expiring_other": "{{count}} risk acceptances in {{product}} expire within 7 days",
+      "version_end_of_life": "{{actor}} set version {{version}} of {{asset}} ({{product}}) to end of life",
+      "version_archived_one": "Version {{version}} of {{asset}} ({{product}}) was archived automatically: {{open}} open findings no longer count in SLAs",
+      "version_archived_other": "{{count}} versions of {{product}} were archived automatically: {{open}} open findings no longer count in SLAs",
+      "account_security": "{{action}}. If this was not you, contact your administrator at once.",
+      "digest_one": "Daily summary for {{product}}: {{count}} event",
+      "digest_other": "Daily summary for {{product}}: {{count}} events",
+      "accounts_disabled_inactive_one": "{{count}} account was disabled because nobody logged in to it through single sign-on for {{days}} days",
+      "accounts_disabled_inactive_other": "{{count}} accounts were disabled because nobody logged in to them through single sign-on for {{days}} days",
+      "intel_problem": {
+        "kev": {
+          "stale": "The CISA KEV catalog is {{days}} days old; load a current one or check the download",
+          "download_failing": "The download of the CISA KEV catalog has failed for {{days}} days"
+        },
+        "epss": {
+          "stale": "The EPSS scores are {{days}} days old; load current ones or check the download",
+          "download_failing": "The download of the EPSS scores has failed for {{days}} days"
+        }
+      }
+    },
+    "digestItem": {
+      "mention_one": "{{count}} mention",
+      "mention_other": "{{count}} mentions",
+      "assigned_one": "{{count}} finding assigned to you",
+      "assigned_other": "{{count}} findings assigned to you",
+      "proposal_waiting_one": "{{count}} proposal waits for approval",
+      "proposal_waiting_other": "{{count}} proposals wait for approval",
+      "proposal_decided_one": "{{count}} of your proposals decided",
+      "proposal_decided_other": "{{count}} of your proposals decided",
+      "held_waiting_one": "{{count}} scan with held mitigations",
+      "held_waiting_other": "{{count}} scans with held mitigations",
+      "sla_due_soon_one": "{{count}} finding due soon",
+      "sla_due_soon_other": "{{count}} findings due soon",
+      "sla_overdue_one": "{{count}} finding became overdue",
+      "sla_overdue_other": "{{count}} findings became overdue",
+      "risk_acceptance_expiring_one": "{{count}} risk acceptance expires within 7 days",
+      "risk_acceptance_expiring_other": "{{count}} risk acceptances expire within 7 days",
+      "version_end_of_life_one": "{{count}} version set to end of life",
+      "version_end_of_life_other": "{{count}} versions set to end of life",
+      "version_archived_one": "{{count}} version with open findings archived automatically",
+      "version_archived_other": "{{count}} versions with open findings archived automatically"
+    },
+    "actions": {
+      "auth": {
+        "mfa_enroll": "A second factor (TOTP) was set up for your account",
+        "mfa_remove": "The second factor of your account was removed",
+        "recovery_codes_regenerate": "New recovery codes were created for your account",
+        "password_change": "Your password was changed"
+      },
+      "user": {
+        "mfa_reset": "An administrator reset the second factor of your account",
+        "password_set": "A new password was set for your account by an administrator"
+      }
+    },
+    "kinds": {
+      "mention": "Mentions",
+      "assigned": "Assignments",
+      "proposal_waiting": "Proposals to approve",
+      "proposal_decided": "Decisions on my proposals",
+      "held_waiting": "Held mitigations",
+      "sla_due_soon": "Findings due soon",
+      "sla_overdue": "Overdue findings",
+      "risk_acceptance_expiring": "Expiring risk acceptances",
+      "version_end_of_life": "Versions set to end of life",
+      "version_archived": "Versions archived automatically",
+      "account_security": "Account security",
+      "accounts_disabled_inactive": "Inactive accounts disabled",
+      "intel_problem": "Vulnerability intelligence"
+    },
+    "kindHints": {
+      "mention": "Somebody names you as @username in a comment.",
+      "assigned": "Somebody assigns findings to you.",
+      "proposal_waiting": "A proposal waits for somebody who may approve it, like you.",
+      "proposal_decided": "Your proposal is approved, rejected or superseded.",
+      "held_waiting": "A scan would mitigate unusually many findings and waits for confirmation.",
+      "sla_due_soon": "Your findings, or unassigned findings of your team, are about to be due.",
+      "sla_overdue": "Your findings, or unassigned findings of your team, became overdue.",
+      "risk_acceptance_expiring": "A risk acceptance you made, or of your team, expires within 7 days.",
+      "version_end_of_life": "A version is set to end of life and its findings stop counting.",
+      "version_archived": "Versions with open findings are archived automatically because nobody scanned them; their findings stop counting.",
+      "account_security": "Your password or second factor changes. Always on.",
+      "accounts_disabled_inactive": "For instance administrators and Security Leads: people who stopped logging in through single sign-on were disabled. At most once a day; never part of the digest.",
+      "intel_problem": "For instance administrators: the KEV catalog or the EPSS scores are stale, or their daily download keeps failing. Once per problem; never part of the digest."
+    },
+    "delivery": {
+      "immediate": "Immediately",
+      "digest": "Daily digest",
+      "off": "Off",
+      "auto": "Automatic (immediately for your team, digest for global roles)",
+      "always": "Always, immediately"
+    },
+    "settings": {
+      "title": "Notifications",
+      "kind": "Event",
+      "delivery": "Delivery",
+      "email": "E-mail",
+      "deliveryOf": "Delivery of {{kind}}",
+      "emailOf": "E-mail for {{kind}}",
+      "emailLanguage": "Language of e-mails",
+      "defaultLanguage": "Instance default ({{language}})",
+      "languageHint": "Changing the language of the interface also changes this.",
+      "emailDisabled": "This instance does not send e-mails; notifications appear in TriageX only.",
+      "noAddress": "Your account has no e-mail address; ask an administrator to add one to receive e-mails.",
+      "saveError": "The settings could not be saved. Try again."
+    }
+  },
+  "emailDeliveries": {
+    "title": "E-mail deliveries",
+    "intro": "E-mails TriageX sent, is sending and could not send. Failed sends are retried up to 10 times; the mail server's last answer is shown. Before every attempt TriageX checks the recipient again: e-mails to people who were disabled, whose address changed or who lost access are not sent.",
+    "disabled": "E-mail is not configured (email.smtp.host): TriageX sends no e-mails.",
+    "status": "Status",
+    "all": "All",
+    "none": "No e-mails.",
+    "created": "Created",
+    "recipient": "Recipient",
+    "subject": "Subject",
+    "attempts": "Attempts",
+    "statuses": {
+      "pending": "Waiting",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Not sent"
+    },
+    "skipReasons": {
+      "inactive": "The person was disabled",
+      "address_changed": "The address changed",
+      "no_access": "The person lost access"
+    }
+  },
+  "jira": {
+    "fields": {
+      "name": "Name",
+      "kind": "Type",
+      "baseUrl": "Site URL",
+      "accountEmail": "Account e-mail address",
+      "token": "Token",
+      "includeDescriptions": "Include scanner descriptions",
+      "enabled": "Enabled",
+      "state": "State",
+      "health": "Connection",
+      "connection": "Jira connection",
+      "project": "Project",
+      "issueType": "Issue type",
+      "doneStatus": "Status when mitigated",
+      "findings": "Findings",
+      "summary": "Issue summary",
+      "key": "Issue key"
+    },
+    "kind": {
+      "cloud": "Jira Cloud",
+      "data_center": "Jira Data Center"
+    },
+    "connections": {
+      "title": "Jira connections",
+      "intro": "Jira sites that teams create issues in from findings. Each connection uses one technical account; the token is encrypted and never shown again. Jira's status is read every 5 minutes and shown on findings, never applied to them.",
+      "networkNotice": "TriageX only connects to public addresses over HTTPS. A Jira server in an internal network must be allowed by the server's configuration (integrations.allowed_networks).",
+      "new": "New connection",
+      "edit": "Change {{name}}",
+      "empty": "No Jira connections yet.",
+      "baseUrlHint": "The address of the site, without a path to a page, e.g. https://example.atlassian.net or https://jira.example.com/jira.",
+      "tokenCloudHint": "An API token of the account (id.atlassian.com → Security → API tokens).",
+      "tokenDataCenterHint": "A personal access token of the account (profile → Personal access tokens).",
+      "tokenKeepHint": "Leave empty to keep the stored token. Changing the URL, type or account needs the token again.",
+      "includeDescriptionsHint": "Off: issues contain the title, severity, location and a link back, but not the scanners' descriptions and remediation texts. Turn on only if the Jira site may hold them.",
+      "enabledHint": "Disabled connections create no issues and are not synchronized.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "account": "Account: {{name}}",
+      "lastSync": "Synchronized",
+      "lastError": "Failed: {{error}}",
+      "untested": "Not tested yet",
+      "test": "Test",
+      "testing": "Testing…",
+      "testOk": "Connected as {{name}}.",
+      "confirmDelete": "Delete the connection {{name}}? Only possible while no product and no issue uses it."
+    },
+    "mapping": {
+      "title": "Jira",
+      "intro": "Issues for this product's findings are created in this Jira project. When all findings of an issue are mitigated, TriageX comments on it and can move it to a status.",
+      "none": "The product is not mapped to a Jira project.",
+      "map": "Map to a Jira project",
+      "remove": "Remove mapping",
+      "confirmRemove": "Remove the Jira project? Existing issues stay linked; no new ones can be created.",
+      "choose": "Choose…",
+      "commentOnly": "Comment only (no status change)",
+      "doneStatusHint": "A status of the issue type's workflow that Jira can move issues to from their current status.",
+      "connectionDisabled": "The Jira connection is disabled: no issues are created and none are synchronized."
+    },
+    "issue": {
+      "title": "Jira",
+      "none": "No Jira issue yet.",
+      "create": "Create Jira issue in {{project}}",
+      "creating": "Requesting…",
+      "unlink": "Unlink",
+      "confirmUnlink": "Unlink the issue? It stays in Jira; TriageX stops following it.",
+      "confirmUnlinkGrouped": "Unlink the issue from this finding? It stays linked to the other findings ({{count}} in all).",
+      "missing": "Not found in Jira",
+      "grouped_one": "{{count}} finding",
+      "grouped_other": "{{count}} findings",
+      "assignee": "Assignee: {{name}}",
+      "requested": "Requested by {{name}}",
+      "synced": "synchronized",
+      "reportedMitigated": "reported as mitigated",
+      "lastError": "Last error: {{error}}",
+      "failedHint": "Check Jira: if the issue was created, link it by its key; otherwise unlink this one and request it again.",
+      "link": "Link existing issue",
+      "linkSubmit": "Link",
+      "linking": "Linking…",
+      "linkHint": "The key of an issue in {{project}} that the connection's Jira account can see, e.g. {{project}}-123.",
+      "syncError": "Reading the issue from Jira failed: {{error}}"
+    },
+    "state": {
+      "pending": "Being created",
+      "created": "Created",
+      "failed": "Creation failed"
+    },
+    "category": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "outcome": {
+      "exists": "The finding has an issue already.",
+      "existsKey": "The finding has the issue {{key}} already.",
+      "forbidden": "You may not create issues for this finding.",
+      "not_found": "The finding was not found.",
+      "conflict": "The finding cannot be linked to an issue.",
+      "not_mapped": "The finding's product is not mapped to a Jira project.",
+      "connection_disabled": "The Jira connection of the finding's product is disabled."
+    },
+    "bulk": {
+      "title": "Jira issue",
+      "intro": "Issues are created in the Jira project of each finding's product, within seconds. Findings that have an issue already keep it.",
+      "grouped": "One issue for all selected findings",
+      "groupedHint": "Otherwise one issue per finding.",
+      "groupedOneProduct": "One issue for all is possible for findings of one product only.",
+      "submit_one": "Create issue",
+      "submit_other": "Create {{count}} issues",
+      "submitGrouped": "Create one issue for {{count}} findings",
+      "tooMany": "At most {{max}} findings at once.",
+      "counts": {
+        "queued_one": "{{count}} requested",
+        "queued_other": "{{count}} requested",
+        "exists_one": "{{count}} has an issue already",
+        "exists_other": "{{count}} have an issue already",
+        "forbidden_one": "{{count}} not allowed",
+        "forbidden_other": "{{count}} not allowed",
+        "not_found_one": "{{count}} not found",
+        "not_found_other": "{{count}} not found",
+        "conflict_one": "{{count}} not possible",
+        "conflict_other": "{{count}} not possible",
+        "not_mapped_one": "{{count}} without Jira project",
+        "not_mapped_other": "{{count}} without Jira project",
+        "connection_disabled_one": "{{count}} with a disabled connection",
+        "connection_disabled_other": "{{count}} with a disabled connection"
+      }
+    },
+    "filter": {
+      "label": "Jira",
+      "all": "Any",
+      "none": "No issue",
+      "any": "With an issue",
+      "todo": "Issue to do",
+      "in_progress": "Issue in progress",
+      "done": "Issue done"
+    },
+    "errors": {
+      "generic": "The Jira request failed.",
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "Not found.",
+      "invalid": "Check the field: {{field}}.",
+      "remote": "Jira could not be reached or refused the request: {{reason}}.",
+      "name_taken": "Another connection has this name.",
+      "connection_in_use": "Products or issues use this connection; disable it instead.",
+      "connection_disabled": "The Jira connection is disabled.",
+      "not_mapped": "The product is not mapped to a Jira project.",
+      "archived": "The product is archived.",
+      "already_linked": "A finding is linked to an issue of this connection already.",
+      "token_required": "Changing the URL, type or account needs the token again."
+    },
+    "remote": {
+      "refused_by_policy": "the address is not allowed (internal network)",
+      "dns": "the name could not be resolved",
+      "connect": "no connection",
+      "tls": "TLS failed (certificate)",
+      "timeout": "timeout",
+      "redirect": "the site redirects elsewhere (check the URL)",
+      "unauthorized": "the account or token was rejected",
+      "forbidden": "the account lacks a permission",
+      "not_found": "not found (check the URL or project)",
+      "rate_limited": "too many requests, try again later",
+      "rejected": "Jira rejected the request",
+      "server_error": "Jira server error",
+      "invalid_response": "unexpected answer",
+      "invalid_url": "invalid URL",
+      "token_unreadable": "the stored token cannot be decrypted (enter it again)"
+    }
+  },
+  "assignment": {
+    "title": "Assignment rules",
+    "intro": "New findings without an assignee are assigned when scans are imported: to the person of the first matching rule who can see the product, otherwise to the owner of the asset's CODEOWNERS file. Rules never replace an assignee.",
+    "none": "No rules yet.",
+    "edit": "Edit rules",
+    "apply": "Apply to unassigned findings",
+    "notAssignable": "cannot be assigned: disabled or no access to the product",
+    "someNotAssignable": "Rules whose person cannot be assigned are skipped until the person has access again.",
+    "fields": {
+      "pattern": "Pattern",
+      "asset": "Asset",
+      "allAssets": "All assets",
+      "assignee": "Assignee",
+      "assigneeOf": "Assignee of rule {{position}}",
+      "searchAssignee": "Search people",
+      "chooseAssignee": "Choose a person"
+    },
+    "editor": {
+      "syntax": "Patterns use the CODEOWNERS syntax: /services/payments/ (a directory from the root), *.tf (any depth), docs/** (everything below docs). package:<name> matches packages, e.g. package:pkg:npm/lodash or package:openssl*. The first matching rule wins.",
+      "add": "Add rule",
+      "up": "Move rule {{position}} up",
+      "down": "Move rule {{position}} down",
+      "remove": "Remove rule {{position}}"
+    },
+    "run": {
+      "queued": "Applying the rules is queued.",
+      "running": "Applying the rules: {{examined}} findings examined, {{assigned}} assigned so far.",
+      "done": "Last applied {{date}}: {{examined}} unassigned findings examined, {{assigned}} assigned.",
+      "failed": "Applying the rules failed {{date}} after {{assigned}} assignments; try again.",
+      "skipped_one": "{{count}} owner was skipped",
+      "skipped_other": "{{count}} owners were skipped"
+    },
+    "test": {
+      "title": "Test the rules",
+      "path": "Path",
+      "package": "Package",
+      "packageHint": "A package URL (pkg:npm/lodash) or a package name.",
+      "packageName": "Package name",
+      "packageUrl": "Package URL",
+      "noAsset": "No asset (product rules for all assets only)",
+      "run": "Test",
+      "nobody": "Nobody would be assigned.",
+      "product": "Rule {{position}} ({{pattern}}) assigns {{name}}.",
+      "codeowners": "CODEOWNERS line {{position}} ({{pattern}}) assigns {{name}}.",
+      "skipped": {
+        "team": "{{owner}} (line {{position}}) is a team; TriageX does not know its members.",
+        "unknown": "{{owner}} (line {{position}}) is not a TriageX person.",
+        "not_assignable": "{{owner}} (rule or line {{position}}) cannot be assigned: disabled or no access to the product."
+      }
+    },
+    "codeowners": {
+      "title": "CODEOWNERS files",
+      "none": "No CODEOWNERS file yet. Upload one with a scan (triagexctl scan upload --codeowners FILE).",
+      "uploaded": "Uploaded",
+      "lines": "Rules",
+      "scan": "scan {{id}}",
+      "invalid_one": "{{count}} invalid line skipped",
+      "invalid_other": "{{count}} invalid lines skipped",
+      "remove": "Forget",
+      "confirmRemove": "Forget the CODEOWNERS file of {{asset}}? The next scan with one brings it back."
+    },
+    "errors": {
+      "generic": "The assignment rules could not be changed. Try again.",
+      "archived": "The product or its team is archived.",
+      "apply_running": "The rules of the product are being applied already.",
+      "forbidden": "You are not allowed to manage the product's assignment rules.",
+      "notFound": "Not found.",
+      "invalid": "Check the field {{field}}.",
+      "rule": {
+        "pattern": "Rule {{position}}: the pattern is invalid ({{reason}}).",
+        "assignee_id": "Rule {{position}}: the person cannot be assigned: disabled or no access to the product's findings.",
+        "asset_id": "Rule {{position}}: the asset does not belong to the product."
+      }
+    }
+  },
+  "components": {
+    "title": "Components",
+    "intro": "Which versions of your products contain a package, as their SBOMs (CycloneDX, SPDX) list it. Search by name or by the start of a package URL.",
+    "search": "Search components",
+    "searchPlaceholder": "log4j-core or pkg:maven/org.apache.logging.log4j/log4j-core",
+    "searchHint_one": "Enter at least {{count}} character.",
+    "searchHint_other": "Enter at least {{count}} characters.",
+    "noResults": "No component of your products matches.",
+    "noContainers": "No version of your products contains this component.",
+    "noComponents": "No SBOM lists components for this version yet. Upload one with triagexctl scan upload --format cyclonedx or spdx.",
+    "loadFailed": "The components could not be loaded.",
+    "notCheckedNotice": "These versions contain the package; that does not mean they are affected by its vulnerabilities. Only findings say that: follow \"Findings of this package\".",
+    "allVersions": "All versions",
+    "versionOption_one": "{{version}} ({{count}} version)",
+    "versionOption_other": "{{version}} ({{count}} versions)",
+    "findingsOfPackage": "Findings of this package",
+    "exportCsv": "Export CSV",
+    "exportFailed": "The export failed.",
+    "sectionTitle": "Components",
+    "sectionIntro": "The packages that the SBOMs of this asset list, per version. Each tool keeps its own list, which its next full SBOM replaces.",
+    "dependency": {
+      "direct": "Direct",
+      "transitive": "Transitive",
+      "unknown": "Unknown"
+    },
+    "fields": {
+      "name": "Name",
+      "ecosystem": "Ecosystem",
+      "componentVersions": "Component versions",
+      "products": "Products",
+      "versions": "Versions",
+      "product": "Product",
+      "asset": "Asset",
+      "version": "Version",
+      "componentVersion": "Component version",
+      "dependency": "Dependency",
+      "source": "Source",
+      "licenses": "Licenses",
+      "findings": "Findings"
+    },
+    "scanStats": "Components",
+    "scanReported": "Listed",
+    "scanAdded": "Added",
+    "scanRemoved": "Removed"
+  },
+  "licensePolicy": {
+    "title": "License policy",
+    "intro": "Decides which licenses of components give license findings: allowed licenses give none, licenses to review give medium findings, denied ones high findings. A license choice (A OR B) counts as its least strict license, licenses that all apply (A AND B) as the strictest. New imports follow changes at once; the findings of stored components are re-evaluated in the background. Exceptions for single packages are triage decisions on their findings. A starting point, not legal advice.",
+    "saved": "The license policy was saved. Stored components are re-evaluated in the background.",
+    "evaluationPending": "License findings of stored components are being re-evaluated after a change; until then they follow the previous policy.",
+    "fallbacks": "Licenses the list does not rate",
+    "default": "Other SPDX licenses",
+    "defaultHint": "SPDX licenses that are not in the list below.",
+    "unrecognized": "Unrecognized licenses",
+    "unrecognizedHint": "Licenses that are reported but are no SPDX license, such as a free-text name or an unlisted LicenseRef-.",
+    "notReported": "No license reported",
+    "notReportedHint": "Components without license data. Many SBOM generators and scanners report none for some ecosystems.",
+    "includeOS": "Evaluate operating system packages",
+    "includeOSHint": "Packages of distributions (Alpine, Debian, RPM, …) as an image ships them. Off by default: almost every image contains GPL packages of its distribution.",
+    "licenses_one": "{{count}} rated license",
+    "licenses_other": "{{count}} rated licenses",
+    "listVersion": "SPDX license list {{version}}",
+    "filter": "Filter licenses",
+    "add": "Add a license",
+    "addPlaceholder": "SPDX ID or LicenseRef-…",
+    "addButton": "Add",
+    "categoryLabel": "Category",
+    "categoryOf": "Category of {{id}}",
+    "license": "License",
+    "name": "Name",
+    "remove": "Remove",
+    "removeOf": "Remove {{id}}",
+    "none": "No licenses match.",
+    "save": "Save policy",
+    "saving": "Saving…",
+    "category": {
+      "allowed": "Allowed",
+      "review": "Review",
+      "denied": "Denied"
+    },
+    "errors": {
+      "unknown": "“{{id}}” is no current SPDX license ID or LicenseRef-.",
+      "listed": "{{id}} is listed already.",
+      "tooMany": "A policy lists at most {{max}} licenses."
+    }
+  },
+  "intel": {
+    "title": "Vulnerability intelligence",
+    "intro": "The CISA catalog of Known Exploited Vulnerabilities (KEV) and the FIRST Exploit Prediction Scoring System (EPSS) mark the findings whose CVE is exploited in the wild or likely to be. They do not change severities or SLA deadlines; use them to filter, sort and gate.",
+    "kevBadge": "KEV",
+    "kevTitle": "In the CISA Known Exploited Vulnerabilities catalog: exploited in the wild",
+    "epssBadge": "EPSS {{score}}",
+    "epssTitle": "EPSS: {{score}} probability of exploitation activity in the next 30 days (percentile {{percentile}})",
+    "kind": {
+      "kev": "CISA KEV catalog",
+      "epss": "FIRST EPSS scores"
+    },
+    "kindIntro": {
+      "kev": "CVEs known to be exploited in the wild. CISA publishes the catalog as known_exploited_vulnerabilities.json; it changes a few times a week.",
+      "epss": "The probability that a CVE is exploited within 30 days. FIRST publishes the scores daily as epss_scores-YYYY-MM-DD.csv.gz."
+    },
+    "current": "{{entries}} entries of {{date}} (version {{version}}).",
+    "none": "Not loaded yet: findings show no badges of this kind.",
+    "stale": "Stale",
+    "applying": "Updating findings",
+    "staleHint": "The data is older than {{days}} days. It is still used, but recent changes are missing: load a current file or check the download.",
+    "downloadFailing": "The download has failed since {{since}}: {{error}}",
+    "downloadedAt": "Last downloaded {{at}}.",
+    "loadFailed": "The file could not be loaded.",
+    "upload": {
+      "kev": "Load a KEV catalog (JSON)",
+      "epss": "Load EPSS scores (CSV, gzip-compressed or not)",
+      "submit": "Load",
+      "tooLarge": "The file is larger than 64 MiB.",
+      "implausible": "The file has far fewer entries than the current data, or an older date. Load it anyway only if it is right.",
+      "force": "Load it anyway",
+      "unchanged": "This file is already loaded; nothing changed.",
+      "staged": "{{entries}} entries loaded. The findings are updated in the background within minutes."
+    },
+    "loads": {
+      "title": "Recent loads",
+      "state": "State",
+      "fileDate": "Data of",
+      "entries": "Entries",
+      "source": "Source",
+      "loadedAt": "Loaded",
+      "sha256": "SHA-256"
+    },
+    "loadState": {
+      "loading": "Loading",
+      "staged": "Waiting",
+      "current": "In use",
+      "replaced": "Replaced",
+      "discarded": "Discarded"
+    },
+    "source": {
+      "upload": "Upload",
+      "cli": "Command line",
+      "download": "Download"
+    },
+    "download": {
+      "title": "Daily download",
+      "intro": "TriageX can fetch both files every day from the fixed addresses of CISA and FIRST through its outbound HTTP client. Off by default: instances without internet access load the files here or with triagex intel load.",
+      "enabled": "Download the files daily",
+      "on": "The files are downloaded daily.",
+      "off": "The files are not downloaded; an administrator loads them.",
+      "failed": "The setting could not be changed."
+    },
+    "filter": {
+      "kev": "KEV",
+      "kevAny": "Any",
+      "kev_yes": "In the KEV catalog",
+      "kev_no": "Not in the KEV catalog",
+      "epss": "EPSS",
+      "epssAny": "Any score",
+      "epssAtLeast": "At least {{score}}"
+    },
+    "finding": {
+      "title": "Exploitation",
+      "kev": "CISA KEV",
+      "dateAdded": "Added to KEV",
+      "cisaDue": "CISA due date",
+      "cisaDueHint": "(for US federal agencies; the SLA here is unchanged)",
+      "ransomware": "Ransomware",
+      "ransomwareKnown": "Known to be used in ransomware campaigns",
+      "ransomwareUnknown": "Not known",
+      "requiredAction": "Required action",
+      "epss": "EPSS",
+      "epssValue": "{{score}} probability of exploitation in 30 days (percentile {{percentile}})",
+      "stale": "This data is stale."
+    }
+  },
+  "risk": {
+    "badgeTitle": "Risk score {{score}} of 100: {{priority}}",
+    "priority": {
+      "p1": "P1 – act now",
+      "p2": "P2 – soon",
+      "p3": "P3 – planned",
+      "p4": "P4 – low"
+    },
+    "priorityShort": {
+      "p1": "P1",
+      "p2": "P2",
+      "p3": "P3",
+      "p4": "P4"
+    },
+    "filter": {
+      "priority": "Priority",
+      "priorityAny": "Any priority"
+    },
+    "breakdown": {
+      "title": "Risk score {{score}}",
+      "base": "Severity",
+      "baseValue": "{{points}} points ({{severity}})",
+      "threat": "Threat",
+      "threatKEV": "+{{points}} points: the CVE is in the CISA KEV catalog",
+      "threatEPSS": "+{{points}} points from the EPSS score (band {{band}})",
+      "threatNone": "none: no KEV entry or EPSS score",
+      "criticality": "Criticality",
+      "exposure": "Exposure",
+      "environment": "Environment",
+      "multiplier": "{{value}}: × {{factor}}",
+      "tags": "Tags",
+      "noTags": "none that the policy weighs",
+      "tag": "{{tag}} {{modifier}}",
+      "tagTotal": "together {{total}}, at most ±20",
+      "formula": "Score = (severity + threat) × criticality × exposure × environment + tags, rounded, between 0 and 100 (formula version {{version}}).",
+      "pending": "The stored score ({{stored}}) is being updated after a change of the risk policy or of the asset; the list and filters use it until then."
+    },
+    "policy": {
+      "title": "Risk policy",
+      "intro": "How the risk score of findings comes about: the points of the severity and of known exploitation, multiplied by the asset’s context, plus tag modifiers. The findings list sorts by it, and P1 to P4 are its bands. Security leads change the weights; after a change, stored scores are updated in the background.",
+      "formula": "score = round((severity + threat) × criticality × exposure × environment + tags), 0–100 · formula version {{version}}",
+      "saved": "The risk policy was saved. Stored scores are being updated.",
+      "pending_one": "The scores of {{count}} product are being updated.",
+      "pending_other": "The scores of {{count}} products are being updated.",
+      "base": "Points per severity",
+      "baseHint": "The effective severity (after an override) gives the base points, 0 to 100.",
+      "threat": "Known exploitation",
+      "threatHint": "A CVE in the CISA KEV catalog adds the KEV points; otherwise the EPSS score adds up to the EPSS points, in full from the given score on and proportionally below.",
+      "kev": "KEV points",
+      "epssPoints": "EPSS points",
+      "epssFullAt": "Full points from EPSS",
+      "context": "Context of the asset",
+      "contextHint": "Factors from 0 to 2 with two decimals at most; severity and threat points are multiplied by all three.",
+      "criticality": "Criticality (an asset that inherits it has its product’s)",
+      "exposure": "Exposure",
+      "environment": "Environment",
+      "tags_one": "Tag modifiers ({{count}})",
+      "tags_other": "Tag modifiers ({{count}})",
+      "tagsHint": "Points added after the multipliers for findings of assets that carry the tag or whose product does, from −20 to +20; a finding’s total is limited to ±20. Tags the policy weighs cannot be deleted.",
+      "tag": "Tag",
+      "modifier": "Modifier",
+      "addTag": "Add",
+      "remove": "Remove",
+      "removeOf": "Remove {{tag}}",
+      "noTags": "No tag modifies the score.",
+      "priorities": "Priority bands",
+      "prioritiesHint": "The lowest score of P1, P2 and P3; lower scores are P4. Gate rules such as introduced:p1 use them too.",
+      "threshold": "{{priority}} from",
+      "save": "Save risk policy",
+      "saving": "Saving…",
+      "errors": {
+        "unknownTag": "{{tag}} is not a tag of the catalog.",
+        "listedTag": "{{tag}} is already weighed.",
+        "tooManyTags": "The policy weighs at most {{max}} tags.",
+        "modifier": "The modifier must be a whole number from −20 to +20, not 0."
+      }
+    },
+    "dashboard": {
+      "title": "Priority",
+      "hint": "Active findings per priority band of the risk score, with the thresholds of the risk policy."
+    }
+  },
+  "attachments": {
+    "title": "Attachments",
+    "attach": "Attach files",
+    "uploading": "Uploading…",
+    "hint_one": "Up to {{count}} file: images, PDF, text, archives.",
+    "hint_other": "Up to {{count}} files: images, PDF, text, archives.",
+    "selected": "Files to attach",
+    "remove": "Remove",
+    "metadataWarning": "Files are stored as uploaded. Remove secrets and image metadata (such as location) first.",
+    "purge": "Purge",
+    "purgeReason": "Reason for the purge",
+    "purgeHint": "The file is deleted for everyone; the reason stays in the history.",
+    "removed": {
+      "deleted": "{{name}} was removed",
+      "purged": "{{name}} was purged",
+      "expired": "{{name}} expired"
+    },
+    "errors": {
+      "generic": "The file could not be processed. Please try again.",
+      "tooLarge": "The file is larger than allowed.",
+      "quota": "The storage quota of the product is used up.",
+      "limit": "Too many files: the limit for this finding or of your pending uploads is reached.",
+      "kept": "Files of decisions and proposals are kept as evidence; only the security team can purge them.",
+      "refused": "This type of file is not accepted.",
+      "refusedBecause": "The file was refused: {{reason}}",
+      "busy": "The server is busy. Please try again shortly.",
+      "forbidden": "You are not allowed to do this.",
+      "gone": "The file no longer exists."
+    }
+  },
+  "manual": {
+    "title": "Entered by hand",
+    "new": "Enter finding",
+    "newHint": "A finding from a manual test, entered by hand. It is reported in the chosen versions through a manual scan and triaged like any other finding; add evidence on its page.",
+    "create": "Create finding",
+    "edit": "Edit",
+    "preview": "Preview",
+    "nothingToPreview": "Nothing to preview.",
+    "markdownHint": "Markdown: tables, task lists and strikethrough; HTML is shown as text. Link a file of the finding with [name](attachment:ID), show an image with ![alt](attachment:ID). At most 64 KiB.",
+    "referencesHint": "One http or https address per line, at most {{max}}.",
+    "cwesHint": "CWE IDs separated by commas, at most {{max}}.",
+    "versionsHint": "None chosen: the asset's default version.",
+    "staleHint": "Someone changed the finding in the meantime. Reload the page; your changes are not saved.",
+    "addEvidence": "Add evidence",
+    "evidence": "Evidence",
+    "enteredBy": "Entered by",
+    "fromAssessment": "from the assessment",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "references": "References",
+      "rating": "Rating",
+      "versions": "Versions",
+      "discoveredOn": "Discovered on"
+    },
+    "rating": {
+      "cvss": "CVSS vector",
+      "severity": "Severity chosen by hand"
+    },
+    "retest": {
+      "action": "Record retest",
+      "title": "Retests",
+      "none": "No retests yet.",
+      "at": "When",
+      "result": "Result",
+      "by": "By",
+      "note": "Note",
+      "record": "Record retest",
+      "results": {
+        "fixed": "Fixed",
+        "present": "Still present"
+      },
+      "hints": {
+        "fixed": "Marks the finding as no longer found in the version.",
+        "present": "Keeps the finding open in the version, reopens it, or reports it there for the first time."
+      }
+    },
+    "errors": {
+      "generic": "The change failed. Try again.",
+      "forbidden": "You may not make this change.",
+      "notFound": "It was not found; it may have been deleted.",
+      "busy": "A scan of the asset is being imported. Try again in a moment.",
+      "invalid": "Check {{field}}: {{reason}}",
+      "conflict": {
+        "stale_revision": "Someone changed it in the meantime. Reload the page and apply your changes again.",
+        "has_published": "The assessment has published findings and cannot be deleted.",
+        "product_has_drafts": "A product with drafts cannot be removed from the assessment.",
+        "assessment_completed": "The assessment is completed: its drafts are read-only.",
+        "draft_published": "The draft is published and read-only.",
+        "limit_reached": "The limit is reached."
+      }
+    }
+  },
+  "assessments": {
+    "title": "Assessments",
+    "intro": "Penetration tests, code reviews and other assessments: what is tested and by whom. Testers write findings as drafts, which the security team publishes.",
+    "new": "New assessment",
+    "create": "Create assessment",
+    "none": "No assessments.",
+    "allStatuses": "All",
+    "wholeProduct": "the whole product",
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "status": "Status",
+      "startsOn": "Start",
+      "endsOn": "End",
+      "period": "Period",
+      "products": "Products",
+      "scope": "Scope",
+      "rules": "Rules of engagement",
+      "testers": "Testers",
+      "drafts": "Drafts",
+      "published": "Published"
+    },
+    "type": {
+      "pentest": "Penetration test",
+      "red_team": "Red team",
+      "code_review": "Code review",
+      "audit": "Audit",
+      "bug_bounty": "Bug bounty",
+      "other": "Other"
+    },
+    "status": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "reporting": "Reporting",
+      "completed": "Completed"
+    },
+    "form": {
+      "noAssets": "No assets.",
+      "assetsHint": "None chosen: the whole product is in scope.",
+      "statusHint": "Drafts of a completed assessment are read-only.",
+      "noProducts": "You manage assessments in no product.",
+      "testersHint": "TriageX users write drafts where they may enter findings; external people are named only.",
+      "external": "external",
+      "addUser": "Add user",
+      "externalName": "External tester",
+      "addExternal": "Add external tester"
+    },
+    "tabs": {
+      "label": "Assessment",
+      "drafts": "Drafts",
+      "findings_one": "{{count}} finding",
+      "findings_other": "{{count}} findings",
+      "files": "Files"
+    },
+    "drafts": {
+      "intro": "Drafts are visible only to the assessment's testers and managers until they are published. Publishing turns them into findings through one manual scan per product.",
+      "new": "New draft",
+      "newHint": "A finding of the assessment, visible to its testers and managers until it is published.",
+      "create": "Create draft",
+      "publish_one": "Publish {{count}} draft",
+      "publish_other": "Publish {{count}} drafts",
+      "completed": "The assessment is completed: its drafts are read-only.",
+      "published_one": "{{count}} draft published.",
+      "published_other": "{{count}} drafts published.",
+      "none": "No drafts.",
+      "select": "Select",
+      "selectOne": "Select {{title}}",
+      "author": "Written by",
+      "updated": "Updated",
+      "publishedFinding": "the finding",
+      "isPublished": "This draft is published and read-only:"
+    },
+    "findings": {
+      "none": "No findings published yet.",
+      "open_one": "Open in {{count}} version",
+      "open_other": "Open in {{count}} versions",
+      "mitigated": "Mitigated"
+    },
+    "files": {
+      "none": "No files.",
+      "draftHint": "Files of the draft become evidence of the finding when it is published. Reference one in the Markdown with {{example}}."
+    }
+  },
+  "cvss": {
+    "version": "CVSS version",
+    "group": {
+      "base": "Base metrics",
+      "threat": "Threat metrics",
+      "supplemental": "Supplemental metrics"
+    },
+    "metric": {
+      "3": {
+        "AV": "Attack vector",
+        "AC": "Attack complexity",
+        "PR": "Privileges required",
+        "UI": "User interaction",
+        "S": "Scope",
+        "C": "Confidentiality",
+        "I": "Integrity",
+        "A": "Availability"
+      },
+      "4": {
+        "AV": "Attack vector",
+        "AC": "Attack complexity",
+        "AT": "Attack requirements",
+        "PR": "Privileges required",
+        "UI": "User interaction",
+        "VC": "Confidentiality (vulnerable system)",
+        "VI": "Integrity (vulnerable system)",
+        "VA": "Availability (vulnerable system)",
+        "SC": "Confidentiality (subsequent systems)",
+        "SI": "Integrity (subsequent systems)",
+        "SA": "Availability (subsequent systems)",
+        "E": "Exploit maturity",
+        "S": "Safety",
+        "AU": "Automatable",
+        "R": "Recovery",
+        "V": "Value density",
+        "RE": "Vulnerability response effort",
+        "U": "Provider urgency"
+      }
+    },
+    "value": {
+      "3": {
+        "AV": {
+          "N": "Network",
+          "A": "Adjacent",
+          "L": "Local",
+          "P": "Physical"
+        },
+        "AC": {
+          "L": "Low",
+          "H": "High"
+        },
+        "PR": {
+          "N": "None",
+          "L": "Low",
+          "H": "High"
+        },
+        "UI": {
+          "N": "None",
+          "R": "Required"
+        },
+        "S": {
+          "U": "Unchanged",
+          "C": "Changed"
+        },
+        "C": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "I": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "A": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        }
+      },
+      "4": {
+        "AV": {
+          "N": "Network",
+          "A": "Adjacent",
+          "L": "Local",
+          "P": "Physical"
+        },
+        "AC": {
+          "L": "Low",
+          "H": "High"
+        },
+        "AT": {
+          "N": "None",
+          "P": "Present"
+        },
+        "PR": {
+          "N": "None",
+          "L": "Low",
+          "H": "High"
+        },
+        "UI": {
+          "N": "None",
+          "P": "Passive",
+          "A": "Active"
+        },
+        "VC": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "VI": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "VA": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "SC": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "SI": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "SA": {
+          "H": "High",
+          "L": "Low",
+          "N": "None"
+        },
+        "E": {
+          "X": "Not defined",
+          "A": "Attacked",
+          "P": "Proof of concept",
+          "U": "Unreported"
+        },
+        "S": {
+          "X": "Not defined",
+          "N": "Negligible",
+          "P": "Present"
+        },
+        "AU": {
+          "X": "Not defined",
+          "N": "No",
+          "Y": "Yes"
+        },
+        "R": {
+          "X": "Not defined",
+          "A": "Automatic",
+          "U": "User",
+          "I": "Irrecoverable"
+        },
+        "V": {
+          "X": "Not defined",
+          "D": "Diffuse",
+          "C": "Concentrated"
+        },
+        "RE": {
+          "X": "Not defined",
+          "L": "Low",
+          "M": "Moderate",
+          "H": "High"
+        },
+        "U": {
+          "X": "Not defined",
+          "Clear": "Clear",
+          "Green": "Green",
+          "Amber": "Amber",
+          "Red": "Red"
+        }
+      }
+    },
+    "score": "Score {{score}}",
+    "invalid": "The vector is not a valid CVSS 3.0, 3.1 or 4.0 vector.",
+    "vector": "Vector",
+    "vectorHint": "Pick the metrics above or paste a vector; the server computes the score, and the severity follows it."
+  }
+}

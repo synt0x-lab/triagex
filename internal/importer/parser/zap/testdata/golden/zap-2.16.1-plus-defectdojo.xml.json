@@ -1,0 +1,431 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "ZAP",
+        "version": "2.16.1"
+      }
+    ],
+    "targets": [
+      {
+        "asset_type": "web_application",
+        "identifier": "https://example-domain.com"
+      }
+    ],
+    "http_messages": 34
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10111",
+      "title": "Authentication Request Identified",
+      "description": "The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.\n\nuserParam=user_identifier\n                            userValue=string\n                            passwordParam=passwordless_code",
+      "remediation": "This is an informational alert rather than a vulnerability and so there is nothing to fix.",
+      "references": [
+        "https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/"
+      ],
+      "location": {
+        "snippet": "passwordless_code",
+        "method": "POST",
+        "url": "/cpapi/api/account/verifypasswordless",
+        "parameter": "user_identifier"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:POST",
+          "url:/cpapi/api/account/verifypasswordless",
+          "param:user_identifier"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10029",
+      "title": "Cookie Poisoning",
+      "description": "This check looks at user-supplied input in query string parameters and POST data to identify where cookie parameters might be controlled. This is called a cookie poisoning attack, and becomes exploitable when an attacker can manipulate the cookie in various ways. In some cases this will not be exploitable, however, allowing URL parameters to set cookie values is generally considered a bug.\n\nAn attacker may be able to poison cookie values through URL parameters. Try injecting a semicolon to see if you can add cookie values (e.g. name=controlledValue;name=anotherValue;).\n\n                            This was identified at:\n\n                            https://example-domain.com/cpapi/api/redirect/getPrefillOtuTokenData?otuToken=otuToken\u0026clearCache=true\n\n                            User-input was found in the following cookie:\n                            [redacted]\n\n                            The user input was:\n                            clearCache=true",
+      "remediation": "Do not allow user input to control cookie names and values. If some query string parameters must be set in cookie values, be sure to filter out semicolon's that can serve as name/value pair delimiters.",
+      "references": [
+        "https://en.wikipedia.org/wiki/HTTP_cookie",
+        "https://cwe.mitre.org/data/definitions/565.html"
+      ],
+      "cwes": [
+        565
+      ],
+      "location": {
+        "method": "GET",
+        "url": "/cpapi/api/redirect/getPrefillOtuTokenData?clearCache\u0026otuToken",
+        "parameter": "clearCache"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:GET",
+          "url:/cpapi/api/redirect/getPrefillOtuTokenData?clearCache\u0026otuToken",
+          "param:clearCache"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10029",
+      "title": "Cookie Poisoning",
+      "description": "This check looks at user-supplied input in query string parameters and POST data to identify where cookie parameters might be controlled. This is called a cookie poisoning attack, and becomes exploitable when an attacker can manipulate the cookie in various ways. In some cases this will not be exploitable, however, allowing URL parameters to set cookie values is generally considered a bug.\n\nAn attacker may be able to poison cookie values through POST parameters. To test if this is a more serious issue, you should try resending that request as a GET, with the POST parameter included as a query string parameter. For example: https://nottrusted.com/page?value=maliciousInput.\n\n                            This was identified at:\n\n                            https://example-domain.com/cpapi/api/consumer/dynamic/bundle?addToSession=true\n\n                            User-input was found in the following cookie:\n                            [redacted]\n\n                            The user input was:\n                            addToSession=true",
+      "remediation": "Do not allow user input to control cookie names and values. If some query string parameters must be set in cookie values, be sure to filter out semicolon's that can serve as name/value pair delimiters.",
+      "references": [
+        "https://en.wikipedia.org/wiki/HTTP_cookie",
+        "https://cwe.mitre.org/data/definitions/565.html"
+      ],
+      "cwes": [
+        565
+      ],
+      "location": {
+        "method": "POST",
+        "url": "/cpapi/api/consumer/dynamic/bundle?addToSession",
+        "parameter": "addToSession"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:POST",
+          "url:/cpapi/api/consumer/dynamic/bundle?addToSession",
+          "param:addToSession"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10029",
+      "title": "Cookie Poisoning",
+      "description": "This check looks at user-supplied input in query string parameters and POST data to identify where cookie parameters might be controlled. This is called a cookie poisoning attack, and becomes exploitable when an attacker can manipulate the cookie in various ways. In some cases this will not be exploitable, however, allowing URL parameters to set cookie values is generally considered a bug.\n\nAn attacker may be able to poison cookie values through POST parameters. To test if this is a more serious issue, you should try resending that request as a GET, with the POST parameter included as a query string parameter. For example: https://nottrusted.com/page?value=maliciousInput.\n\n                            This was identified at:\n\n                            https://example-domain.com/cpapi/api/consumer/ola/dynamic/PartialSave?allowPartialSave=true\n\n                            User-input was found in the following cookie:\n                            [redacted]\n\n                            The user input was:\n                            allowPartialSave=true",
+      "remediation": "Do not allow user input to control cookie names and values. If some query string parameters must be set in cookie values, be sure to filter out semicolon's that can serve as name/value pair delimiters.",
+      "references": [
+        "https://en.wikipedia.org/wiki/HTTP_cookie",
+        "https://cwe.mitre.org/data/definitions/565.html"
+      ],
+      "cwes": [
+        565
+      ],
+      "location": {
+        "method": "POST",
+        "url": "/cpapi/api/consumer/ola/dynamic/PartialSave?allowPartialSave",
+        "parameter": "allowPartialSave"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:POST",
+          "url:/cpapi/api/consumer/ola/dynamic/PartialSave?allowPartialSave",
+          "param:allowPartialSave"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10029",
+      "title": "Cookie Poisoning",
+      "description": "This check looks at user-supplied input in query string parameters and POST data to identify where cookie parameters might be controlled. This is called a cookie poisoning attack, and becomes exploitable when an attacker can manipulate the cookie in various ways. In some cases this will not be exploitable, however, allowing URL parameters to set cookie values is generally considered a bug.\n\nAn attacker may be able to poison cookie values through POST parameters. To test if this is a more serious issue, you should try resending that request as a GET, with the POST parameter included as a query string parameter. For example: https://nottrusted.com/page?value=maliciousInput.\n\n                            This was identified at:\n\n                            https://example-domain.com/cpapi/api/InvalidateCacheByKey?rehydrate=true\n\n                            User-input was found in the following cookie:\n                            [redacted]\n\n                            The user input was:\n                            rehydrate=true",
+      "remediation": "Do not allow user input to control cookie names and values. If some query string parameters must be set in cookie values, be sure to filter out semicolon's that can serve as name/value pair delimiters.",
+      "references": [
+        "https://en.wikipedia.org/wiki/HTTP_cookie",
+        "https://cwe.mitre.org/data/definitions/565.html"
+      ],
+      "cwes": [
+        565
+      ],
+      "location": {
+        "method": "POST",
+        "url": "/cpapi/api/InvalidateCacheByKey?rehydrate",
+        "parameter": "rehydrate"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:POST",
+          "url:/cpapi/api/InvalidateCacheByKey?rehydrate",
+          "param:rehydrate"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10029",
+      "title": "Cookie Poisoning",
+      "description": "This check looks at user-supplied input in query string parameters and POST data to identify where cookie parameters might be controlled. This is called a cookie poisoning attack, and becomes exploitable when an attacker can manipulate the cookie in various ways. In some cases this will not be exploitable, however, allowing URL parameters to set cookie values is generally considered a bug.\n\nThis was identified at:\n\n                            https://example-domain.com/cpapi/api/consumer/dynamic/bundle?allowPartialSave=true\u0026generateAppId=false\n\n                            User-input was found in the following cookie:\n                            [redacted]\n\n                            The user input was:\n                            allowPartialSave=true",
+      "remediation": "Do not allow user input to control cookie names and values. If some query string parameters must be set in cookie values, be sure to filter out semicolon's that can serve as name/value pair delimiters.",
+      "references": [
+        "https://en.wikipedia.org/wiki/HTTP_cookie",
+        "https://cwe.mitre.org/data/definitions/565.html"
+      ],
+      "cwes": [
+        565
+      ],
+      "location": {
+        "method": "PUT",
+        "url": "/cpapi/api/consumer/dynamic/bundle?allowPartialSave\u0026generateAppId",
+        "parameter": "allowPartialSave"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:PUT",
+          "url:/cpapi/api/consumer/dynamic/bundle?allowPartialSave\u0026generateAppId",
+          "param:allowPartialSave"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10024",
+      "title": "Information Disclosure - Sensitive Information in URL",
+      "description": "The request appeared to contain sensitive information leaked in the URL. This can violate PCI and most organizational compliance policies. You can configure the list of strings for this check to add or remove values specific to your environment.\n\nThe URL contains potentially sensitive information. The following string was found via the pattern: token\n                            accessToken",
+      "remediation": "Do not pass sensitive information in URIs.",
+      "cwes": [
+        598
+      ],
+      "location": {
+        "snippet": "accessToken",
+        "method": "GET",
+        "url": "/cpapi/api/oid/validateToken?accessToken",
+        "parameter": "accessToken"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "medium",
+      "identity": {
+        "components": [
+          "method:GET",
+          "url:/cpapi/api/oid/validateToken?accessToken",
+          "param:accessToken"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10024",
+      "title": "Information Disclosure - Sensitive Information in URL",
+      "description": "The request appeared to contain sensitive information leaked in the URL. This can violate PCI and most organizational compliance policies. You can configure the list of strings for this check to add or remove values specific to your environment.\n\nThe URL contains potentially sensitive information. The following string was found via the pattern: token\n                            otuToken",
+      "remediation": "Do not pass sensitive information in URIs.",
+      "cwes": [
+        598
+      ],
+      "location": {
+        "snippet": "otuToken",
+        "method": "GET",
+        "url": "/cpapi/api/redirect/getPrefillOtuTokenData?clearCache\u0026otuToken",
+        "parameter": "otuToken"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "medium",
+      "identity": {
+        "components": [
+          "method:GET",
+          "url:/cpapi/api/redirect/getPrefillOtuTokenData?clearCache\u0026otuToken",
+          "param:otuToken"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10024",
+      "title": "Information Disclosure - Sensitive Information in URL",
+      "description": "The request appeared to contain sensitive information leaked in the URL. This can violate PCI and most organizational compliance policies. You can configure the list of strings for this check to add or remove values specific to your environment.\n\nThe URL contains potentially sensitive information. The following string was found via the pattern: session\n                            addToSession",
+      "remediation": "Do not pass sensitive information in URIs.",
+      "cwes": [
+        598
+      ],
+      "location": {
+        "snippet": "addToSession",
+        "method": "POST",
+        "url": "/cpapi/api/consumer/dynamic/bundle?addToSession",
+        "parameter": "addToSession"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "medium",
+      "identity": {
+        "components": [
+          "method:POST",
+          "url:/cpapi/api/consumer/dynamic/bundle?addToSession",
+          "param:addToSession"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10015",
+      "title": "Re-examine Cache-control Directives",
+      "description": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.",
+      "remediation": "For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".",
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control",
+        "https://grayduck.mn/2021/09/13/cache-control-recommendations/"
+      ],
+      "cwes": [
+        525
+      ],
+      "location": {
+        "snippet": "no-store, no-cache",
+        "method": "DELETE",
+        "url": "/cpapi/api/workflow/config/json/tenant/product/topic/key?persistence",
+        "parameter": "cache-control"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:DELETE",
+          "url:/cpapi/api/workflow/config/json/tenant/product/topic/key?persistence",
+          "param:cache-control"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10015",
+      "title": "Re-examine Cache-control Directives",
+      "description": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.",
+      "remediation": "For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".",
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control",
+        "https://grayduck.mn/2021/09/13/cache-control-recommendations/"
+      ],
+      "cwes": [
+        525
+      ],
+      "location": {
+        "snippet": "no-store, no-cache",
+        "method": "GET",
+        "url": "/cpapi/api/workflow/config/json/tenant/product/topic/key",
+        "parameter": "cache-control"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:GET",
+          "url:/cpapi/api/workflow/config/json/tenant/product/topic/key",
+          "param:cache-control"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10015",
+      "title": "Re-examine Cache-control Directives",
+      "description": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.",
+      "remediation": "For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".",
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control",
+        "https://grayduck.mn/2021/09/13/cache-control-recommendations/"
+      ],
+      "cwes": [
+        525
+      ],
+      "location": {
+        "snippet": "no-store, no-cache",
+        "method": "GET",
+        "url": "/cpapi/api/workflow/config?products\u0026topics",
+        "parameter": "cache-control"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:GET",
+          "url:/cpapi/api/workflow/config?products\u0026topics",
+          "param:cache-control"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "ZAP",
+      "kind": "weakness",
+      "rule_id": "10015",
+      "title": "Re-examine Cache-control Directives",
+      "description": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.",
+      "remediation": "For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".",
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control",
+        "https://grayduck.mn/2021/09/13/cache-control-recommendations/"
+      ],
+      "cwes": [
+        525
+      ],
+      "location": {
+        "snippet": "no-store, no-cache",
+        "method": "PUT",
+        "url": "/cpapi/api/workflow/config/json/tenant/product/topic/key?arrayHandling\u0026persistence",
+        "parameter": "cache-control"
+      },
+      "tool_severity": "Informational",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "low",
+      "identity": {
+        "components": [
+          "method:PUT",
+          "url:/cpapi/api/workflow/config/json/tenant/product/topic/key?arrayHandling\u0026persistence",
+          "param:cache-control"
+        ]
+      }
+    }
+  ]
+}

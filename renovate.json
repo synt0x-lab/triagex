@@ -1,0 +1,75 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests",
+    ":semanticCommits"
+  ],
+  "timezone": "Europe/Budapest",
+  "schedule": ["before 6am on monday"],
+  "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null,
+    "labels": ["security"]
+  },
+  "customManagers": [
+    {
+      "description": "Tool and test images pinned as name:version@digest outside Dockerfiles and Compose files",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/",
+        "/^Taskfile\\.yml$/",
+        "/^internal/platform/database/dbtest/dbtest\\.go$/"
+      ],
+      "matchStrings": [
+        "(?<depName>(?:[a-z0-9.-]+/)*[a-z0-9._-]+):(?<currentValue>v?[0-9][^@\\s\"']*)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group non-major Go module updates",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "go modules (non-major)"
+    },
+    {
+      "description": "Group GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Group non-major npm updates of the web UI",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "web dependencies (non-major)"
+    },
+    {
+      "description": "TypeScript: openapi-typescript 7 requires TypeScript 5.x (peer dependency)",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6"
+    },
+    {
+      "description": "Keep the Node.js version in sync across web/.node-version and the Dockerfile",
+      "matchPackageNames": ["node"],
+      "groupName": "node.js"
+    },
+    {
+      "description": "Keep the Go toolchain version in sync across go.mod and the Dockerfiles",
+      "matchPackageNames": ["go", "golang"],
+      "groupName": "go toolchain"
+    },
+    {
+      "description": "MySQL: stay on the 8.4 LTS line until a deliberate upgrade",
+      "matchPackageNames": ["mysql"],
+      "allowedVersions": "/^8\\.4(\\.|$)/"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+# Build output: the task targets build into bin/ (also the dev key rings, the Trivy
+# cache and SBOMs); scripts/release/binaries.sh writes release archives into OUT=dist.
+/bin/
+/dist/
+# Binaries of `go build ./cmd/...` or `go build ./scripts/...` run in the repository
+# root, which names them after the package.
+/triagex
+/triagexctl
+/fakejira
+/seed
+/licenses
+/release
+/diffcheck
+/commonpasswords
+*.exe
+# Web UI build output; the placeholder keeps `go:embed all:dist` compiling (see web/embed.go).
+/web/dist/*
+!/web/dist/.gitkeep
+# Packages in the web UI bundle, input of scripts/licenses.
+/web/build/
+/web/node_modules/
+npm-debug.log*
+
+# Test and coverage artefacts (fuzz corpora in testdata/fuzz are committed)
+coverage.out
+*.test
+*.prof
+
+# Private development journal for blog posts; never committed.
+/forblog/
+
+# Local configuration and secrets
+/triagex.yaml
+.env
+.env.*
+*.env
+!.env.example
+/secrets/
+# Key rings created with `triagex audit keygen` or `secrets keygen` outside bin/
+*.keys
+# Uploaded reports of a local server (storage.path default)
+/data/
+
+# Task runner cache
+.task/
+
+# Editors, tools and OS
+.idea/
+.vscode/
+.claude/settings.local.json
+*.swp
+*~
+.DS_Store
+Thumbs.db

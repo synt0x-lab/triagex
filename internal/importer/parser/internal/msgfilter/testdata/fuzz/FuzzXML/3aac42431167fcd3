@@ -1,0 +1,2 @@
+go test fuzz v1
+string("<a A='0000000000'><response A=\"0\"><i>0</i>0<!0></response></a>")

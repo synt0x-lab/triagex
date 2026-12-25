@@ -1,0 +1,146 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "golangci-lint"
+      }
+    ],
+    "targets": [
+      {}
+    ]
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "golangci-lint",
+      "kind": "weakness",
+      "rule_id": "gosec",
+      "title": "G501: Blocklisted import crypto/md5: weak cryptographic primitive",
+      "description": "G501: Blocklisted import crypto/md5: weak cryptographic primitive",
+      "location": {
+        "path": "main.go",
+        "start_line": 6,
+        "end_line": 6
+      },
+      "tool_severity": "error",
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "main.go",
+          "line:6"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "golangci-lint",
+      "kind": "weakness",
+      "rule_id": "gosec",
+      "title": "G701: SQL injection via taint analysis",
+      "description": "G701: SQL injection via taint analysis",
+      "location": {
+        "path": "main.go",
+        "start_line": 18,
+        "end_line": 18
+      },
+      "tool_severity": "error",
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "main.go",
+          "line:18"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "golangci-lint",
+      "kind": "weakness",
+      "rule_id": "gosec",
+      "title": "G204: Subprocess launched with variable",
+      "description": "G204: Subprocess launched with variable",
+      "location": {
+        "path": "main.go",
+        "start_line": 22,
+        "end_line": 22
+      },
+      "tool_severity": "error",
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "main.go",
+          "line:22"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "golangci-lint",
+      "kind": "weakness",
+      "rule_id": "gosec",
+      "title": "G304: Potential file inclusion via variable",
+      "description": "G304: Potential file inclusion via variable",
+      "location": {
+        "path": "main.go",
+        "start_line": 26,
+        "end_line": 26
+      },
+      "tool_severity": "error",
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "main.go",
+          "line:26"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "golangci-lint",
+      "kind": "weakness",
+      "rule_id": "gosec",
+      "title": "G402: TLS InsecureSkipVerify set to true.",
+      "description": "G402: TLS InsecureSkipVerify set to true.",
+      "location": {
+        "path": "main.go",
+        "start_line": 30,
+        "end_line": 30
+      },
+      "tool_severity": "error",
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "main.go",
+          "line:30"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "golangci-lint",
+      "kind": "weakness",
+      "rule_id": "gosec",
+      "title": "G401: Use of weak cryptographic primitive",
+      "description": "G401: Use of weak cryptographic primitive",
+      "location": {
+        "path": "main.go",
+        "start_line": 34,
+        "end_line": 34
+      },
+      "tool_severity": "error",
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "main.go",
+          "line:34"
+        ]
+      }
+    }
+  ]
+}

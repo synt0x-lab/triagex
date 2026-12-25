@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Kept minimal until the component library (shadcn/ui) is added;
+ * its theme variables will extend this block. Only system fonts are used: the
+ * CSP allows no third-party font hosts.
+ */
+@theme {
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --color-brand-50: oklch(0.97 0.02 265);
+  --color-brand-500: oklch(0.55 0.2 265);
+  --color-brand-600: oklch(0.49 0.2 265);
+  --color-brand-700: oklch(0.42 0.18 265);
+}
+
+@layer base {
+  html {
+    @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+}
+
+/* User-written Markdown, rendered by components/markdown.tsx. */
+@layer components {
+  .markdown > * + * {
+    @apply mt-3;
+  }
+  .markdown h1,
+  .markdown h2,
+  .markdown h3,
+  .markdown h4,
+  .markdown h5,
+  .markdown h6 {
+    @apply font-semibold;
+  }
+  .markdown h1 {
+    @apply text-lg;
+  }
+  .markdown h2 {
+    @apply text-base;
+  }
+  .markdown ul {
+    @apply list-disc pl-6;
+  }
+  .markdown ol {
+    @apply list-decimal pl-6;
+  }
+  .markdown li > input[type='checkbox'] {
+    @apply mr-1;
+  }
+  .markdown ul:has(> li > input[type='checkbox']) {
+    @apply list-none pl-1;
+  }
+  .markdown blockquote {
+    @apply border-l-4 border-slate-300 pl-3 text-slate-600 dark:border-slate-700 dark:text-slate-400;
+  }
+  .markdown code {
+    @apply rounded bg-slate-100 px-1 font-mono text-xs dark:bg-slate-900;
+  }
+  .markdown pre {
+    @apply overflow-x-auto rounded bg-slate-50 p-2 dark:bg-slate-900;
+  }
+  .markdown pre code {
+    @apply bg-transparent p-0;
+  }
+  .markdown table {
+    @apply block overflow-x-auto border-collapse;
+  }
+  .markdown th,
+  .markdown td {
+    @apply border border-slate-200 px-2 py-1 dark:border-slate-800;
+  }
+  .markdown hr {
+    @apply border-slate-200 dark:border-slate-800;
+  }
+}

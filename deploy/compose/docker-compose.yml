@@ -1,0 +1,329 @@
+# TriageX quick start / development stack.
+#
+#   docker compose -f deploy/compose/docker-compose.yml up -d --build --wait
+#
+# Create the first user (prompts for the password), make them instance administrator,
+# then open http://localhost:8080:
+#
+#   docker compose -f deploy/compose/docker-compose.yml exec -it triagex \
+#     triagex user create --username admin --display-name "Administrator"
+#   docker compose -f deploy/compose/docker-compose.yml exec triagex \
+#     triagex role grant --username admin --role instance_admin
+#
+# Two database accounts (docs/guides/operations.md): triagex_migrate owns
+# the schema and is used only by the one-shot triagex-migrate service; the server
+# runs as triagex, which can read and write rows but not change the schema or drop
+# the triggers that keep the audit log append-only. triagex-keys creates the audit
+# key ring on first start (volume triagex-audit), triagex-secrets-keys the secrets
+# key ring that encrypts the TOTP keys (volume triagex-secrets); back both up off
+# this host, the secrets key ring separately from the database backups.
+#
+# The stack builds the image from source (triagex:dev). To run a release instead,
+# replace the build/image of the triagex service and the image of triagex-keys,
+# triagex-secrets-keys and triagex-migrate with the verified release image, pinned by digest
+# (ghcr.io/synt0x-lab/triagex:<version>@sha256:…, docs/guides/verifying-releases.md),
+# and drop pull_policy: never.
+#
+# E-mail notifications can be tried with Mailpit, a local mail catcher
+# (profile mail): start the stack with TRIAGEX_SMTP_HOST=mailpit and the profile,
+# then read the e-mails at http://localhost:8025:
+#
+#   TRIAGEX_SMTP_HOST=mailpit docker compose -f deploy/compose/docker-compose.yml \
+#     --profile mail up -d --build --wait
+#
+# Single sign-on can be tried with Keycloak (profile sso), which imports
+# the realm keycloak/triagex-realm.json: the people lead (password lead-dev-password,
+# group triagex-security-leads) and dev (dev-dev-password, group payments-dev). The
+# browser and the server must reach Keycloak under the same issuer URL, so map the
+# name keycloak to 127.0.0.1 in /etc/hosts, then start the stack with the issuer and
+# log in at http://localhost:8080 (Keycloak's console: http://keycloak:8180, admin /
+# admin). Map the groups to roles under Users → Group mappings.
+#
+#   TRIAGEX_OIDC_ISSUER=http://keycloak:8180/realms/triagex docker compose \
+#     -f deploy/compose/docker-compose.yml --profile sso up -d --build --wait
+#
+# The Jira integration can be tried with a fake Jira Data Center (profile
+# jira): it serves https://fakejira:8443 with a certificate of its own CA,
+# which the server trusts through integrations.ca_file, on a network of its own that
+# the server may reach (integrations.allowed_networks); the stack's other services
+# stay refused. Add a connection with that URL, kind Data Center and the token
+# test-jira-token; the issues and comments it receives are listed at
+# http://localhost:8095/issues. It keeps everything in memory.
+#
+#   TRIAGEX_INTEGRATIONS_ALLOWED_NETWORKS=10.89.250.10/32 \
+#   TRIAGEX_INTEGRATIONS_CA_FILE=/var/lib/fakejira/ca.pem docker compose \
+#     -f deploy/compose/docker-compose.yml --profile jira up -d --build --wait
+#
+# NOT a production setup: the default passwords below are for local development
+# only. Set TRIAGEX_DB_PASSWORD and TRIAGEX_DB_MIGRATE_PASSWORD (e.g. in a .env file
+# next to this file) to override them; they are read when the MySQL volume is
+# created. For production, use Docker/Kubernetes secrets with
+# TRIAGEX_DATABASE__PASSWORD_FILE and TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE.
+
+name: triagex
+
+services:
+  mysql:
+    # Pinned by version and digest; Renovate stays on the 8.4 LTS line.
+    image: mysql:8.4.13.1@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: triagex
+      # The migration account: all privileges on the triagex schema, nothing global.
+      MYSQL_USER: triagex_migrate
+      MYSQL_PASSWORD: ${TRIAGEX_DB_MIGRATE_PASSWORD:-triagex-migrate-dev}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      # The application account, created by the init script below.
+      TRIAGEX_APP_PASSWORD: ${TRIAGEX_DB_PASSWORD:-triagex-dev}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # The migration account has no SUPER; creating the audit triggers with the
+      # binary log on needs this (docs/guides/operations.md).
+      - --log-bin-trust-function-creators=ON
+      # The MySQL default (128M) unless TRIAGEX_DB_BUFFER_POOL is set, e.g. 4G for
+      # loading millions of generated findings (task dev:seed); with 128M a seed of
+      # 5M findings is bound by disk reads and takes hours.
+      - --innodb-buffer-pool-size=${TRIAGEX_DB_BUFFER_POOL:-128M}
+    configs:
+      # Not executable, so the entrypoint sources it and docker_process_sql runs it as
+      # root during the first initialization of the volume.
+      - source: app-account
+        target: /docker-entrypoint-initdb.d/10-app-account.sh
+        mode: 0444
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      # Bound to loopback only: never expose the database on all interfaces.
+      # Override the host port with TRIAGEX_DB_HOST_PORT if 3306 is already in use.
+      - "127.0.0.1:${TRIAGEX_DB_HOST_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u triagex_migrate --password=\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # Creates the audit key ring on first start; later starts keep it.
+  triagex-keys:
+    image: triagex:dev
+    pull_policy: never
+    command: ["audit", "keygen", "--file", "/var/lib/triagex-audit/audit.keys", "--if-missing"]
+    volumes:
+      - triagex-audit:/var/lib/triagex-audit
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Creates the secrets key ring (TOTP keys) on first start; later starts keep it.
+  triagex-secrets-keys:
+    image: triagex:dev
+    pull_policy: never
+    command: ["secrets", "keygen", "--file", "/var/lib/triagex-secrets/secrets.keys", "--if-missing"]
+    volumes:
+      - triagex-secrets:/var/lib/triagex-secrets
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Applies pending migrations as the migration account, then exits.
+  triagex-migrate:
+    image: triagex:dev
+    pull_policy: never
+    command: ["migrate", "up"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TRIAGEX_DATABASE__HOST: mysql
+      TRIAGEX_DATABASE__MIGRATE_USER: triagex_migrate
+      TRIAGEX_DATABASE__MIGRATE_PASSWORD: ${TRIAGEX_DB_MIGRATE_PASSWORD:-triagex-migrate-dev}
+      TRIAGEX_LOG__FORMAT: json
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  triagex:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: triagex:dev
+    restart: unless-stopped
+    depends_on:
+      triagex-keys:
+        condition: service_completed_successfully
+      triagex-secrets-keys:
+        condition: service_completed_successfully
+      triagex-migrate:
+        condition: service_completed_successfully
+      # Only with the profile jira: its CA file must exist before the server reads it.
+      fakejira:
+        condition: service_healthy
+        required: false
+    environment:
+      TRIAGEX_DATABASE__HOST: mysql
+      TRIAGEX_DATABASE__USER: triagex
+      TRIAGEX_DATABASE__PASSWORD: ${TRIAGEX_DB_PASSWORD:-triagex-dev}
+      TRIAGEX_AUDIT__KEYS_FILE: /var/lib/triagex-audit/audit.keys
+      TRIAGEX_SECRETS__KEYS_FILE: /var/lib/triagex-secrets/secrets.keys
+      TRIAGEX_LOG__FORMAT: json
+      # Browsers keep Secure cookies on http://localhost, scripts using curl do not.
+      # The end-to-end test (scripts/e2e-import.sh) turns this off.
+      TRIAGEX_AUTH__SECURE_COOKIE: ${TRIAGEX_SECURE_COOKIE:-true}
+      # E-mails link here (server.public_url).
+      TRIAGEX_SERVER__PUBLIC_URL: ${TRIAGEX_PUBLIC_URL:-http://localhost:8080}
+      # E-mail is off unless TRIAGEX_SMTP_HOST is set. The defaults suit Mailpit on the
+      # compose network (plain SMTP, no login); a real mail server needs
+      # TRIAGEX_SMTP_TLS=starttls or implicit and credentials (docs/guides/operations.md).
+      TRIAGEX_EMAIL__SMTP__HOST: ${TRIAGEX_SMTP_HOST:-}
+      TRIAGEX_EMAIL__SMTP__PORT: ${TRIAGEX_SMTP_PORT:-1025}
+      TRIAGEX_EMAIL__SMTP__TLS: ${TRIAGEX_SMTP_TLS:-none}
+      TRIAGEX_EMAIL__SMTP__FROM: ${TRIAGEX_SMTP_FROM:-TriageX <triagex@localhost>}
+      # Single sign-on is off unless TRIAGEX_OIDC_ISSUER is set. The defaults suit the
+      # Keycloak realm of the sso profile; plain HTTP is accepted only for it. A real
+      # identity provider needs https, its own client and the secret in a file
+      # (TRIAGEX_AUTH__OIDC__CLIENT_SECRET_FILE, docs/guides/operations.md).
+      TRIAGEX_AUTH__OIDC__ISSUER: ${TRIAGEX_OIDC_ISSUER:-}
+      TRIAGEX_AUTH__OIDC__CLIENT_ID: ${TRIAGEX_OIDC_CLIENT_ID:-triagex}
+      TRIAGEX_AUTH__OIDC__CLIENT_SECRET: ${TRIAGEX_OIDC_CLIENT_SECRET:-triagex-sso-dev}
+      TRIAGEX_AUTH__OIDC__ALLOW_HTTP: ${TRIAGEX_OIDC_ALLOW_HTTP:-true}
+      # Integrations reach no internal network and trust the system roots unless these
+      # are set; the jira profile needs both (see the comment at the top).
+      TRIAGEX_INTEGRATIONS__ALLOWED_NETWORKS: ${TRIAGEX_INTEGRATIONS_ALLOWED_NETWORKS:-}
+      TRIAGEX_INTEGRATIONS__CA_FILE: ${TRIAGEX_INTEGRATIONS_CA_FILE:-}
+    networks:
+      - default
+      - jira
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Uploaded scan reports (storage.path). The root file system stays read-only.
+      - triagex-data:/var/lib/triagex
+      # The audit key ring, read-only for the server.
+      - triagex-audit:/var/lib/triagex-audit:ro
+      # The secrets key ring, read-only for the server.
+      - triagex-secrets:/var/lib/triagex-secrets:ro
+      # The CA of the fake Jira (profile jira); empty otherwise.
+      - fakejira-ca:/var/lib/fakejira:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # A local mail catcher for trying e-mail notifications (profile mail): it accepts
+  # every e-mail and shows it at http://localhost:8025; nothing leaves the host.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: [mail]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    read_only: true
+    # Mailpit keeps the caught e-mails in a database under /tmp; with a read-only root
+    # file system it needs a writable, memory-backed /tmp (the e-mails are gone when
+    # the container stops).
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # A local identity provider for trying single sign-on (profile sso): Keycloak in
+  # development mode with an in-memory database, so the realm is imported afresh at
+  # every start and nothing persists. Never use it for anything but local tests.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    profiles: [sso]
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      # One issuer for the browser and the server (see the comment at the top).
+      KC_HOSTNAME: http://keycloak:8180
+      KC_HTTP_PORT: "8180"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    configs:
+      - source: keycloak-realm
+        target: /opt/keycloak/data/import/triagex-realm.json
+        mode: 0444
+    ports:
+      - "127.0.0.1:8180:8180"
+    # The image has no curl; bash talks to the management port.
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    # Development mode builds the server and writes its database under /opt/keycloak,
+    # so the root file system stays writable here.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # A fake Jira Data Center for the end-to-end tests (profile jira): the fake
+  # of the integration tests as a program (scripts/fakejira), in memory only. Its admin
+  # endpoint (port 8095) lists issues and injects faults; it is for test scripts.
+  fakejira:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.fakejira
+    image: triagex-fakejira:dev
+    profiles: [jira]
+    restart: unless-stopped
+    networks:
+      jira:
+        # The one address the server may reach (TRIAGEX_INTEGRATIONS_ALLOWED_NETWORKS).
+        ipv4_address: 10.89.250.10
+    ports:
+      - "127.0.0.1:8095:8095"
+    volumes:
+      - fakejira-ca:/var/lib/fakejira
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/fakejira", "-healthcheck", "http://127.0.0.1:8095/healthz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+configs:
+  keycloak-realm:
+    file: ./keycloak/triagex-realm.json
+  app-account:
+    # $$ is a literal $ for the shell; Compose interpolates single $.
+    content: |
+      # The DML-only application account.
+      docker_process_sql --database=mysql <<-EOSQL
+        CREATE USER 'triagex'@'%' IDENTIFIED BY '$${TRIAGEX_APP_PASSWORD}';
+        GRANT SELECT, INSERT, UPDATE, DELETE ON $${MYSQL_DATABASE}.* TO 'triagex'@'%';
+      EOSQL
+
+networks:
+  default: {}
+  # The network of the fake Jira (profile jira); a fixed subnet, so that the server can
+  # be allowed exactly its address.
+  jira:
+    ipam:
+      config:
+        - subnet: 10.89.250.0/24
+
+volumes:
+  fakejira-ca:
+  mysql-data:
+  triagex-data:
+  triagex-audit:
+  triagex-secrets:

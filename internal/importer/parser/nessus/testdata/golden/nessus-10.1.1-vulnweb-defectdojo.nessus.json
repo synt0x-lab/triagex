@@ -1,0 +1,1147 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "Nessus",
+        "version": "10.1.1"
+      }
+    ],
+    "targets": [
+      {
+        "asset_type": "host",
+        "identifier": "testphp.vulnweb.com"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "credentialed_checks_failed",
+        "target": 0
+      }
+    ],
+    "skipped": {
+      "informational": 23
+    }
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "40984",
+      "title": "Browsable Web Directories",
+      "description": "Some directories on the remote web server are browsable.\n\nMultiple Nessus plugins identified directories on the web server that are browsable.",
+      "remediation": "Make sure that browsable directories do not leak confidential information or give access to\nsensitive resources. Additionally, use access restrictions or disable directory indexing for any\nthat do.",
+      "references": [
+        "http://www.nessus.org/u?0a35179e"
+      ],
+      "location": {
+        "snippet": "The following directories are browsable :\n\nhttp://testphp.vulnweb.com/CVS/\nhttp://testphp.vulnweb.com/Templates/\nhttp://testphp.vulnweb.com/admin/\nhttp://testphp.vulnweb.com/images/",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "score": 5.3
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "31649",
+      "title": "PHP 5.x \u003c 5.2 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple buffer overflows.\n\nAccording to its banner, the version of PHP 5.x installed on the remote host is older than\n5.2. Such versions may be affected by several buffer overflows.\n\nTo exploit these issues, an attacker would need the ability to upload an arbitrary PHP script on the\nremote server or to manipulate several variables processed by some PHP functions such as 'htmlentities().'",
+      "remediation": "Upgrade to PHP version 5.2.0 or later.",
+      "references": [
+        "http://www.hardened-php.net/advisory_092006.133.html",
+        "http://www.php.net/releases/5_2_0.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2006-1015",
+        "CVE-2006-1549",
+        "CVE-2006-2660",
+        "CVE-2006-4486",
+        "CVE-2006-4625",
+        "CVE-2006-4812",
+        "CVE-2006-5465",
+        "CVE-2006-5706",
+        "CVE-2006-7205",
+        "CVE-2007-0448",
+        "CVE-2007-1381",
+        "CVE-2007-1584",
+        "CVE-2007-1888",
+        "CVE-2007-2844",
+        "CVE-2007-5424"
+      ],
+      "cwes": [
+        94,
+        119,
+        399
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "24907",
+      "title": "PHP \u003c 5.2.1 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.1. Such versions may be affected by several issues, including buffer overflows, format string\nvulnerabilities, arbitrary code execution, 'safe_mode' and 'open_basedir'\nbypasses, and clobbering of super-globals.",
+      "remediation": "Upgrade to PHP version 5.2.1 or later.",
+      "references": [
+        "http://www.php.net/releases/5_2_1.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2006-6383",
+        "CVE-2007-0905",
+        "CVE-2007-0906",
+        "CVE-2007-0907",
+        "CVE-2007-0908",
+        "CVE-2007-0909",
+        "CVE-2007-0910",
+        "CVE-2007-0988",
+        "CVE-2007-1376",
+        "CVE-2007-1380",
+        "CVE-2007-1383",
+        "CVE-2007-1452",
+        "CVE-2007-1453",
+        "CVE-2007-1454",
+        "CVE-2007-1700",
+        "CVE-2007-1701",
+        "CVE-2007-1824",
+        "CVE-2007-1825",
+        "CVE-2007-1835",
+        "CVE-2007-1884",
+        "CVE-2007-1885",
+        "CVE-2007-1886",
+        "CVE-2007-1887",
+        "CVE-2007-1889",
+        "CVE-2007-1890",
+        "CVE-2007-4441",
+        "CVE-2007-4586"
+      ],
+      "cwes": [
+        20,
+        119,
+        189,
+        399
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.1",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "39480",
+      "title": "PHP \u003c 5.2.10 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple vulnerabilities.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.10. Such versions are reportedly affected by multiple vulnerabilities :\n\n- Sufficient checks are not performed on fields reserved for offsets in function 'exif_read_data()'.\nSuccessful exploitation of this issue could result in a denial of service condition. (bug 48378)\n\n- Provided 'safe_mode_exec_dir' is not set (not set by default), it may be possible to\nbypass 'safe_mode' restrictions by preceding a backslash in functions such as 'exec()',\n'system()', 'shell_exec()', 'passthru()' and 'popen()' on a\nsystem running PHP on Windows. (bug 45997)",
+      "remediation": "Upgrade to PHP version 5.2.10 or later.",
+      "references": [
+        "https://bugs.php.net/bug.php?id=45997",
+        "https://bugs.php.net/bug.php?id=48378",
+        "http://www.php.net/releases/5_2_10.php",
+        "http://www.php.net/ChangeLog-5.php#5.2.10"
+      ],
+      "vulnerability_ids": [
+        "CVE-2009-2687"
+      ],
+      "cwes": [
+        20
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.10",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:H/Au:N/C:P/I:P/A:P",
+        "score": 5.1
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "41014",
+      "title": "PHP \u003c 5.2.11 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.11. Such versions may be affected by several security issues :\n\n- An unspecified error occurs in certificate validation inside 'php_openssl_apply_verification_policy'.\n\n- An unspecified input validation vulnerability affects the color index in 'imagecolortransparent()'.\n\n- An unspecified input validation vulnerability affects exif processing.\n\n- Calling 'popen()' with an invalid mode can cause a crash under Windows. (Bug #44683)\n\n- An integer overflow in 'xml_utf8_decode()' can make it easier to bypass cross-site\nscripting and SQL injection protection mechanisms using a specially crafted string with a long UTF-8\nencoding. (Bug #49687)\n\n- 'proc_open()' can bypass 'safe_mode_protected_env_vars'.\n(Bug #49026)",
+      "remediation": "Upgrade to PHP version 5.2.11 or later.",
+      "references": [
+        "http://www.php.net/ChangeLog-5.php#5.2.11",
+        "http://www.php.net/releases/5_2_11.php",
+        "http://news.php.net/php.internals/45597"
+      ],
+      "vulnerability_ids": [
+        "CVE-2009-3291",
+        "CVE-2009-3292",
+        "CVE-2009-3293",
+        "CVE-2009-3294",
+        "CVE-2009-4018",
+        "CVE-2009-5016"
+      ],
+      "cwes": [
+        20,
+        134,
+        264
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.11",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "43351",
+      "title": "PHP \u003c 5.2.12 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.12. Such versions may be affected by several security issues :\n\n- It is possible to bypass the 'safe_mode' configuration setting using 'tempnam()'.\n(CVE-2009-3557)\n\n- It is possible to bypass the 'open_basedir' configuration setting using 'posix_mkfifo()'.\n(CVE-2009-3558)\n\n- Provided file uploading is enabled (it is by default), an attacker can upload files using a POST\nrequest with 'multipart/form-data' content even if the target script doesn't actually\nsupport file uploads per se. By supplying a large number (15,000+) of files, an attacker could cause\nthe web server to stop responding while it processes the file list. (CVE-2009-4017)\n\n- Missing protection for '$_SESSION' from interrupt corruption and improved 'session.save_path'\ncheck.\n(CVE-2009-4143)\n\n- Insufficient input string validation in the 'htmlspecialchars()' function.\n(CVE-2009-4142)",
+      "remediation": "Upgrade to PHP version 5.2.12 or later.",
+      "references": [
+        "http://www.nessus.org/u?57f2d08f",
+        "http://www.php.net/releases/5_2_12.php",
+        "http://www.php.net/ChangeLog-5.php#5.2.12"
+      ],
+      "vulnerability_ids": [
+        "CVE-2009-3557",
+        "CVE-2009-3558",
+        "CVE-2009-4017",
+        "CVE-2009-4142",
+        "CVE-2009-4143"
+      ],
+      "cwes": [
+        79,
+        264
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.12",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:M/Au:N/C:P/I:P/A:P",
+        "score": 6.8
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "44921",
+      "title": "PHP \u003c 5.3.2 / 5.2.13 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.3.2 / 5.2.13. Such versions may be affected by several security issues :\n\n- Directory paths not ending with '/' may not be correctly validated inside 'tempnam()'\nin 'safe_mode' configuration.\n\n- It may be possible to bypass the 'open_basedir'/ 'safe_mode' configuration\nrestrictions due to an error in session extensions.\n\n- An unspecified vulnerability affects the LCG entropy.",
+      "remediation": "Upgrade to PHP version 5.3.2 / 5.2.13 or later.",
+      "references": [
+        "http://securityreason.com/achievement_securityalert/82",
+        "http://securityreason.com/securityalert/7008",
+        "https://seclists.org/fulldisclosure/2010/Feb/208",
+        "http://www.php.net/releases/5_3_2.php",
+        "http://www.php.net/ChangeLog-5.php#5.3.2",
+        "http://www.php.net/releases/5_2_13.php",
+        "http://www.php.net/ChangeLog-5.php#5.2.13"
+      ],
+      "vulnerability_ids": [
+        "CVE-2010-1128",
+        "CVE-2010-1129",
+        "CVE-2010-1130"
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.3.2 / 5.2.13",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:N",
+        "score": 6.4
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "17797",
+      "title": "PHP 5.x \u003c 5.2.2 Multiple vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple vulnerabilities.\n\nAccording to its banner, the version of PHP 5.x installed on the remote host is older than\n5.2.2. It is, therefore, affected by multiple vulnerabilities:\n\n- A heap-based buffer overflow vulnerability was found in PHP's gd extension. A script that\ncould be forced to process WBMP images from an untrusted source could result in arbitrary code\nexecution. (CVE-2007-1001)\n\n- A vulnerability in the way the mbstring extension setglobal variables was discovered where a\nscript using the mb_parse_str() function to set global variables could be forced to to enable the\nregister_globals configuration option, possibly resulting in global variable injection.\n(CVE-2007-1583)\n\n- A context-dependent attacker could read portions of heap memory by executing certain scripts with\na serialized data input string beginning with 'S:', which did not properly track the\nnumber of input bytes being processed. (CVE-2007-1649)\n\n- A vulnerability in how PHP's mail() function processed email messages, truncating potentially\nimportant information after the first ASCIIZ (\\0) byte.\n(CVE-2007-1717)\n\n- A vulnerability in how PHP's mail() function processed header data was discovered. If a\nscript sent mail using a subject header containing a string from an untrusted source, a remote\nattacker could send bulk email to unintended recipients (CVE-2007-1718).",
+      "remediation": "Upgrade to PHP version 5.2.2 or later.",
+      "references": [
+        "http://www.php.net/releases/5_2_2.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2007-1001",
+        "CVE-2007-1583",
+        "CVE-2007-1649",
+        "CVE-2007-1717",
+        "CVE-2007-1718"
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.2",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "25368",
+      "title": "PHP \u003c 5.2.3 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.3. It is, therefore, affected by multiple vulnerabilities:\n\n- A buffer overflow in the sqlite_decode_function() in the bundled sqlite library could allow\ncontext-dependent attackers to execute arbitrary code. (CVE-2007-1887)\n\n- A CRLF injection vulnerability in the FILTER_VALIDATE_EMAIL filter could allow an attacker to\ninject arbitrary email headers via a special email address. This only affects Mandriva Linux 2007.1.\n(CVE-2007-1900)\n\n- An infinite-loop flaw was discovered in the PHP gd extension. A script that could be forced to\nprocess PNG images from an untrusted source could allow a remote attacker to cause a denial of\nservice. (CVE-2007-2756)\n\n- An integer overflow flaw was found in the chunk_split() function that ould possibly execute\narbitrary code as the apache user if a remote attacker was able to pass arbitrary data to the third\nargument of chunk_split() (CVE-2007-2872).\n\n- An open_basedir and safe_mode restriction bypass which could allow context-dependent attackers to\ndetermine the existence of arbitrary files. (CVE-2007-3007)",
+      "remediation": "Upgrade to PHP version 5.2.3 or later.",
+      "references": [
+        "http://www.php.net/releases/5_2_3.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2007-1887",
+        "CVE-2007-1900",
+        "CVE-2007-2756",
+        "CVE-2007-2872",
+        "CVE-2007-3007"
+      ],
+      "cwes": [
+        189,
+        264
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.3",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L",
+        "score": 7.3
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "25971",
+      "title": "PHP \u003c 5.2.4 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.4. Such versions may be affected by various issues, including but not limited to several\noverflows.",
+      "remediation": "Upgrade to PHP version 5.2.4 or later.",
+      "references": [
+        "http://www.php.net/releases/5_2_4.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2007-1413",
+        "CVE-2007-2872",
+        "CVE-2007-3294",
+        "CVE-2007-3378",
+        "CVE-2007-3790",
+        "CVE-2007-3799",
+        "CVE-2007-3806",
+        "CVE-2007-4010",
+        "CVE-2007-4033",
+        "CVE-2007-4255",
+        "CVE-2007-4507",
+        "CVE-2007-4652",
+        "CVE-2007-4658",
+        "CVE-2007-4659",
+        "CVE-2007-4660",
+        "CVE-2007-4661",
+        "CVE-2007-4662",
+        "CVE-2007-4663"
+      ],
+      "cwes": [
+        20,
+        22,
+        119,
+        189,
+        362,
+        399
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.4",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:M/Au:N/C:P/I:P/A:P",
+        "score": 6.8
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "28181",
+      "title": "PHP \u003c 5.2.5 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.5. Such versions may be affected by various issues, including but not limited to several buffer\noverflows.",
+      "remediation": "Upgrade to PHP version 5.2.5 or later.",
+      "references": [
+        "http://www.php.net/releases/5_2_5.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2007-3996",
+        "CVE-2007-4782",
+        "CVE-2007-4783",
+        "CVE-2007-4784",
+        "CVE-2007-4825",
+        "CVE-2007-4840",
+        "CVE-2007-4887",
+        "CVE-2007-4889",
+        "CVE-2007-5447",
+        "CVE-2007-5653",
+        "CVE-2007-5898",
+        "CVE-2007-5899",
+        "CVE-2007-5900",
+        "CVE-2008-2107",
+        "CVE-2008-2108",
+        "CVE-2008-4107"
+      ],
+      "cwes": [
+        20,
+        22,
+        78,
+        94,
+        189,
+        200,
+        264
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.5",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:L/AC:M/Au:N/C:P/I:P/A:P",
+        "score": 4.4
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "32123",
+      "title": "PHP \u003c 5.2.6 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.6. Such versions may be affected by the following issues :\n\n- A stack-based buffer overflow in FastCGI SAPI.\n\n- An integer overflow in printf().\n\n- An security issue arising from improper calculation of the length of PATH_TRANSLATED in\ncgi_main.c.\n\n- A safe_mode bypass in cURL.\n\n- Incomplete handling of multibyte chars inside escapeshellcmd().\n\n- Issues in the bundled PCRE fixed by version 7.6.",
+      "remediation": "Upgrade to PHP version 5.2.6 or later.",
+      "references": [
+        "https://seclists.org/bugtraq/2008/Mar/285",
+        "https://seclists.org/fulldisclosure/2008/May/102",
+        "https://seclists.org/fulldisclosure/2008/May/106",
+        "http://www.php.net/releases/5_2_6.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2007-4850",
+        "CVE-2007-6039",
+        "CVE-2008-0599",
+        "CVE-2008-1384",
+        "CVE-2008-2050",
+        "CVE-2008-2051"
+      ],
+      "cwes": [
+        20,
+        119,
+        264
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.6",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "35043",
+      "title": "PHP 5 \u003c 5.2.7 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple vulnerabilities.\n\nAccording to its banner, the version of PHP installed on the remote host is prior to 5.2.7.\nIt is, therefore, affected by multiple vulnerabilities :\n\n- There is a buffer overflow flaw in the bundled PCRE library that allows a denial of service\nattack.\n(CVE-2008-2371)\n\n- Multiple directory traversal vulnerabilities exist in functions such as 'posix_access',\n'chdir', and 'ftok' that allow a remote attacker to bypass 'safe_mode'\nrestrictions. (CVE-2008-2665 and CVE-2008-2666).\n\n- A buffer overflow flaw in 'php_imap.c' may be triggered when processing long message\nheaders due to the use of obsolete API calls. This can be exploited to cause a denial of service or\nto execute arbitrary code.\n(CVE-2008-2829)\n\n- A buffer overflow in the 'imageloadfont' function in 'ext/gd/gd.c' can be\ntriggered when a specially crafted font is given. This can be exploited to cause a denial of service\nor to execute arbitrary code. (CVE-2008-3658)\n\n- A buffer overflow flaw exists in PHP's internal function 'memnstr' which can be\nexploited by an attacker using the delimiter argument to the 'explode' function. This can\nbe used to cause a denial of service or to execute arbitrary code. (CVE-2008-3659)\n\n- When PHP is used as a FastCGI module, an attacker by requesting a file whose file name extension\nis preceded by multiple dots can cause a denial of service.\n(CVE-2008-3660)\n\n- A heap-based buffer overflow flaw in the mbstring extension can be triggered via a specially\ncrafted string containing an HTML entity that is not handled during Unicode conversion. This can be\nexploited to execute arbitrary code.(CVE-2008-5557)\n\n- Improper initialization of global variables 'page_uid' and 'page_gid' when PHP\nis used as an Apache module allows the bypassing of security restriction due to SAPI 'php_getuid'\nfunction overloading. (CVE-2008-5624)\n\n- PHP does not enforce the correct restrictions when 'safe_mode' is enabled through a\n'php_admin_flag' setting in 'httpd.conf'. This allows an attacker, by placing a\nspecially crafted 'php_value' entry in '.htaccess', to able to write to\narbitrary files.\n(CVE-2008-5625)\n\n- The 'ZipArchive::extractTo' function in the ZipArchive extension fails to filter\ndirectory traversal sequences from file names. An attacker can exploit this to write to arbitrary\nfiles. (CVE-2008-5658)\n\n- Under limited circumstances, an attacker can cause a file truncation to occur when calling the\n'dba_replace' function with an invalid argument. (CVE-2008-7068)\n\n- A buffer overflow error exists in the function 'date_from_ISO8601' function within file\n'xmlrpc.c' because user-supplied input is improperly validated.\nThis can be exploited by a remote attacker to cause a denial of service or to execute arbitrary\ncode.\n(CVE-2014-8626)",
+      "remediation": "Upgrade to PHP version 5.2.8 or later.\n\nNote that version 5.2.7 has been removed from distribution because of a regression in that version\nthat results in the 'magic_quotes_gpc' setting remaining off even if it was set to on.",
+      "references": [
+        "http://cxsecurity.com/issue/WLB-2008110041",
+        "http://cxsecurity.com/issue/WLB-2008110058",
+        "http://cxsecurity.com/issue/WLB-2008120011",
+        "https://seclists.org/fulldisclosure/2008/Jun/237",
+        "https://seclists.org/fulldisclosure/2008/Jun/238",
+        "https://www.openwall.com/lists/oss-security/2008/08/08/2",
+        "https://www.openwall.com/lists/oss-security/2008/08/13/8",
+        "https://seclists.org/fulldisclosure/2008/Nov/674",
+        "https://seclists.org/fulldisclosure/2008/Dec/90",
+        "https://bugs.php.net/bug.php?id=42862",
+        "https://bugs.php.net/bug.php?id=45151",
+        "https://bugs.php.net/bug.php?id=45722",
+        "http://www.php.net/releases/5_2_7.php",
+        "http://www.php.net/ChangeLog-5.php#5.2.7"
+      ],
+      "vulnerability_ids": [
+        "CVE-2008-2371",
+        "CVE-2008-2665",
+        "CVE-2008-2666",
+        "CVE-2008-2829",
+        "CVE-2008-3658",
+        "CVE-2008-3659",
+        "CVE-2008-3660",
+        "CVE-2008-5557",
+        "CVE-2008-5624",
+        "CVE-2008-5625",
+        "CVE-2008-5658",
+        "CVE-2008-7068",
+        "CVE-2014-8626"
+      ],
+      "cwes": [
+        20,
+        22,
+        119,
+        264
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.7",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "35067",
+      "title": "PHP \u003c 5.2.8 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that may be affected by multiple\nvulnerabilities.\n\nAccording to its banner, the version of PHP installed on the remote host is earlier than\n5.2.8. As such, it is potentially affected by the following vulnerabilities :\n\n- PHP fails to properly sanitize error messages of arbitrary HTML or script code, would code allow\nfor cross-site scripting attacks if PHP's 'display_errors' setting is enabled.\n(CVE-2008-5814)\n\n- Version 5.2.7 introduced a regression with regard to 'magic_quotes' functionality due to\nan incorrect fix to the filter extension. As a result, the 'magic_quotes_gpc' setting\nremains off even if it is set to on. (CVE-2008-5844)",
+      "remediation": "Upgrade to PHP version 5.2.8 or later.",
+      "references": [
+        "https://bugs.php.net/bug.php?id=42718",
+        "http://www.php.net/releases/5_2_8.php"
+      ],
+      "vulnerability_ids": [
+        "CVE-2008-5814",
+        "CVE-2008-5844"
+      ],
+      "cwes": [
+        16,
+        79
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.8",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "35750",
+      "title": "PHP \u003c 5.2.9 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.2.9. Such versions may be affected by several security issues :\n\n- Background color is not correctly validated with a non true color image in function 'imagerotate()'.\n(CVE-2008-5498)\n\n- A denial of service condition can be triggered by trying to extract zip files that contain files\nwith relative paths in file or directory names.\n\n- Function 'explode()' is affected by an unspecified vulnerability.\n\n- It may be possible to trigger a segfault by passing a specially crafted string to function 'json_decode()'.\n\n- Function 'xml_error_string()' is affected by a flaw which results in messages being off\nby one.",
+      "remediation": "Upgrade to PHP version 5.2.9 or later.",
+      "references": [
+        "http://news.php.net/php.internals/42762",
+        "http://www.php.net/releases/5_2_9.php",
+        "http://www.php.net/ChangeLog-5.php#5.2.9"
+      ],
+      "vulnerability_ids": [
+        "CVE-2008-5498",
+        "CVE-2009-1271",
+        "CVE-2009-1272"
+      ],
+      "cwes": [
+        20,
+        200
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.2.9",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:N/I:N/A:P",
+        "score": 5
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "58966",
+      "title": "PHP \u003c 5.3.11 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple vulnerabilities.\n\nAccording to its banner, the version of PHP installed on the remote host is earlier than\n5.3.11, and as such is potentially affected by multiple vulnerabilities :\n\n- During the import of environment variables, temporary changes to the 'magic_quotes_gpc'\ndirective are not handled properly. This can lower the difficulty for SQL injection attacks.\n(CVE-2012-0831)\n\n- The '$_FILES' variable can be corrupted because the names of uploaded files are not\nproperly validated.\n(CVE-2012-1172)\n\n- The 'open_basedir' directive is not properly handled by the functions 'readline_write_history'\nand 'readline_read_history'.\n\n- The 'header()' function does not detect multi-line headers with a CR. (Bug #60227 /\nCVE-2011-1398)",
+      "remediation": "Upgrade to PHP version 5.3.11 or later.",
+      "references": [
+        "http://www.nessus.org/u?e81d4026",
+        "https://bugs.php.net/bug.php?id=61043",
+        "https://bugs.php.net/bug.php?id=54374",
+        "https://bugs.php.net/bug.php?id=60227",
+        "https://marc.info/?l=oss-security\u0026m=134626481806571\u0026w=2",
+        "http://www.php.net/archive/2012.php#id2012-04-26-1",
+        "http://www.php.net/ChangeLog-5.php#5.3.11"
+      ],
+      "vulnerability_ids": [
+        "CVE-2011-1398",
+        "CVE-2012-0831",
+        "CVE-2012-1172"
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.3.11",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:M/Au:N/C:P/I:P/A:P",
+        "score": 6.8
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "57537",
+      "title": "PHP \u003c 5.3.9 Multiple Vulnerabilities",
+      "description": "The remote web server uses a version of PHP that is affected by multiple flaws.\n\nAccording to its banner, the version of PHP installed on the remote host is older than\n5.3.9. As such, it may be affected by the following security issues :\n\n- The 'is_a()' function in PHP 5.3.7 and 5.3.8 triggers a call to '__autoload()'.\n(CVE-2011-3379)\n\n- It is possible to create a denial of service condition by sending multiple, specially crafted\nrequests containing parameter values that cause hash collisions when computing the hash values for\nstorage in a hash table. (CVE-2011-4885)\n- An integer overflow exists in the exif_process_IFD_TAG function in exif.c that can allow a remote\nattacker to read arbitrary memory locations or cause a denial of service condition. This\nvulnerability only affects PHP 5.4.0beta2 on 32-bit platforms. (CVE-2011-4566)\n\n- Calls to libxslt are not restricted via xsltSetSecurityPrefs(), which could allow an attacker to\ncreate or overwrite files, resulting in arbitrary code execution. (CVE-2012-0057)\n\n- An error exists in the function 'tidy_diagnose' that can allow an attacker to cause the\napplication to dereference a NULL pointer. This causes the application to crash. (CVE-2012-0781)\n\n- The 'PDORow' implementation contains an error that can cause application crashes when\ninteracting with the session feature. (CVE-2012-0788)\n\n- An error exists in the timezone handling such that repeated calls to the function 'strtotime'\ncan allow a denial of service attack via memory consumption.\n(CVE-2012-0789)",
+      "remediation": "Upgrade to PHP version 5.3.9 or later.",
+      "references": [
+        "https://www.tenable.com/security/research/tra-2012-01",
+        "http://xhe.myxwiki.org/xwiki/bin/view/XSLT/Application_PHP5",
+        "http://www.php.net/archive/2012.php#id2012-01-11-1",
+        "https://seclists.org/bugtraq/2012/Jan/91",
+        "https://bugs.php.net/bug.php?id=55475",
+        "https://bugs.php.net/bug.php?id=55776",
+        "https://bugs.php.net/bug.php?id=53502",
+        "http://www.php.net/ChangeLog-5.php#5.3.9"
+      ],
+      "vulnerability_ids": [
+        "CVE-2011-3379",
+        "CVE-2011-4566",
+        "CVE-2011-4885",
+        "CVE-2012-0057",
+        "CVE-2012-0781",
+        "CVE-2012-0788",
+        "CVE-2012-0789"
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.3.9",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "58988",
+      "title": "PHP \u003c 5.3.12 / 5.4.2 CGI Query String Code Execution",
+      "description": "The remote web server uses a version of PHP that is affected by a remote code execution\nvulnerability.\n\nAccording to its banner, the version of PHP installed on the remote host is earlier than\n5.3.12 / 5.4.2, and as such is potentially affected by a remote code execution and information\ndisclosure vulnerability.\n\nAn error in the file 'sapi/cgi/cgi_main.c' can allow a remote attacker to obtain PHP\nsource code from the web server or to potentially execute arbitrary code. In vulnerable\nconfigurations, PHP treats certain query string parameters as command line arguments including\nswitches such as '-s', '-d', and '-c'.\n\nNote that this vulnerability is exploitable only when PHP is used in CGI-based configurations.\nApache with 'mod_php' is not an exploitable configuration.",
+      "remediation": "Upgrade to PHP version 5.3.12 / 5.4.2 or later. A 'mod_rewrite' workaround is\navailable as well.",
+      "references": [
+        "http://eindbazen.net/2012/05/php-cgi-advisory-cve-2012-1823/",
+        "https://bugs.php.net/bug.php?id=61910",
+        "http://www.php.net/archive/2012.php#id2012-05-03-1",
+        "http://www.php.net/ChangeLog-5.php#5.3.12",
+        "http://www.php.net/ChangeLog-5.php#5.4.2"
+      ],
+      "vulnerability_ids": [
+        "CVE-2012-1823"
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.3.12 / 5.4.2",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "High",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "score": 7.5
+      },
+      "severity": "high",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "142591",
+      "title": "PHP \u003c 7.3.24 Multiple Vulnerabilities",
+      "description": "The version of PHP running on the remote web server is affected by multiple vulnerabilities.\n\nAccording to its self-reported version number, the version of PHP running on the remote web\nserver is prior to 7.3.24. It is, therefore affected by multiple vulnerabilities",
+      "remediation": "Upgrade to PHP version 7.3.24 or later.",
+      "references": [
+        "https://www.php.net/ChangeLog-7.php#7.3.24"
+      ],
+      "location": {
+        "snippet": "URL : http://testphp.vulnweb.com/ (5.1.6 under http://testphp.vulnweb.com/secured/phpinfo.php)\nInstalled version : 5.1.6\nFixed version : 7.3.24",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "152853",
+      "title": "PHP \u003c 7.3.28 Email Header Injection",
+      "description": "The version of PHP running on the remote web server is affected by an email header injection\nvulnerability.\n\nAccording to its self-reported version number, the version of PHP running on the remote web\nserver is prior to 7.3.28.\nIt is, therefore affected by an email header injection vulnerability, due to a failure to properly\nhandle CR-LF sequences in header fields. An unauthenticated, remote attacker can exploit this, by\ninserting line feed characters into email headers, to gain full control of email header content.",
+      "remediation": "Upgrade to PHP version 7.3.28 or later.",
+      "references": [
+        "https://www.php.net/ChangeLog-7.php#7.3.28"
+      ],
+      "location": {
+        "snippet": "URL : http://testphp.vulnweb.com/ (5.1.6 under http://testphp.vulnweb.com/secured/phpinfo.php)\nInstalled version : 5.1.6\nFixed version : 7.3.28",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+        "score": 5.3
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "vulnerability",
+      "rule_id": "73289",
+      "title": "PHP PHP_RSHUTDOWN_FUNCTION Security Bypass",
+      "description": "The remote web server uses a version of PHP that is potentially affected by a security bypass\nvulnerability.\n\nAccording to its banner, the version of PHP 5.x installed on the remote host is 5.x prior\nto 5.3.11 or 5.4.x prior to 5.4.1 and thus, is potentially affected by a security bypass\nvulnerability.\n\nAn error exists related to the function 'PHP_RSHUTDOWN_FUNCTION' in the libxml extension\nand the 'stream_close' method that could allow a remote attacker to bypass 'open_basedir'\nprotections and obtain sensitive information.\n\nNote that this plugin has not attempted to exploit this issue, but has instead relied only on PHP's\nself-reported version number.",
+      "remediation": "Upgrade to PHP version 5.3.11 / 5.4.1 or later.",
+      "references": [
+        "http://www.nessus.org/u?bcc428c2",
+        "https://bugs.php.net/bug.php?id=61367"
+      ],
+      "vulnerability_ids": [
+        "CVE-2012-1171"
+      ],
+      "location": {
+        "snippet": "Version source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nFixed version : 5.3.11 / 5.4.1",
+        "fix_state": "unknown",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:L/Au:N/C:P/I:N/A:N",
+        "score": 5
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "58987",
+      "title": "PHP Unsupported Version Detection",
+      "description": "The remote host contains an unsupported version of a web application scripting language.\n\nAccording to its version, the installation of PHP on the remote host is no longer\nsupported.\n\nLack of support implies that no new security patches for the product will be released by the vendor.\nAs a result, it is likely to contain security vulnerabilities.",
+      "remediation": "Upgrade to a version of PHP that is currently supported.",
+      "references": [
+        "http://php.net/eol.php",
+        "https://wiki.php.net/rfc/releaseprocess"
+      ],
+      "location": {
+        "snippet": "Source : X-Powered-By: PHP/5.6.40-38+ubuntu20.04.1+deb.sury.org+1\nInstalled version : 5.6.40-38+ubuntu20.04.1+deb.sury.org+1\nEnd of support date : 2018/12/31\nAnnouncement : http://php.net/supported-versions.php\nSupported versions : 7.3.x / 7.4.x / 8.0.x",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Critical",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+        "score": 10
+      },
+      "severity": "critical",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "58987",
+      "title": "PHP Unsupported Version Detection",
+      "description": "The remote host contains an unsupported version of a web application scripting language.\n\nAccording to its version, the installation of PHP on the remote host is no longer\nsupported.\n\nLack of support implies that no new security patches for the product will be released by the vendor.\nAs a result, it is likely to contain security vulnerabilities.",
+      "remediation": "Upgrade to a version of PHP that is currently supported.",
+      "references": [
+        "http://php.net/eol.php",
+        "https://wiki.php.net/rfc/releaseprocess"
+      ],
+      "location": {
+        "snippet": "Source : http://testphp.vulnweb.com/secured/phpinfo.php\nInstalled version : 5.1.6\nEnd of support date : 2006/08/24\nAnnouncement : http://php.net/eol.php\nSupported versions : 7.3.x / 7.4.x / 8.0.x",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Critical",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+        "score": 10
+      },
+      "severity": "critical",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "11229",
+      "title": "Web Server info.php / phpinfo.php Detection",
+      "description": "The remote web server contains a PHP script that is prone to an information disclosure\nattack.\n\nMany PHP installation tutorials instruct the user to create a PHP file that calls the PHP\nfunction 'phpinfo()' for debugging purposes. Various PHP applications may also include\nsuch a file. By accessing such a file, a remote attacker can discover a large amount of information\nabout the remote web server, including :\n\n- The username of the user who installed PHP and if they are a SUDO user.\n\n- The IP address of the host.\n\n- The version of the operating system.\n\n- The web server version.\n\n- The root directory of the web server.\n\n- Configuration information about the remote PHP installation.",
+      "remediation": "Remove the affected file(s).",
+      "location": {
+        "snippet": "Nessus discovered the following URL that calls phpinfo() :\n\n- http://testphp.vulnweb.com/secured/phpinfo.php",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "score": 5.3
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "85582",
+      "title": "Web Application Potentially Vulnerable to Clickjacking",
+      "description": "The remote web server may fail to mitigate a class of web application vulnerabilities.\n\nThe remote web server does not set an X-Frame-Options response header or a\nContent-Security-Policy 'frame-ancestors' response header in all content responses. This\ncould potentially expose the site to a clickjacking or UI redress attack, in which an attacker can\ntrick a user into clicking an area of the vulnerable page that is different than what the user\nperceives the page to be. This can result in a user performing fraudulent or malicious transactions.\n\nX-Frame-Options has been proposed by Microsoft as a way to mitigate clickjacking attacks and is\ncurrently supported by all major browser vendors.\n\nContent-Security-Policy (CSP) has been proposed by the W3C Web Application Security Working Group,\nwith increasing support among all major browser vendors, as a way to mitigate clickjacking and other\nattacks. The 'frame-ancestors' policy directive restricts which sources can embed the\nprotected resource.\n\nNote that while the X-Frame-Options and Content-Security-Policy response headers are not the only\nmitigations for clickjacking, they are currently the most reliable methods that can be detected\nthrough automation. Therefore, this plugin may produce false positives if other mitigation\nstrategies (e.g., frame-busting JavaScript) are deployed or if the page does not perform any\nsecurity-sensitive transactions.",
+      "remediation": "Return the X-Frame-Options or Content-Security-Policy (with the 'frame-ancestors'\ndirective) HTTP header with the page's response.\nThis prevents the page's content from being rendered by another site when using the frame or\niframe HTML tags.",
+      "references": [
+        "http://www.nessus.org/u?399b1f56",
+        "https://www.owasp.org/index.php/Clickjacking_Defense_Cheat_Sheet",
+        "https://en.wikipedia.org/wiki/Clickjacking"
+      ],
+      "cwes": [
+        693
+      ],
+      "location": {
+        "snippet": "The following pages do not use a clickjacking mitigation response header and contain a clickable\nevent :\n\n- http://testphp.vulnweb.com/\n- http://testphp.vulnweb.com/AJAX/\n- http://testphp.vulnweb.com/AJAX/index.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php/.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php/.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php/showxml.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/.php/showxml.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php/.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php/.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php/showxml.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/.php/showxml.php/showxml.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php/.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php/.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php/showxml.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/.php/showxml.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/showxml.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/showxml.php/.php\n- http://testphp.vulnweb.com/AJAX/index.php/showxml.php/showxml.php/.php/.php\n- http://testphp.vulnw",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Medium",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+        "score": 4.3
+      },
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "Nessus",
+      "kind": "misconfiguration",
+      "rule_id": "26194",
+      "title": "Web Server Transmits Cleartext Credentials",
+      "description": "The remote web server might transmit credentials in cleartext.\n\nThe remote web server contains several HTML form fields containing an input of type 'password'\nwhich transmit their information to a remote web server in cleartext.\n\nAn attacker eavesdropping the traffic between web browser and server may obtain logins and passwords\nof valid users.",
+      "remediation": "Make sure that every sensitive form transmits content over HTTPS.",
+      "cwes": [
+        522,
+        523,
+        718,
+        724,
+        928,
+        930
+      ],
+      "location": {
+        "snippet": "Page : /login.php\nDestination Page: /userinfo.php\n\nPage : /signup.php\nDestination Page: /secured/newuser.php",
+        "port": 80,
+        "protocol": "tcp"
+      },
+      "tool_severity": "Low",
+      "cvss": {
+        "version": "2.0",
+        "vector": "AV:N/AC:H/Au:N/C:P/I:N/A:N",
+        "score": 2.6
+      },
+      "severity": "low",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "port:80",
+          "protocol:tcp"
+        ]
+      }
+    }
+  ]
+}

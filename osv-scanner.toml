@@ -1,0 +1,17 @@
+# OSV-Scanner configuration. https://google.github.io/osv-scanner/configuration/
+#
+# Used for every lockfile in the repository (`task osv` and CI pass it via --config).
+#
+# Policy for ignoring a vulnerability:
+#   - only after checking that it does not affect TriageX (or only affects dev tooling
+#     in a way that cannot be exploited),
+#   - always with a reason a reviewer can verify,
+#   - always with an expiry date, so the decision is revisited even if no fix appears.
+# Prefer upgrading the dependency whenever a fixed release exists.
+
+# No vulnerability is ignored at the moment (last reviewed 2026-12-21). Entry format:
+#
+#   [[IgnoredVulns]]
+#   id = "GO-2026-12345"
+#   effectiveUntil = 2027-03-31
+#   reason = """Why it does not affect TriageX, verifiable by a reviewer."""

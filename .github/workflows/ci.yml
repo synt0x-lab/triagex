@@ -1,0 +1,303 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly run so newly published advisories for unchanged dependencies surface
+  # even when nobody pushes (Mondays 04:00 UTC).
+  schedule:
+    - cron: "0 4 * * 1"
+  # The release workflow runs the whole CI for the tagged commit first.
+  workflow_call:
+
+# Least privilege by default; jobs request more only if needed.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Tool images, pinned by version and digest like every action and base image.
+# Renovate updates them through the custom manager in renovate.json; keep
+# them in sync with the same variables in Taskfile.yml.
+env:
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  ZIZMOR_IMAGE: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test (race detector)
+        env:
+          CGO_ENABLED: "1"
+        run: go test -race -count=1 -coverprofile=coverage.out ./...
+      - name: Coverage summary
+        run: go tool cover -func=coverage.out | tail -n 1
+
+  integration:
+    name: Integration tests (MySQL 8.4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Four packages (MySQL containers) at once, as in task test:integration.
+      - run: go test -count=1 -timeout 15m -p 4 -tags integration ./...
+
+  security:
+    name: Vulnerability scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: govulncheck
+        run: go tool -modfile=tools/go.mod govulncheck ./...
+      # Covers what govulncheck does not: tools/go.mod and web/package-lock.json
+      # (including dev dependencies). Accepted findings live in osv-scanner.toml.
+      # testdata/ holds sample reports and SBOMs of other software (parser
+      # fixtures), not dependencies of TriageX.
+      - name: OSV-Scanner
+        run: >-
+          go tool -modfile=tools/go.mod osv-scanner scan source
+          --config osv-scanner.toml --no-call-analysis go --x-exclude 'g:**/testdata' --recursive .
+
+  secrets:
+    # Committed secrets in the working tree and in the whole history.
+    # Accepted false positives are listed with a reason in .gitleaks.toml.
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: gitleaks (history)
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" "$GITLEAKS_IMAGE"
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+      - name: gitleaks (working tree)
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" "$GITLEAKS_IMAGE"
+          dir /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+
+  workflows:
+    # Static analysis of the GitHub Actions workflows: template injection, excessive
+    # permissions, credential persistence, unpinned actions.
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: zizmor
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo "$ZIZMOR_IMAGE"
+          --offline --persona regular --format github .github/workflows
+
+  generated:
+    name: Generated files up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: go.mod tidy
+        run: |
+          go mod tidy
+          (cd tools && go mod tidy)
+          git diff --exit-code -- go.mod go.sum tools/go.mod tools/go.sum
+      - name: OpenAPI description
+        run: |
+          go run ./cmd/triagex openapi --format yaml --output api/openapi.yaml
+          git diff --exit-code -- api/openapi.yaml
+      - name: sqlc generated code
+        run: go tool -modfile=tools/go.mod sqlc diff
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: TypeScript API types
+        working-directory: web
+        run: |
+          npm ci
+          npm run generate:api
+          git diff --exit-code -- src/api/schema.ts
+
+  web:
+    name: Web UI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Verify registry signatures of installed packages
+        run: npm audit signatures
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - name: Build (includes type check)
+        run: npm run build
+
+  docker:
+    name: Container images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -f deploy/docker/Dockerfile -t triagex:ci .
+      - name: Smoke test
+        run: docker run --rm triagex:ci version
+      - name: Web UI is embedded, license files are present
+        run: |
+          docker create --name ui-check triagex:ci
+          docker cp ui-check:/usr/local/bin/triagex ./triagex
+          docker cp ui-check:/usr/share/doc/triagex ./doc-triagex
+          docker rm ui-check
+          grep -q 'id="root"' ./triagex
+          grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' ./doc-triagex/LICENSE
+          grep -q '^  react ' ./doc-triagex/THIRD_PARTY_LICENSES
+          grep -q '^  github.com/go-sql-driver/mysql ' ./doc-triagex/THIRD_PARTY_LICENSES
+      - name: Build triagexctl image
+        run: docker build -f deploy/docker/Dockerfile.triagexctl -t triagexctl:ci .
+      - name: Smoke test triagexctl
+        run: |
+          docker run --rm triagexctl:ci version
+          docker run --rm --entrypoint /busybox/sh triagexctl:ci -c \
+            'grep -q "Apache License" /usr/share/doc/triagexctl/LICENSE && grep -q "^  github.com/spf13/cobra " /usr/share/doc/triagexctl/THIRD_PARTY_LICENSES'
+      # Fixable high and critical vulnerabilities fail the build. Accepted
+      # findings are listed with a reason and an expiry in .trivyignore.yaml.
+      - name: Vulnerability scan of both images
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-cache"
+          for image in triagex:ci triagexctl:ci; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" -v "$PWD:/repo:ro" \
+              "$TRIVY_IMAGE" image --quiet --scanners vuln --severity HIGH,CRITICAL \
+              --ignore-unfixed --ignorefile /repo/.trivyignore.yaml --exit-code 1 "$image"
+          done
+      - name: Misconfiguration and secret scan of the deployment files
+        run: >-
+          docker run --rm -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" -v "$PWD:/repo:ro"
+          "$TRIVY_IMAGE" fs --quiet --scanners misconfig,secret --severity HIGH,CRITICAL
+          --ignorefile /repo/.trivyignore.yaml --exit-code 1 /repo/deploy
+      - name: SBOMs (CycloneDX)
+        run: |
+          mkdir -p "$RUNNER_TEMP/sbom"
+          for image in triagex triagexctl; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" -v "$RUNNER_TEMP/sbom:/out" \
+              "$TRIVY_IMAGE" image --quiet --format cyclonedx --output "/out/$image.cdx.json" "$image:ci"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/sbom/*.cdx.json
+          if-no-files-found: error
+
+  e2e:
+    # TriageX imports its own scan results: the Compose stack is started,
+    # this repository and the built image are scanned, and the reports are uploaded
+    # with triagexctl through a service account. Every import must succeed. Mailpit
+    # (profile mail) catches the e-mails of the Milestone 6 checks; Keycloak
+    # (profile sso) is the identity provider of the single sign-on checks.
+    name: End-to-end import
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Start TriageX
+        env:
+          TRIAGEX_SECURE_COOKIE: "false"
+          TRIAGEX_SMTP_HOST: mailpit
+          TRIAGEX_OIDC_ISSUER: http://keycloak:8180/realms/triagex
+          # The fake Jira of the profile jira: its address and its CA.
+          TRIAGEX_INTEGRATIONS_ALLOWED_NETWORKS: 10.89.250.10/32
+          TRIAGEX_INTEGRATIONS_CA_FILE: /var/lib/fakejira/ca.pem
+        run: docker compose -f deploy/compose/docker-compose.yml --profile mail --profile sso --profile jira up -d --build --wait
+      - name: Build triagexctl
+        run: |
+          go build -o "$RUNNER_TEMP/bin/triagexctl" ./cmd/triagexctl
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan this repository and the image
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports"
+          out=$RUNNER_TEMP/reports
+          go tool -modfile=tools/go.mod govulncheck -format sarif ./... > "$out/govulncheck.sarif"
+          # Exit code 1 means "vulnerabilities found", which is what we import.
+          rc=0
+          go tool -modfile=tools/go.mod osv-scanner scan source --config osv-scanner.toml \
+            --no-call-analysis go --x-exclude 'g:**/testdata' --recursive --format sarif --output "$out/osv-scanner.sarif" . || rc=$?
+          [ "$rc" -le 1 ]
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+            image --quiet --format json triagex:dev > "$out/image.trivy.json"
+          # A report with known findings, so that reopen/mitigate paths always see data.
+          cp internal/importer/parser/trivy/testdata/reports/trivy-0.76.2-image-alpine.json "$out/sample.trivy.json"
+      - name: Import the reports
+        run: bash scripts/e2e-import.sh "$RUNNER_TEMP/reports"
+      - name: Single sign-on through Keycloak
+        run: bash scripts/e2e-sso.sh
+      - name: Server log
+        if: failure()
+        run: docker compose -f deploy/compose/docker-compose.yml --profile mail --profile sso --profile jira logs triagex mailpit keycloak fakejira

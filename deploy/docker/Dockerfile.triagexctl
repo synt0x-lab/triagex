@@ -1,0 +1,72 @@
+# syntax=docker/dockerfile:1
+
+# Build:  docker build -f deploy/docker/Dockerfile.triagexctl -t triagexctl .
+# The image of the CI client: only the triagexctl binary, no server, no
+# web UI. Base images are pinned by version and digest; Renovate proposes
+# updates after a minimum release age of 14 days.
+
+# --- Build stage ---------------------------------------------------------------
+FROM --platform=$BUILDPLATFORM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
+
+# triagexctl imports only internal/ctl and internal/buildinfo, the Apache-2.0 part of
+# the repository (cmd/triagexctl/license_test.go).
+COPY cmd/triagexctl ./cmd/triagexctl
+COPY internal/ctl ./internal/ctl
+COPY internal/buildinfo ./internal/buildinfo
+COPY scripts/licenses ./scripts/licenses
+
+ARG TARGETOS
+ARG TARGETARCH
+ARG VERSION=dev
+ARG COMMIT=""
+ARG DATE=""
+
+# License texts of every third-party component in the binary; fails on a license that
+# is not allowed.
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    go run ./scripts/licenses -title "triagexctl ${VERSION}" -targets "${TARGETOS}/${TARGETARCH}" \
+      -o /out/THIRD_PARTY_LICENSES ./cmd/triagexctl
+
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath \
+      -ldflags "-s -w \
+        -X github.com/synt0x-lab/triagex/internal/buildinfo.version=${VERSION} \
+        -X github.com/synt0x-lab/triagex/internal/buildinfo.commit=${COMMIT} \
+        -X github.com/synt0x-lab/triagex/internal/buildinfo.date=${DATE}" \
+      -o /out/triagexctl ./cmd/triagexctl
+
+# --- Runtime stage -------------------------------------------------------------
+# Distroless "debug" variant: CA certificates and a busybox shell, because CI runners
+# (GitLab CI, GitHub Actions container jobs) run their scripts with a shell inside the
+# job image. Runs as non-root (UID 65532).
+FROM gcr.io/distroless/static-debian13:debug-nonroot@sha256:3e7f48d714a3298b4df1a69fbc8809dd6fadd16c306838862fffc2895b168158
+
+ARG VERSION=dev
+ARG COMMIT=""
+ARG DATE=""
+LABEL org.opencontainers.image.title="triagexctl" \
+      org.opencontainers.image.description="Command-line client of TriageX: upload scan reports from CI/CD pipelines" \
+      org.opencontainers.image.source="https://github.com/synt0x-lab/triagex" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${COMMIT}" \
+      org.opencontainers.image.created="${DATE}"
+
+COPY --from=build /out/triagexctl /usr/local/bin/triagexctl
+COPY --chmod=0644 cmd/triagexctl/LICENSE /usr/share/doc/triagexctl/LICENSE
+COPY --from=build /out/THIRD_PARTY_LICENSES /usr/share/doc/triagexctl/THIRD_PARTY_LICENSES
+
+USER nonroot:nonroot
+WORKDIR /work
+
+ENTRYPOINT ["/usr/local/bin/triagexctl"]
+CMD ["--help"]

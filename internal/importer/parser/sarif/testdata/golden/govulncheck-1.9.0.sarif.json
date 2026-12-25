@@ -1,0 +1,44 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "govulncheck",
+        "version": "v1.9.0"
+      }
+    ],
+    "targets": [
+      {}
+    ]
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "govulncheck",
+      "kind": "vulnerability",
+      "rule_id": "GO-2026-5932",
+      "title": "[GO-2026-5932] The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues",
+      "description": "Your code depends on 1 vulnerable module (golang.org/x/crypto), but doesn't appear to call any of the vulnerable symbols.",
+      "remediation": "The golang.org/x/crypto/openpgp package is unsafe by design, has numerous known security issues, is not maintained, and should not be used.\n\nIf you are required to interoperate with OpenPGP systems and need a maintained package, consider github.com/ProtonMail/go-crypto/openpgp which is a maintained fork that aims to be a drop-in replacement for this package.",
+      "references": [
+        "https://pkg.go.dev/vuln/GO-2026-5932"
+      ],
+      "vulnerability_ids": [
+        "GO-2026-5932"
+      ],
+      "location": {
+        "path": "go.mod",
+        "start_line": 1,
+        "end_line": 1,
+        "fix_state": "unknown"
+      },
+      "tool_severity": "note",
+      "severity": "low",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "go.mod"
+        ]
+      }
+    }
+  ]
+}

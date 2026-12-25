@@ -1,0 +1,279 @@
+# TriageX example configuration.
+#
+# Every setting can also be provided as an environment variable with the
+# TRIAGEX_ prefix, using a double underscore for nesting:
+#   database.max_open_conns  ->  TRIAGEX_DATABASE__MAX_OPEN_CONNS
+#
+# Precedence (lowest to highest): built-in defaults, this file, environment.
+# Load a file with `triagex serve --config triagex.yaml` or TRIAGEX_CONFIG.
+
+server:
+  addr: ":8080"
+  read_header_timeout: 5s
+  read_timeout: 30s
+  write_timeout: 60s
+  idle_timeout: 120s
+  shutdown_timeout: 20s
+  # Reverse proxies (addresses or CIDR ranges) whose client address header is trusted.
+  # The audit log, the access log and API token usage record the client address; without
+  # this setting it is the proxy's. Only list proxies you control: anyone else could
+  # forge the header. As an environment variable: a comma-separated list.
+  # trusted_proxies: ["10.0.0.0/8", "192.0.2.10"]
+  trusted_proxies: []
+  # The header the trusted proxies set: X-Forwarded-For (read right to left, skipping
+  # trusted hops) or X-Real-IP.
+  client_ip_header: X-Forwarded-For
+  # The address people open TriageX at, without a trailing slash. E-mails link to it;
+  # required when email.smtp.host is set.
+  # public_url: https://triagex.example.com
+
+database:
+  host: localhost
+  port: 3306
+  name: triagex
+  # The application account: SELECT, INSERT, UPDATE and DELETE on the schema, nothing
+  # else. The server logs an error at startup if it has more (docs/guides/operations.md).
+  user: triagex
+  # Prefer password_file (e.g. a Docker/Kubernetes secret) over an inline password.
+  # password: ""
+  password_file: /run/secrets/triagex_db_password
+  # The migration account, which owns the schema: used by `triagex migrate up` and by
+  # auto_migrate, never by the running server otherwise. Must differ from user.
+  # migrate_user: triagex_migrate
+  # migrate_password_file: /run/secrets/triagex_db_migrate_password
+  # One of: false, true, skip-verify, preferred. Use "true" in production.
+  tls: preferred
+  max_open_conns: 25
+  max_idle_conns: 25
+  conn_max_lifetime: 30m
+  conn_max_idle_time: 5m
+  connect_timeout: 10s
+  # Apply pending schema migrations on startup, as migrate_user over one connection that
+  # is closed afterwards. Requires migrate_user. Running `triagex migrate up` as a
+  # separate step keeps the migration credentials out of the server entirely.
+  auto_migrate: false
+  # Longest execution time of a findings list query with its filters and search, and
+  # of each query of a dashboard or trend (MySQL MAX_EXECUTION_TIME); slower queries
+  # answer 503 query_timeout. Background jobs are not bounded. 1s-10m.
+  query_timeout: 10s
+
+auth:
+  # A session ends after this period without requests ...
+  session_idle_timeout: 1h
+  # ... and at the latest this long after login.
+  session_max_lifetime: 12h
+  # Secure, __Host- prefixed session cookie. Requires HTTPS (browsers also accept it on
+  # http://localhost). Only disable for plain-HTTP development setups.
+  secure_cookie: true
+  # Minimum password length in characters (8-64). No composition rules are enforced,
+  # following NIST SP 800-63B; long passphrases are encouraged.
+  password_min_length: 12
+  # After this many consecutive failed logins the account is locked for login_lockout;
+  # the lockout doubles with every further failure, up to one hour.
+  login_max_failures: 5
+  login_lockout: 1m
+  # Failed logins and current-password checks are also counted per client address
+  # (IPv6: per /64), across all accounts and instances: after client_max_failures
+  # failures within client_window, the client gets 429 until the window ends. At least
+  # login_max_failures. Behind a reverse proxy, set server.trusted_proxies, or every
+  # client shares the proxy's address.
+  client_max_failures: 20
+  client_window: 10m
+  # More failed logins than this within 10 minutes, against at least 20 usernames, are
+  # reported as suspected password spraying (audit event and error log). At least 20.
+  spray_alert_failures: 100
+  # Also check new passwords against the Have I Been Pwned range API. Only the first
+  # five hex characters of the password's SHA-1 leave the server. Needs egress to
+  # api.pwnedpasswords.com; when unreachable, the password is accepted (warning logged).
+  # Common passwords are always refused with the embedded list.
+  breached_password_api: false
+  # The longest expiry that can be chosen for a service account's API token.
+  api_token_max_lifetime: 8760h
+  # The issuer shown by authenticator apps next to the username, e.g. the
+  # instance's name when users have accounts on several instances. 1-64 characters,
+  # no ':'. Who must use a second factor is an instance setting, changed in the web UI
+  # or with `triagex auth mfa-policy` (default: required_for_privileged).
+  totp_issuer: TriageX
+  # Single sign-on through an OpenID Connect identity provider: Keycloak,
+  # Microsoft Entra ID, Okta, Google Workspace, Authentik, ... Off without an issuer.
+  # Register a confidential client with the redirect URI
+  # <server.public_url>/api/v1/auth/oidc/callback (server.public_url is required) and
+  # the post-logout redirect URI <server.public_url>/login. The identity provider
+  # handles passwords and MFA for its people; their TriageX sessions skip the TOTP
+  # check. Group mappings (groups → roles) are managed in the web UI under Users;
+  # instance administrators stay local accounts. Once everybody uses single sign-on,
+  # limit password logins to instance administrators (break glass) in the web UI.
+  # oidc:
+  #   # The issuer URL; every ID token must name it exactly. https only.
+  #   issuer: https://login.example.com/realms/acme
+  #   client_id: triagex
+  #   # Prefer the file (Docker/Kubernetes secret) over client_secret.
+  #   client_secret_file: /run/secrets/triagex-oidc-client-secret
+  #   # Requested besides openid. Some identity providers need a scope for groups.
+  #   scopes: [email, profile]
+  #   # The ID token claim with the person's groups; empty disables group mappings.
+  #   # Entra ID sends group object IDs; Keycloak needs a group membership mapper.
+  #   groups_claim: groups
+  #   # Text of the login button.
+  #   button_label: Single sign-on
+  #   # Create an account at the first login of an unknown person. Off: only people
+  #   # an administrator linked beforehand (Users → person → Single sign-on) can log in.
+  #   create_accounts: true
+  #   # Link the first login to the local account with the same e-mail address, when
+  #   # the identity provider marks it verified. Only for identity providers whose
+  #   # people cannot choose their own address: whoever controls the address there
+  #   # takes over the account here.
+  #   link_existing_by_email: false
+  #   # When set, requested as acr_values and required in every ID token's acr claim,
+  #   # e.g. the identity provider's value for a login with MFA.
+  #   required_acr: ""
+
+jobs:
+  # Background jobs (scan processing) run in the server process; several instances can
+  # share one database. Number of jobs processed in parallel per instance (1-64):
+  workers: 2
+  # How often idle workers look for due jobs (they also start at once after an upload
+  # to the same instance).
+  poll_interval: 1s
+  # A running job is retried by another worker when its worker stops renewing it for
+  # this long (crash, network partition). At least 30s.
+  lease: 5m
+  # A daily cleanup deletes finished jobs: succeeded ones after retention (168h = 7
+  # days), failed ones after dead_retention (720h = 30 days). At least 24h each.
+  retention: 168h
+  dead_retention: 720h
+
+storage:
+  # Directory of the uploaded scan reports, created with owner-only permissions. Back it
+  # up with the database. The Docker image uses /var/lib/triagex.
+  path: data
+
+import:
+  # Largest accepted upload, as sent (reports may be gzip-compressed). Units: KiB, MiB, GiB.
+  max_upload_size: 256MiB
+  # Largest report after decompression; protects against gzip bombs.
+  max_report_size: 1GiB
+  # How long one upload may take; replaces server.read_timeout and server.write_timeout
+  # for authorized uploads (and report downloads).
+  upload_timeout: 10m
+  # Reports with more findings fail with too_many_findings.
+  max_findings_per_scan: 200000
+  # Reports with more scan targets (Nessus hosts, ZAP sites, Burp origins) fail with
+  # too_many_targets; at most 10000. All targets of a report are applied in one
+  # transaction.
+  max_targets_per_scan: 1000
+  # An hourly cleanup deletes uploaded reports older than this (2160h = 90 days); the
+  # scan records stay. The last applied report of each tool and version is always kept.
+  # 0 keeps all reports; otherwise at least 24h.
+  report_retention: 2160h
+  # Reports that contain secrets are deleted after this (168h = 7 days), even the last
+  # applied report of a tool and version; their findings stay. At least 24h, and not
+  # longer than report_retention.
+  secret_report_retention: 168h
+  # Quotas. Stored reports per product (until retention deletes them); holders
+  # of catalog.manage in the global scope (Security Lead, globally assigned Security
+  # Analyst) can set another quota per product. Uploads
+  # beyond it answer 409 quota_exceeded. At least max_upload_size.
+  product_quota: 20GiB
+  # Queued and processing scans per product; further uploads answer 429 with Retry-After.
+  max_queued_scans: 50
+  # Uploads one user or service account sends at the same time, across all instances;
+  # further uploads answer 429 with Retry-After (triagexctl waits and retries).
+  max_concurrent_uploads: 4
+
+catalog:
+  # Assets per product (archived ones included) and versions per asset that are not
+  # archived. Creating more, by hand or by an import, answers 409 limit_reached (imports
+  # fail with limit_reached). Raise them for large monorepos or many release branches.
+  max_assets_per_product: 1000
+  max_active_versions_per_asset: 1000
+
+export:
+  # CSV and JSON exports of the findings list, streamed from one read view in
+  # batches (each under database.query_timeout). A filter that matches more than max_rows
+  # findings answers 422 export_too_large before the first row; at most 1,000,000.
+  max_rows: 100000
+  # Time to send one export, from the request to the last row (10s to 1h); the server's
+  # write timeout is extended to it for the export only.
+  timeout: 5m
+
+attachments:
+  # Files on comments, triage decisions and proposals: images, PDF, text and
+  # archives, recognized by their content. They are stored under storage.path and count
+  # against the product's storage quota (import.product_quota) together with the
+  # reports. The largest file, 1MiB to 512MiB.
+  max_size: 25MiB
+
+audit:
+  # The key ring that seals the audit log into a hash chain: one
+  # "id:base64-key" per line, at least 32 bytes each; the last key seals, all verify.
+  # Required. Create it with `triagex audit keygen --file <path>`, keep it readable only
+  # by the server and back it up off the database host.
+  keys_file: /run/secrets/triagex_audit_keys
+  # log: write every committed audit event with its seq and hash to the log (info level),
+  # the external anchor of the chain once the log is shipped off the host. none: off.
+  forward: log
+
+secrets:
+  # The key ring that encrypts secrets stored in the database, the TOTP keys of two-factor
+  # authentication: one "id:base64-key" per line, exactly 32 bytes each
+  # (AES-256-GCM); the last key encrypts, all decrypt. Required. Create it with
+  # `triagex secrets keygen --file <path>`, keep it readable only by the server and back
+  # it up separately from the database: without it nobody with a second factor can log
+  # in (`triagex user reset-mfa` helps). To rotate, append a key with keygen and run
+  # `triagex secrets rotate`, then remove the old key.
+  keys_file: /run/secrets/triagex_secrets_keys
+
+email:
+  # The mail server for e-mail notifications. Without host, TriageX sends no
+  # e-mail and notifications are in-app only. Check it with `triagex email test <address>`.
+  smtp:
+    # host: smtp.example.com
+    port: 587
+    # starttls (the server must offer STARTTLS), implicit (TLS from the first byte,
+    # usually port 465) or none (plain text: only for a relay on the same host or
+    # network; logged as a warning).
+    tls: starttls
+    # username: triagex
+    # Prefer password_file over an inline password.
+    # password_file: /run/secrets/triagex_smtp_password
+    # from: "TriageX <triagex@example.com>"
+    timeout: 30s
+
+notifications:
+  # The hour of the day (UTC, 0-23) after which the daily digest is sent.
+  digest_hour: 7
+  # full: the event, product, finding title and severity, the actor and a link.
+  # minimal: the event and a link only, for mail systems outside your control.
+  email_content: full
+  # Immediate e-mails per person and hour; further ones wait for the digest. Account
+  # security e-mails are not limited.
+  email_hourly_limit: 20
+  # The language of e-mails to people who have not chosen one: en or de.
+  default_locale: en
+  # How long in-app notifications and the e-mail delivery log are kept.
+  retention: 2160h
+  delivery_retention: 720h
+
+# Requests to integrations such as Jira. Integrations never reach
+# loopback, private, link-local (cloud metadata) or other internal networks unless
+# they are listed here; no administrator can widen this from the UI. Proxies from
+# the environment (HTTPS_PROXY) are not used.
+integrations:
+  # CIDR ranges or addresses that integrations may reach, e.g. a Jira Data Center
+  # inside the company network: ["10.20.0.0/16"].
+  allowed_networks: []
+  # Plain http URLs: only for test setups, credentials travel unencrypted.
+  allow_http: false
+  # One request to an integration.
+  timeout: 30s
+  # A PEM file of certificate authorities trusted in addition to the system roots,
+  # e.g. the company CA that signed a Jira Data Center. Read at startup: every block
+  # must be a certificate. Prefer this to SSL_CERT_FILE, which replaces the roots.
+  ca_file: ""
+
+log:
+  # debug, info, warn, error
+  level: info
+  # json, text
+  format: json

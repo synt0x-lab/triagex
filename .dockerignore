@@ -1,0 +1,26 @@
+# The build context of the images in deploy/docker (context: the repository root).
+# Only what the Dockerfiles copy is let in; everything else stays out, so that the
+# context is small and no local file (configuration, key rings, uploaded reports,
+# the private journal) can reach an image.
+*
+!go.mod
+!go.sum
+!LICENSE
+!cmd/
+!internal/
+!scripts/licenses/
+!scripts/fakejira/
+!web/
+
+# Go tests and their data are not built into images (about 11 of the 17 MB of
+# internal/); leaving them out also keeps test changes from invalidating the build
+# cache of the binaries.
+**/*_test.go
+**/testdata/
+
+# The web stage installs and builds by itself.
+web/node_modules/
+web/dist/
+web/build/
+# Vite reads web/.env* into the bundle: a local one must never be built in.
+web/.env*

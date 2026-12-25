@@ -1,0 +1,39 @@
+// Package main is a deliberately insecure demo program used to produce sample
+// SAST reports for the TriageX parser tests. Do not use this code.
+package main
+
+import (
+	"crypto/md5"
+	"crypto/tls"
+	"database/sql"
+	"fmt"
+	"net/http"
+	"os"
+	"os/exec"
+)
+
+const dbPassword = "hunter2-demo-password"
+
+func lookup(db *sql.DB, name string) (*sql.Rows, error) {
+	return db.Query("SELECT id FROM users WHERE name = '" + name + "'")
+}
+
+func run(cmd string) error {
+	return exec.Command("sh", "-c", cmd).Run()
+}
+
+func read(path string) ([]byte, error) {
+	return os.ReadFile(path)
+}
+
+func client() *http.Client {
+	return &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
+}
+
+func main() {
+	fmt.Printf("%x\n", md5.Sum([]byte(dbPassword)))
+	_ = run(os.Args[0])
+	_, _ = read(os.Args[0])
+	_ = client()
+	_, _ = lookup(nil, os.Args[0])
+}

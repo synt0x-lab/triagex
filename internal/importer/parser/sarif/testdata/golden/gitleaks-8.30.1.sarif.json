@@ -1,0 +1,125 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "gitleaks",
+        "version": "v8.0.0"
+      }
+    ],
+    "targets": [
+      {}
+    ]
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "gitleaks",
+      "kind": "secret",
+      "rule_id": "aws-access-token",
+      "title": "Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.",
+      "description": "aws-access-token has detected secret for file new_key at commit 0416560b1330d8ac42045813251d85c688717eaf.",
+      "location": {
+        "path": "new_key",
+        "start_line": 2,
+        "end_line": 2
+      },
+      "tool_severity": "warning",
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "new_key",
+          "line:2"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "gitleaks",
+      "kind": "secret",
+      "rule_id": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "description": "generic-api-key has detected secret for file new_key at commit 0416560b1330d8ac42045813251d85c688717eaf.",
+      "location": {
+        "path": "new_key",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "tool_severity": "warning",
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "new_key",
+          "line:3"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "gitleaks",
+      "kind": "secret",
+      "rule_id": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "description": "generic-api-key has detected secret for file keys at commit fbc14303ffbf8fb1c2c1914e8dda7d0121633aca.",
+      "location": {
+        "path": "keys",
+        "start_line": 5,
+        "end_line": 5
+      },
+      "tool_severity": "warning",
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "keys",
+          "line:5"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "gitleaks",
+      "kind": "secret",
+      "rule_id": "aws-access-token",
+      "title": "Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.",
+      "description": "aws-access-token has detected secret for file keys at commit fbc14303ffbf8fb1c2c1914e8dda7d0121633aca.",
+      "location": {
+        "path": "keys",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "tool_severity": "warning",
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "keys",
+          "line:4"
+        ]
+      }
+    },
+    {
+      "target": 0,
+      "tool": "gitleaks",
+      "kind": "secret",
+      "rule_id": "private-key",
+      "title": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
+      "description": "private-key has detected secret for file keys at commit 77b2a3e56973785a52ba4ae4b8dac61d4bac016f.",
+      "location": {
+        "path": "keys",
+        "start_line": 6,
+        "end_line": 44
+      },
+      "tool_severity": "warning",
+      "severity": "medium",
+      "severity_source": "parser",
+      "identity": {
+        "components": [
+          "keys",
+          "line:6"
+        ]
+      }
+    }
+  ]
+}

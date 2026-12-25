@@ -1,0 +1,38 @@
+# syntax=docker/dockerfile:1
+
+# Build:  docker build -f deploy/docker/Dockerfile.fakejira -t triagex-fakejira:dev .
+# The fake Jira of the end-to-end tests (scripts/fakejira), used by the
+# Compose profile jira. A test tool: never released, never run next to real data.
+# Base images are pinned by version and digest, the same as the server's.
+
+FROM --platform=$BUILDPLATFORM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
+
+COPY internal ./internal
+COPY scripts/fakejira ./scripts/fakejira
+
+ARG TARGETOS
+ARG TARGETARCH
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags "-s -w" -o /out/fakejira ./scripts/fakejira
+
+# The directory of the CA file must belong to the runtime user; a named volume mounted
+# there takes its ownership on first use.
+RUN mkdir -p /out/ca && chmod 0755 /out/ca
+
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+
+COPY --from=build /out/fakejira /usr/local/bin/fakejira
+COPY --from=build --chown=nonroot:nonroot /out/ca /var/lib/fakejira
+
+USER nonroot:nonroot
+EXPOSE 8443 8095
+ENTRYPOINT ["/usr/local/bin/fakejira"]
+CMD ["-addr", ":8443", "-admin", ":8095", "-hosts", "fakejira,localhost", "-ca-out", "/var/lib/fakejira/ca.pem"]

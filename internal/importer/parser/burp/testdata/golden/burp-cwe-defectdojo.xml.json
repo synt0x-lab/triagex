@@ -1,0 +1,47 @@
+{
+  "report": {
+    "tools": [
+      {
+        "name": "Burp Suite",
+        "version": "2020.12.1"
+      }
+    ],
+    "targets": [
+      {
+        "asset_type": "web_application",
+        "identifier": "https://example.com"
+      }
+    ],
+    "http_messages": 2
+  },
+  "findings": [
+    {
+      "target": 0,
+      "tool": "Burp Suite",
+      "kind": "weakness",
+      "rule_id": "7340288",
+      "title": "Cacheable HTTPS response",
+      "description": "Unless directed otherwise, browsers may store a local cached copy of content received from web servers. Some browsers, including Internet Explorer, cache content accessed via HTTPS. If sensitive information in application responses is stored in the local cache, then this may be retrieved by other users who have access to the same computer at a future time.",
+      "remediation": "Applications should return caching directives instructing browsers not to store local copies of any sensitive data. Often, this can be achieved by configuring the web server to prevent caching for relevant paths within the web root. Alternatively, most web development platforms allow you to control the server's caching directives from within individual scripts. Ideally, the web server should return the following HTTP headers in all responses containing sensitive content:\n\n- Cache-control: no-store\n- Pragma: no-cache",
+      "cwes": [
+        524,
+        525
+      ],
+      "location": {
+        "method": "GET",
+        "url": "/test/v4/public/users/fake"
+      },
+      "tool_severity": "Information",
+      "severity": "info",
+      "severity_source": "parser",
+      "confidence": "high",
+      "identity": {
+        "components": [
+          "method:GET",
+          "url:/test/v4/public/users/fake",
+          "param:"
+        ]
+      }
+    }
+  ]
+}
