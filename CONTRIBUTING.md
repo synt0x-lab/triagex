@@ -121,6 +121,10 @@ executables in `cmd/`, application code in `internal/`, organized **by domain fe
 - Every operation requires an authenticated session by default. Making an operation
   public (`Metadata: {"public": true}`) requires updating the allowlist in
   `internal/httpapi/auth_test.go`, which makes the decision visible in review.
+- A new route outside the API (not a huma operation) needs an entry in
+  `internal/httpapi/attacks_integration_test.go`: either a rule in `attackSpec` that says who
+  may use it, or a line in `leftOut` with the reason why it is not attacked. Without one,
+  `TestAttacks` fails with `GHX-RULE-01`.
 - Security-relevant changes (logins, permission or configuration changes) are recorded
   with `audit.Recorder` in the same transaction as the change. Audit details must never
   contain secrets.

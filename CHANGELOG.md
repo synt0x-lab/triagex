@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An integration test that attacks some of the routes with
+  [gohardenx](https://github.com/synt0x-lab/gohardenx). It is not part of the server or of
+  `triagexctl`.
+
 ## [0.1.0] - 2026-12-26
 
 The first release. TriageX is a self-hosted server that collects the findings of security

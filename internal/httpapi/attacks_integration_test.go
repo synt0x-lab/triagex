@@ -29,11 +29,11 @@ import (
 // of the routes named here, the test fails: it would not notice if the defense got lost.
 //
 // What this adds to the other tests of this package: cross-origin requests to an upload,
-// body limits outside the catalog, and no-store on a downloaded file. CORS, method
-// override and GET requests that write are attacked too, to guard against later changes.
-// The access rules, the security headers and no-store in general have tests of their own,
-// above all TestAuthorizationMatrix, which covers every operation. They are here because
-// an attack needs to know who may do what.
+// body limits of the login and of comments, and no-store on a downloaded file. CORS,
+// method override and GET requests that write are attacked too, to guard against later
+// changes. The access rules, the security headers and no-store in general have tests of
+// their own, above all TestAuthorizationMatrix, which covers every operation. They are
+// here because an attack needs to know who may do what.
 func TestAttacks(t *testing.T) {
 	t.Parallel()
 	attack.ProveRoutes(t, attackSpec,
