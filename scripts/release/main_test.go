@@ -149,26 +149,55 @@ Text after it.
 	}
 }
 
-// The notes of the real changelog have no line that continues the one before it, and
-// lose no word.
+// A manual run after a release finds an empty Unreleased section, which is no error.
+func TestEmptyUnreleasedSection(t *testing.T) {
+	t.Parallel()
+	r, err := prepare("branch", "main", "0123456789abcdef", "## [Unreleased]\n\n## [1.0.0] - 2027-01-01\n\n- x\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(r.Notes) != "" || r.Publish {
+		t.Errorf("prepare() = %+v, want empty notes and no publishing", r)
+	}
+}
+
+// The notes of every section of the real changelog have no line that continues the one
+// before it, and lose no word. Only the Unreleased section may be empty.
 func TestNotesOfTheChangelog(t *testing.T) {
 	t.Parallel()
 	raw, err := os.ReadFile("../../CHANGELOG.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := prepare("branch", "main", "0123456789abcdef", string(raw))
-	if err != nil {
-		t.Fatal(err)
+	wrapped := regexp.MustCompile(`(?m)^.*[^\n]\n[ \t]*[^\s#|>*+0-9-].*$`)
+	releases := 0
+	for line := range strings.Lines(string(raw)) {
+		m := heading.FindStringSubmatch(strings.TrimSuffix(line, "\n"))
+		if m == nil {
+			continue
+		}
+		name, refType, refName := m[1], "branch", "main"
+		if name != "Unreleased" {
+			refType, refName = "tag", "v"+name
+			releases++
+		}
+		r, err := prepare(refType, refName, "0123456789abcdef", string(raw))
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if m := wrapped.FindString(r.Notes); m != "" {
+			t.Errorf("the notes of %s have a wrapped line:\n%s", name, m)
+		}
+		section, err := section(string(raw), name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(strings.Fields(r.Notes), strings.Fields(section)) {
+			t.Errorf("the notes of %s do not have the words of the changelog section", name)
+		}
 	}
-	if m := regexp.MustCompile(`(?m)^.*[^\n]\n[ \t]*[^\s#|>*+0-9-].*$`).FindString(r.Notes); m != "" {
-		t.Errorf("the notes have a wrapped line:\n%s", m)
-	}
-	section, err := section(string(raw), "Unreleased")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Equal(strings.Fields(r.Notes), strings.Fields(section)) {
-		t.Error("the notes do not have the words of the changelog section")
+	if releases == 0 {
+		t.Error("CHANGELOG.md has no release")
 	}
 }

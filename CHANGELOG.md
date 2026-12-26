@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
 The first release. TriageX is a self-hosted server that collects the findings of security
 scanners, merges duplicates, keeps triage decisions across scans, and shows what is open, how
 severe it is and when it is due.
@@ -113,3 +115,6 @@ Versions before 1.0 may contain breaking changes.
 - The images and the checksums of the archives are signed, with SLSA provenance and SBOMs
   ([verifying releases](https://github.com/synt0x-lab/triagex/blob/main/docs/guides/verifying-releases.md)).
 - License: AGPL-3.0-only for TriageX, Apache-2.0 for `triagexctl`.
+
+[Unreleased]: https://github.com/synt0x-lab/triagex/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/synt0x-lab/triagex/releases/tag/v0.1.0

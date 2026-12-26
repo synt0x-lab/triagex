@@ -9,8 +9,7 @@ on the findings of their own products; the security team sets the policies and a
 decisions. TriageX does not scan anything itself: it imports the reports of other tools. It is
 one program with the web UI (English and German) built in, and needs MySQL 8.4.
 
-> **Status: in development, not released yet.** v0.1.0 will be the first release.
-> Versions before 1.0 may contain breaking changes.
+> **Status:** v0.1.0 is the first release. Versions before 1.0 may contain breaking changes.
 
 ## What it does
 
