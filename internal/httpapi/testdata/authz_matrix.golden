@@ -83,8 +83,8 @@ create-user                    -                  401  403  403  403  403  403  
 decide-finding                 own                401  404  403  200  200  200  403  404  403  404  403  200  404
 decide-finding                 foreign            401  404  404  404  404  404  404  404  404  200  403  200  404
 decide-finding                 missing            401  404  404  404  404  404  404  404  404  404  404  404  404
-decide-finding                 dup:foreign        401  404  403  422  422  422  403  404  403  404  403  422  404
-decide-finding                 dup:missing        401  404  403  422  422  422  403  404  403  404  403  422  404
+decide-finding                 dup:foreign        401  404  403  403  422  403  403  404  403  404  403  422  404
+decide-finding                 dup:missing        401  404  403  403  422  403  403  404  403  404  403  422  404
 decide-finding                 versions:foreign   401  404  403  422  422  422  403  404  403  404  403  422  404
 decide-finding                 versions:missing   401  404  403  422  422  422  403  404  403  404  403  422  404
 delete-api-token               own                401  404  404  404  404  204  404  404  404  404  404  404  204

@@ -111,8 +111,8 @@ func TestSeedIsConsistent(t *testing.T) {
 		t.Errorf("measure() = %v", err)
 	}
 	svc = finding.NewService(finding.Options{DB: db, Authorizer: authz.System{}})
-	if err := measureM5Reads(ctx, db, svc, io.Discard); err != nil {
-		t.Errorf("measureM5Reads() = %v", err)
+	if err := measureRemediationReads(ctx, db, svc, io.Discard); err != nil {
+		t.Errorf("measureRemediationReads() = %v", err)
 	}
 	if err := measureImports(ctx, db, io.Discard, 10, 5); err != nil {
 		t.Errorf("measureImports() = %v", err)

@@ -118,7 +118,7 @@ type UpdateAssetInput struct {
 		DefaultVersionID *int64  `json:"default_version_id,omitempty" minimum:"1" doc:"Make another active or maintained version the default"`
 		// A pointer to tell "absent" from "no tags".
 		Tags     *[]string `json:"tags,omitempty" maxItems:"20" doc:"Replaces the asset's own tags; [] removes them all. Inherited tags are changed on the product"`
-		Archived *bool     `json:"archived,omitempty" doc:"Archive (true) or restore (false) the asset"`
+		Archived *bool     `json:"archived,omitempty" doc:"Archive (true) or restore (false) the asset. The findings of an archived asset stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates"`
 	}
 }
 

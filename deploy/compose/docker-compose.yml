@@ -18,11 +18,8 @@
 # key ring that encrypts the TOTP keys (volume triagex-secrets); back both up off
 # this host, the secrets key ring separately from the database backups.
 #
-# The stack builds the image from source (triagex:dev). To run a release instead,
-# replace the build/image of the triagex service and the image of triagex-keys,
-# triagex-secrets-keys and triagex-migrate with the verified release image, pinned by digest
-# (ghcr.io/synt0x-lab/triagex:<version>@sha256:…, docs/guides/verifying-releases.md),
-# and drop pull_policy: never.
+# The stack builds the image from source (triagex:dev). To run a release instead, use
+# docker-compose.release.yml; compose_test.go keeps the two files alike.
 #
 # E-mail notifications can be tried with Mailpit, a local mail catcher
 # (profile mail): start the stack with TRIAGEX_SMTP_HOST=mailpit and the profile,
@@ -57,8 +54,7 @@
 # NOT a production setup: the default passwords below are for local development
 # only. Set TRIAGEX_DB_PASSWORD and TRIAGEX_DB_MIGRATE_PASSWORD (e.g. in a .env file
 # next to this file) to override them; they are read when the MySQL volume is
-# created. For production, use Docker/Kubernetes secrets with
-# TRIAGEX_DATABASE__PASSWORD_FILE and TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE.
+# created. For real use, start with docker-compose.release.yml and the operations guide.
 
 name: triagex
 

@@ -2407,7 +2407,7 @@ components:
           type: string
         active:
           $ref: "#/components/schemas/DashboardCounts"
-          description: "Open, new or confirmed on an active or maintained version (findings list: counted=true)"
+          description: "Open, new or confirmed on an active or maintained version, not if the asset, product or team is archived (findings list: counted=true)"
         as_of:
           description: "When the numbers were computed: the oldest summary counted; absent while no summary exists"
           format: date-time
@@ -2676,7 +2676,7 @@ components:
           maxItems: 10
           type: array
         duplicate_of:
-          description: "Required for duplicate: another finding of the same product that is not a duplicate"
+          description: "Required for duplicate: another finding of the same product that is open, and new or confirmed, in an active or maintained version; its asset, product and team must not be archived. Checked again when a proposal is approved. What happens to the original later changes nothing"
           format: int64
           minimum: 1
           type: integer
@@ -4296,7 +4296,7 @@ components:
           format: date-time
           type: string
         status:
-          description: "At the time of the request: overdue from the due date on, due_soon within the policy's warning period; none when the finding is not active on a counted version (active or maintained) or has no SLA"
+          description: "At the time of the request: overdue from the due date on, due_soon within the policy's warning period; none when the finding is not active on a counted version (active or maintained; its asset, product and team not archived) or has no SLA"
           enum:
             - overdue
             - due_soon
@@ -5925,6 +5925,7 @@ components:
             - sla_overdue
             - risk_acceptance_expiring
             - version_end_of_life
+            - archived
             - version_archived
             - accounts_disabled_inactive
             - intel_problem
@@ -5976,6 +5977,9 @@ components:
           type: string
         asset:
           type: string
+        asset_id:
+          format: int64
+          type: integer
         comment_id:
           format: int64
           type: integer
@@ -6002,8 +6006,15 @@ components:
             type: integer
           description: "digest: events per kind"
           type: object
+        object:
+          description: "archived: what was archived"
+          enum:
+            - asset
+            - product
+            - team
+          type: string
         open:
-          description: "version_archived: open findings of the archived versions"
+          description: "version_archived: open findings of the archived versions; archived: findings that stopped counting in SLAs and dashboards"
           format: int64
           type: integer
         outcome:
@@ -6013,6 +6024,10 @@ components:
             - rejected
             - superseded
           type: string
+        overdue:
+          description: "archived: how many of these findings were overdue"
+          format: int64
+          type: integer
         problem:
           description: "intel_problem: what is wrong"
           enum:
@@ -6031,6 +6046,11 @@ components:
         severity:
           description: Effective severity of the finding
           type: string
+        team:
+          type: string
+        team_id:
+          format: int64
+          type: integer
         title:
           description: Finding title
           type: string
@@ -6070,6 +6090,7 @@ components:
             - sla_overdue
             - risk_acceptance_expiring
             - version_end_of_life
+            - archived
             - version_archived
             - accounts_disabled_inactive
             - intel_problem
@@ -6141,6 +6162,7 @@ components:
             - sla_overdue
             - risk_acceptance_expiring
             - version_end_of_life
+            - archived
             - version_archived
             - accounts_disabled_inactive
             - intel_problem
@@ -9371,7 +9393,7 @@ components:
           readOnly: true
           type: string
         archived:
-          description: Archive (true) or restore (false) the asset
+          description: Archive (true) or restore (false) the asset. The findings of an archived asset stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates
           type: boolean
         criticality:
           enum:
@@ -9591,7 +9613,7 @@ components:
           readOnly: true
           type: string
         archived:
-          description: Archive (true) or restore (false) the product
+          description: Archive (true) or restore (false) the product. The findings of an archived product stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates
           type: boolean
         auto_create_assets:
           description: Whether scan imports may create assets
@@ -9678,7 +9700,7 @@ components:
           readOnly: true
           type: string
         archived:
-          description: Archive (true) or restore (false) the team
+          description: Archive (true) or restore (false) the team. The findings of an archived team stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates
           type: boolean
         description:
           maxLength: 2000
@@ -13321,12 +13343,12 @@ paths:
             type:
               - array
               - "null"
-        - description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"
+        - description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"
           explode: false
           in: query
           name: counted
           schema:
-            description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"
+            description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"
             type: boolean
         - description: Only findings in these fix states (see fix_state); with version_id, the state in that version
           explode: true
@@ -13899,12 +13921,12 @@ paths:
             type:
               - array
               - "null"
-        - description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"
+        - description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"
           explode: false
           in: query
           name: counted
           schema:
-            description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"
+            description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"
             type: boolean
         - description: Only findings in these fix states (see fix_state); with version_id, the state in that version
           explode: true
@@ -14343,12 +14365,12 @@ paths:
             type:
               - array
               - "null"
-        - description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"
+        - description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"
           explode: false
           in: query
           name: counted
           schema:
-            description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"
+            description: "Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"
             type: boolean
         - description: Only findings in these fix states (see fix_state); with version_id, the state in that version
           explode: true

@@ -505,7 +505,7 @@ func (s *Service) SetProductArchiving(ctx context.Context, id int64, in ProductA
 		}); err != nil {
 			return fmt.Errorf("catalog: setting the archiving of product %d: %w", id, err)
 		}
-		return s.recordUpdate(ctx, tx, audit.TargetTypeProduct, id, c, archiveNone, productActions)
+		return s.recordUpdate(ctx, tx, audit.TargetTypeProduct, id, c, archiveNone, archiveImpact{}, productActions)
 	})
 	if err != nil {
 		return Product{}, err

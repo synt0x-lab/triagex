@@ -277,8 +277,10 @@
       "too_many_tags": "The tag catalog is full. Delete tags that are no longer used first.",
       "tag_in_risk_policy": "The risk policy weighs this tag. Remove it from the risk policy first."
     },
-    "archivedNotice": "This object is archived and read-only. Restore it to make changes.",
-    "parentArchivedNotice": "This object belongs to an archived team, product or asset and is read-only.",
+    "archiveConfirm": "The findings in it will no longer count in dashboards, trends and deadlines. If there are any, the Security Leads are notified. Restoring brings them back with their old deadlines. Archive it?",
+    "archiveYes": "Yes, archive",
+    "archivedNotice": "This object is archived and read-only. Its findings do not count in dashboards and deadlines. Restore it to make changes.",
+    "parentArchivedNotice": "This object belongs to an archived team, product or asset and is read-only. Its findings do not count in dashboards and deadlines.",
     "teams": {
       "title": "Teams",
       "intro": "Teams own products. Every finding belongs to exactly one team.",
@@ -762,7 +764,10 @@
     "inVersions": "in {{versions}}",
     "until": "until",
     "duplicateOfLabel": "duplicate of",
-    "duplicateHint": "The ID of the original finding (in its address, /findings/ID): another finding of the same product that is not a duplicate itself.",
+    "duplicateHint": "Another finding of the same product that is active in an active or maintained version. Search by title or vulnerability ID, or enter the ID or address of the finding.",
+    "duplicateSearch": "Title, CVE, ID or address",
+    "duplicateChoose": "Choose the original finding",
+    "duplicateNone": "No matching active finding in this product.",
     "resolvedSeverity": "Severity reported by the tools: {{severity}}",
     "assigneeSearch": "Search by name",
     "noAssignable": "Nobody who can see this finding matches.",
@@ -835,6 +840,7 @@
       "retestedPresent": "retested in {{version}}: still present"
     },
     "errors": {
+      "duplicateOf": "The original must be another finding of this product: open, and new or confirmed, in an active or maintained version. Its asset, product and team must not be archived.",
       "generic": "The change failed. Please try again.",
       "stale": "Someone else changed the finding meanwhile. It has been reloaded: check it and try again.",
       "proposalPending": "Another proposal for this finding is already waiting for approval.",
@@ -1123,7 +1129,7 @@
     },
     "detail": {
       "noSLA": "No deadline: the SLA policy sets none for this severity and criticality.",
-      "inactive": "No deadline while nothing needs work",
+      "inactive": "No deadline: nothing needs work in a version that counts",
       "days_one": "{{count}} day from first seen",
       "days_other": "{{count}} days from first seen",
       "grace": "grace period after a risk acceptance ended"
@@ -1639,6 +1645,11 @@
       "risk_acceptance_expiring_one": "The risk acceptance of {{title}} ({{product}}) expires within 7 days",
       "risk_acceptance_expiring_other": "{{count}} risk acceptances in {{product}} expire within 7 days",
       "version_end_of_life": "{{actor}} set version {{version}} of {{asset}} ({{product}}) to end of life",
+      "archived": {
+        "asset": "{{actor}} archived the asset {{asset}} ({{product}}): {{open}} finding(s), {{overdue}} of them overdue, no longer count in SLAs",
+        "product": "{{actor}} archived the product {{product}}: {{open}} finding(s), {{overdue}} of them overdue, no longer count in SLAs",
+        "team": "{{actor}} archived the team {{team}}: {{open}} finding(s), {{overdue}} of them overdue, no longer count in SLAs"
+      },
       "version_archived_one": "Version {{version}} of {{asset}} ({{product}}) was archived automatically: {{open}} open findings no longer count in SLAs",
       "version_archived_other": "{{count}} versions of {{product}} were archived automatically: {{open}} open findings no longer count in SLAs",
       "account_security": "{{action}}. If this was not you, contact your administrator at once.",
@@ -1676,6 +1687,8 @@
       "risk_acceptance_expiring_other": "{{count}} risk acceptances expire within 7 days",
       "version_end_of_life_one": "{{count}} version set to end of life",
       "version_end_of_life_other": "{{count}} versions set to end of life",
+      "archived_one": "{{count}} archiving with findings that counted",
+      "archived_other": "{{count}} archivings with findings that counted",
       "version_archived_one": "{{count}} version with open findings archived automatically",
       "version_archived_other": "{{count}} versions with open findings archived automatically"
     },
@@ -1701,6 +1714,7 @@
       "sla_overdue": "Overdue findings",
       "risk_acceptance_expiring": "Expiring risk acceptances",
       "version_end_of_life": "Versions set to end of life",
+      "archived": "Archived assets, products and teams",
       "version_archived": "Versions archived automatically",
       "account_security": "Account security",
       "accounts_disabled_inactive": "Inactive accounts disabled",
@@ -1716,6 +1730,7 @@
       "sla_overdue": "Your findings, or unassigned findings of your team, became overdue.",
       "risk_acceptance_expiring": "A risk acceptance you made, or of your team, expires within 7 days.",
       "version_end_of_life": "A version is set to end of life and its findings stop counting.",
+      "archived": "Somebody archives an asset, a product or a team with findings that counted; they stop counting.",
       "version_archived": "Versions with open findings are archived automatically because nobody scanned them; their findings stop counting.",
       "account_security": "Your password or second factor changes. Always on.",
       "accounts_disabled_inactive": "For instance administrators and Security Leads: people who stopped logging in through single sign-on were disabled. At most once a day; never part of the digest.",

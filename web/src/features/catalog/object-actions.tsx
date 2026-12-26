@@ -30,17 +30,28 @@ export function ObjectActions(props: ObjectActionsProps) {
           {t('common.edit')}
         </button>
       )}
-      {!parentArchived && (
+      {!parentArchived && archived && (
         <button
           type="button"
           disabled={busy}
           onClick={() => {
-            props.onArchive(!archived);
+            props.onArchive(false);
           }}
           className={secondaryButtonClass}
         >
-          {archived ? t('common.restore') : t('common.archive')}
+          {t('common.restore')}
         </button>
+      )}
+      {!parentArchived && !archived && (
+        <ConfirmButton
+          label={t('common.archive')}
+          question={t('catalog.archiveConfirm')}
+          confirmLabel={t('catalog.archiveYes')}
+          disabled={busy}
+          onConfirm={() => {
+            props.onArchive(true);
+          }}
+        />
       )}
       {/* Deleting ignores archiving, so that archived objects can be cleaned up. */}
       <ConfirmButton label={t('common.delete')} disabled={busy} onConfirm={props.onDelete} />

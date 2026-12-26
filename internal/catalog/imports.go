@@ -237,6 +237,10 @@ func (s *Service) resolveImportVersion(ctx context.Context, tx *sql.Tx, q *db.Qu
 		return fmt.Errorf("catalog: reactivating version %d: %w", v.ID, err)
 	}
 	res.VersionReactivated = true
+	// Its findings count again, also those that this scan does not report.
+	if err := s.requestSLARecompute(ctx, q, t.ProductID); err != nil {
+		return err
+	}
 	c := changes{}
 	c.add("state", VersionArchived, VersionActive)
 	return s.record(ctx, tx, event{

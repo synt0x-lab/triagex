@@ -277,8 +277,10 @@
       "too_many_tags": "Der Tag-Katalog ist voll. Löschen Sie zuerst nicht mehr verwendete Tags.",
       "tag_in_risk_policy": "Die Risikorichtlinie gewichtet dieses Tag. Entfernen Sie es zuerst aus der Risikorichtlinie."
     },
-    "archivedNotice": "Dieses Objekt ist archiviert und schreibgeschützt. Stellen Sie es wieder her, um es zu ändern.",
-    "parentArchivedNotice": "Dieses Objekt gehört zu einem archivierten Team, Produkt oder Asset und ist schreibgeschützt.",
+    "archiveConfirm": "Die Findings darin zählen dann nicht mehr in Dashboards, Trends und Fristen. Gibt es welche, werden die Security Leads benachrichtigt. Beim Wiederherstellen zählen sie wieder, mit ihren alten Fristen. Archivieren?",
+    "archiveYes": "Ja, archivieren",
+    "archivedNotice": "Dieses Objekt ist archiviert und schreibgeschützt. Seine Findings zählen nicht in Dashboards und Fristen. Stellen Sie es wieder her, um es zu ändern.",
+    "parentArchivedNotice": "Dieses Objekt gehört zu einem archivierten Team, Produkt oder Asset und ist schreibgeschützt. Seine Findings zählen nicht in Dashboards und Fristen.",
     "teams": {
       "title": "Teams",
       "intro": "Teams besitzen Produkte. Jeder Befund gehört genau einem Team.",
@@ -762,7 +764,10 @@
     "inVersions": "in {{versions}}",
     "until": "bis",
     "duplicateOfLabel": "Duplikat von",
-    "duplicateHint": "Die ID des ursprünglichen Findings (in seiner Adresse, /findings/ID): ein anderes Finding desselben Produkts, das selbst kein Duplikat ist.",
+    "duplicateHint": "Ein anderes Finding desselben Produkts, das in einer aktiven oder gewarteten Version aktiv ist. Suchen Sie nach Titel oder Schwachstellen-ID, oder geben Sie die ID oder Adresse des Findings ein.",
+    "duplicateSearch": "Titel, CVE, ID oder Adresse",
+    "duplicateChoose": "Ursprüngliches Finding wählen",
+    "duplicateNone": "Kein passendes aktives Finding in diesem Produkt.",
     "resolvedSeverity": "Von den Tools gemeldeter Schweregrad: {{severity}}",
     "assigneeSearch": "Nach Namen suchen",
     "noAssignable": "Niemand, der dieses Finding sehen darf, passt dazu.",
@@ -835,6 +840,7 @@
       "retestedPresent": "Nachtest in {{version}}: weiterhin vorhanden"
     },
     "errors": {
+      "duplicateOf": "Das ursprüngliche Finding muss ein anderes Finding dieses Produkts sein: offen und neu oder bestätigt in einer aktiven oder gewarteten Version. Sein Asset, sein Produkt und sein Team dürfen nicht archiviert sein.",
       "generic": "Die Änderung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
       "stale": "Jemand anderes hat das Finding inzwischen geändert. Es wurde neu geladen: Prüfen Sie es und versuchen Sie es erneut.",
       "proposalPending": "Für dieses Finding wartet bereits ein anderer Vorschlag auf Genehmigung.",
@@ -1123,7 +1129,7 @@
     },
     "detail": {
       "noSLA": "Keine Frist: Die SLA-Richtlinie sieht für diesen Schweregrad und diese Kritikalität keine vor.",
-      "inactive": "Keine Frist, solange nichts zu tun ist",
+      "inactive": "Keine Frist: In keiner Version, die zählt, ist etwas zu tun",
       "days_one": "{{count}} Tag ab dem ersten Auftreten",
       "days_other": "{{count}} Tage ab dem ersten Auftreten",
       "grace": "Nachfrist nach dem Ende einer Risikoakzeptanz"
@@ -1639,6 +1645,11 @@
       "risk_acceptance_expiring_one": "Die Risikoakzeptanz von {{title}} ({{product}}) läuft in 7 Tagen ab",
       "risk_acceptance_expiring_other": "{{count}} Risikoakzeptanzen in {{product}} laufen in 7 Tagen ab",
       "version_end_of_life": "{{actor}} hat Version {{version}} von {{asset}} ({{product}}) auf End of Life gesetzt",
+      "archived": {
+        "asset": "{{actor}} hat das Asset {{asset}} ({{product}}) archiviert: {{open}} Finding(s), davon {{overdue}} überfällig, zählen nicht mehr in SLAs",
+        "product": "{{actor}} hat das Produkt {{product}} archiviert: {{open}} Finding(s), davon {{overdue}} überfällig, zählen nicht mehr in SLAs",
+        "team": "{{actor}} hat das Team {{team}} archiviert: {{open}} Finding(s), davon {{overdue}} überfällig, zählen nicht mehr in SLAs"
+      },
       "version_archived_one": "Version {{version}} von {{asset}} ({{product}}) wurde automatisch archiviert: {{open}} offene Findings zählen nicht mehr in SLAs",
       "version_archived_other": "{{count}} Versionen von {{product}} wurden automatisch archiviert: {{open}} offene Findings zählen nicht mehr in SLAs",
       "account_security": "{{action}}. Wenn Sie das nicht waren, wenden Sie sich sofort an Ihre Administration.",
@@ -1676,6 +1687,8 @@
       "risk_acceptance_expiring_other": "{{count}} Risikoakzeptanzen laufen in 7 Tagen ab",
       "version_end_of_life_one": "{{count}} Version auf End of Life gesetzt",
       "version_end_of_life_other": "{{count}} Versionen auf End of Life gesetzt",
+      "archived_one": "{{count}} Archivierung mit Findings, die zählten",
+      "archived_other": "{{count}} Archivierungen mit Findings, die zählten",
       "version_archived_one": "{{count}} Version mit offenen Findings automatisch archiviert",
       "version_archived_other": "{{count}} Versionen mit offenen Findings automatisch archiviert"
     },
@@ -1701,6 +1714,7 @@
       "sla_overdue": "Überfällige Findings",
       "risk_acceptance_expiring": "Ablaufende Risikoakzeptanzen",
       "version_end_of_life": "Versionen am End of Life",
+      "archived": "Archivierte Assets, Produkte und Teams",
       "version_archived": "Automatisch archivierte Versionen",
       "account_security": "Kontosicherheit",
       "accounts_disabled_inactive": "Inaktive Konten deaktiviert",
@@ -1716,6 +1730,7 @@
       "sla_overdue": "Ihre Findings oder nicht zugewiesene Findings Ihres Teams sind überfällig geworden.",
       "risk_acceptance_expiring": "Eine Risikoakzeptanz von Ihnen oder Ihrem Team läuft in 7 Tagen ab.",
       "version_end_of_life": "Eine Version wird auf End of Life gesetzt; ihre Findings zählen nicht mehr.",
+      "archived": "Jemand archiviert ein Asset, ein Produkt oder ein Team mit Findings, die zählten; sie zählen nicht mehr.",
       "version_archived": "Versionen mit offenen Findings werden automatisch archiviert, weil niemand sie gescannt hat; ihre Findings zählen nicht mehr.",
       "account_security": "Ihr Passwort oder zweiter Faktor ändert sich. Immer aktiv.",
       "accounts_disabled_inactive": "Für Instanzadministration und Security Leads: Personen, die sich nicht mehr per Single Sign-on angemeldet haben, wurden deaktiviert. Höchstens einmal am Tag; nie Teil der Zusammenfassung.",

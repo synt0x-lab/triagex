@@ -59,7 +59,7 @@ const (
 	AuditView Permission = "audit.view"
 )
 
-// Permissions of scan imports (Milestone 2).
+// Permissions of scan imports.
 const (
 	// ScanImport allows uploading scan reports into a product.
 	ScanImport Permission = "scan.import"
@@ -74,8 +74,7 @@ const (
 	ScanReportReadSensitive Permission = "scan.report.read_sensitive"
 )
 
-// Permissions of findings (Milestone 2 part 3) and their triage
-// (Milestone 3).
+// Permissions of findings and their triage.
 const (
 	// FindingView allows seeing findings, their sources, occurrences, comments and history.
 	FindingView Permission = "finding.view"
@@ -112,7 +111,7 @@ const (
 	FindingExport Permission = "finding.export"
 	// SettingsManage allows changing the instance's system settings that are not
 	// about people or security decisions, starting with automatic version archiving
-	// (global only; roles.md "Configure ... system settings"). Products
+	// (global only; roles.md "Configure integrations and system settings"). Products
 	// override the archiving thresholds with catalog.manage.
 	SettingsManage Permission = "settings.manage"
 	// RiskPolicyManage allows changing the instance license policy and the risk weights:
@@ -120,7 +119,7 @@ const (
 	RiskPolicyManage Permission = "risk_policy.manage"
 )
 
-// Permissions of manual findings and assessments (Milestone 9).
+// Permissions of manual findings and assessments.
 const (
 	// FindingCreate allows entering manual findings in a product directly, and writing
 	// drafts in the assessments where the person is a tester (or that they manage),
@@ -132,15 +131,15 @@ const (
 	AssessmentManage Permission = "assessment.manage"
 )
 
-// Permissions of integrations (Milestone 7).
+// Permissions of integrations.
 const (
 	// IntegrationManage allows creating, changing, testing and deleting the
-	// instance's Jira connections (global only; roles.md "Configure ...
-	// integrations"). Connections hold credentials and decide where TriageX sends
+	// instance's Jira connections (global only; roles.md "Configure
+	// integrations and system settings"). Connections hold credentials and decide where TriageX sends
 	// requests, so they stay with the instance administrators.
 	IntegrationManage Permission = "integration.manage"
 	// FindingTicket allows creating Jira issues from findings and unlinking them
-	// (roles.md "Create tickets from findings"). Mapping a product to a Jira project
+	// (roles.md "Create Jira issues from findings"). Mapping a product to a Jira project
 	// is catalog configuration (catalog.manage).
 	FindingTicket Permission = "finding.ticket"
 )

@@ -452,6 +452,15 @@ func (s *Service) apply(ctx context.Context, row *db.GetScanForProcessingRow, c 
 		stats.Changes = &finding.Counts{}
 	}
 
+	for _, imp := range imports {
+		if imp == nil {
+			continue
+		}
+		if err := imp.Settle(ctx); err != nil {
+			return "", Stats{}, err
+		}
+	}
+
 	data, err := json.Marshal(stats)
 	if err != nil {
 		return "", Stats{}, fmt.Errorf("encoding stats of scan %d: %w", row.ID, err)

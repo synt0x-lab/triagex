@@ -161,7 +161,7 @@ func TestExportPermission(t *testing.T) {
 		}
 		return len(exportAll(ctx, t, exp)), nil
 	}
-	// The roles of roles.md's "Generate / export reports", in their scope only.
+	// The roles of roles.md's "Export findings", in their scope only.
 	for name, user := range map[string]int64{
 		"lead": sf.lead, "global analyst": sf.globalAnalyst, "auditor": sf.auditor, "owner": sf.owner,
 		"champion": sf.champion, "product champion": sf.productChampion, "product analyst": sf.productAnalyst,

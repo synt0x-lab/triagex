@@ -107,7 +107,7 @@ type UpdateProductInput struct {
 		ReportQuota      *int64  `json:"report_quota,omitempty" minimum:"0" maximum:"1125899906842624" doc:"The product's own quota of stored reports in bytes (1 MiB to 1 PiB); 0 goes back to the instance default. Needs catalog.manage in the global scope (403 otherwise)"`
 		// A pointer to tell "absent" from "no tags".
 		Tags     *[]string `json:"tags,omitempty" maxItems:"20" doc:"Replaces the product's tags; [] removes them all"`
-		Archived *bool     `json:"archived,omitempty" doc:"Archive (true) or restore (false) the product"`
+		Archived *bool     `json:"archived,omitempty" doc:"Archive (true) or restore (false) the product. The findings of an archived product stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates"`
 	}
 }
 

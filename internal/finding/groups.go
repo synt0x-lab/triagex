@@ -18,7 +18,7 @@ const MaxRuleGroups = 500
 // reports a site-wide issue, such as a missing security header, as one finding per
 // URL.
 type RuleGroups struct {
-	// Groups are ordered by their worst severity (unknown first, like the list),
+	// Groups are ordered by their worst severity (unknown first; the list has it last),
 	// then by the number of findings, the tool and the rule.
 	Groups []RuleGroup
 	// Truncated reports that there were more than MaxRuleGroups groups.

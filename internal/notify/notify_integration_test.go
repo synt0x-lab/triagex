@@ -214,6 +214,9 @@ func (fx *fixture) findingOn(t *testing.T, versionID int64, cve string, level se
 	if _, err := imp.Finish(ctx); err != nil {
 		t.Fatal(err)
 	}
+	if err := imp.Settle(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if err := tx.Commit(); err != nil {
 		t.Fatal(err)
 	}

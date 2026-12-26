@@ -150,7 +150,7 @@ func (s *Service) recheck(ctx context.Context, q *db.Queries, d *db.GetDeliveryF
 	}
 	kind := Kind(d.Kind)
 	perm := kind.permission()
-	if kind == KindAccountsDisabled || kind == KindIntelProblem {
+	if kind == KindAccountsDisabled || kind == KindIntelProblem || (kind == KindArchived && !d.ProductID.Valid) {
 		as, err := s.assignments.AssignmentsOf(ctx, d.UserID)
 		if err != nil {
 			return "", fmt.Errorf("notify: reading the roles of user %d: %w", d.UserID, err)

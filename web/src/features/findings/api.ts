@@ -430,6 +430,21 @@ export const assignableUsersQuery = (id: number, q: string) =>
       ).items,
   });
 
+/** The findings a duplicate may point to: the active ones of the product, by risk. */
+export const duplicateCandidatesQuery = (productId: number, q: string) =>
+  queryOptions({
+    queryKey: [...findingsKey, 'duplicate-candidates', productId, q],
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET('/findings', {
+          params: {
+            query: { product_id: [productId], counted: true, limit: 20, ...(q ? { q } : {}) },
+          },
+          signal,
+        }),
+      ).items,
+  });
+
 /** Reports whether a response is the updated finding (triage changes return it). */
 function isDetail(data: unknown): data is FindingDetail {
   return typeof data === 'object' && data !== null && 'allowed_actions' in data;

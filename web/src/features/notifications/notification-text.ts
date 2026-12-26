@@ -16,7 +16,9 @@ export function useNotificationText() {
       held: p.held ?? 0,
       version: p.version ?? '',
       asset: p.asset ?? '',
+      team: p.team ?? '',
       open: p.open ?? 0,
+      overdue: p.overdue ?? 0,
       days: p.days ?? 0,
     };
     switch (n.kind) {
@@ -28,6 +30,8 @@ export function useNotificationText() {
             ? t(`notifications.actions.${p.action}`, { defaultValue: p.action })
             : t('notifications.kinds.account_security'),
         });
+      case 'archived':
+        return t(`notifications.text.archived.${p.object ?? 'product'}`, values);
       case 'digest':
         return t('notifications.text.digest', values);
       case 'intel_problem':

@@ -107,8 +107,16 @@ are out. Every release has these files and images:
 | Server | `triagex_<version>_linux_<arch>.tar.gz` |
 | CI client | `triagexctl_<version>_<os>_<arch>`, for Linux, macOS and Windows |
 
-They are signed; [check them](docs/guides/verifying-releases.md) before use. Settings come from
-a YAML file and `TRIAGEX_*` environment variables, see [triagex.example.yaml](triagex.example.yaml).
+`X.Y.Z` always names the same version. `X.Y` and `latest` move with every release, so use them
+only to try TriageX. A prerelease is tagged `vX.Y.Z-rc.N` and moves neither. Files of a
+published release are never replaced: a broken release gets a new version.
+
+To install one, [verify it](docs/guides/verifying-releases.md), then follow the
+[operations guide](docs/guides/operations.md#installation). It uses
+[docker-compose.release.yml](deploy/compose/docker-compose.release.yml), which runs the released
+image with MySQL and has no default passwords. The guide also covers TLS, backup and upgrades.
+Settings come from a YAML file and `TRIAGEX_*` environment variables, see
+[triagex.example.yaml](triagex.example.yaml).
 
 ## Development
 
@@ -123,7 +131,8 @@ task check    # linters, tests, vulnerability scan, generated files
 
 ## Documentation
 
-[Guides](docs/guides/) for CI/CD, operation and verifying releases, [roles](roles.md),
+[How TriageX decides](docs/guides/how-triagex-decides.md): deduplication, severity, deadlines, risk
+score and more. [Guides](docs/guides/) for CI/CD, operation and verifying releases, [roles](roles.md),
 [threat model](docs/security/THREAT_MODEL.md), [project structure](docs/project-structure.md).
 
 ## Contributing and security

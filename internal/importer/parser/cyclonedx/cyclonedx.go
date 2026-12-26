@@ -25,7 +25,7 @@
 // on is transitive; without a graph (or not in it) it is unknown. Direct wins.
 //
 // Licenses: the expression, else the license IDs and names joined with " AND ", as
-// written (normalized in part 2 of Milestone 8).
+// written (the import normalizes them).
 //
 // Vulnerabilities (the vulnerabilities array, as Trivy, Grype and Dependency-Track
 // write it) become findings of kind vulnerability, one per affected component, with

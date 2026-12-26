@@ -245,14 +245,21 @@ SET f.occurrence_count = (SELECT COUNT(*) FROM occurrences o WHERE o.finding_id 
                           WHERE o.finding_id = f.id
                             AND o.status = 'open'
                             AND o.triage_state IN ('new', 'confirmed')),
-    -- Active occurrences on versions that count for SLAs and dashboards.
+    -- Active occurrences on versions that count for SLAs and dashboards: active or
+    -- maintained, and neither the asset nor its product or team is archived.
     f.counted_active_count = (SELECT COUNT(*)
                               FROM occurrences o
                                        JOIN versions v ON v.id = o.version_id
+                                       JOIN assets a ON a.id = v.asset_id
+                                       JOIN products p ON p.id = a.product_id
+                                       JOIN teams t ON t.id = p.team_id
                               WHERE o.finding_id = f.id
                                 AND o.status = 'open'
                                 AND o.triage_state IN ('new', 'confirmed')
-                                AND v.state IN ('active', 'maintained')),
+                                AND v.state IN ('active', 'maintained')
+                                AND a.archived_at IS NULL
+                                AND p.archived_at IS NULL
+                                AND t.archived_at IS NULL),
     -- When the last occurrence was mitigated, while none is open; open_count
     -- above is already the new value (MySQL assigns left to right).
     f.mitigated_at = IF(f.open_count = 0,
@@ -266,6 +273,31 @@ SET f.occurrence_count = (SELECT COUNT(*) FROM occurrences o WHERE o.finding_id 
                                   AND o.triage_state IN ('new', 'confirmed')), 3),
                       'available', 'none', 'unknown')
 WHERE f.id IN (sqlc.slice(ids));
+
+-- name: VersionCounts :one
+-- VersionCounts reports whether the findings of a version count for SLAs and
+-- dashboards, the condition of RecountFindings.
+-- authz: unscoped: import: the version of a scan whose upload was authorized (scan.import)
+SELECT CAST(v.state IN ('active', 'maintained')
+    AND a.archived_at IS NULL AND p.archived_at IS NULL AND t.archived_at IS NULL AS SIGNED) AS counts
+FROM versions v
+         JOIN assets a ON a.id = v.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
+WHERE v.id = ?;
+
+-- name: VersionCountsForShare :one
+-- VersionCountsForShare is VersionCounts, and keeps the answer from changing until the
+-- end of the transaction.
+-- authz: unscoped: import: the version of a scan whose upload was authorized (scan.import)
+SELECT CAST(v.state IN ('active', 'maintained')
+    AND a.archived_at IS NULL AND p.archived_at IS NULL AND t.archived_at IS NULL AS SIGNED) AS counts
+FROM versions v
+         JOIN assets a ON a.id = v.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
+WHERE v.id = ?
+FOR SHARE;
 
 -- ---------------------------------------------------------------------------
 -- Consistency check of the summary columns
@@ -291,7 +323,10 @@ SELECT f.id, f.product_id, a.product_id AS asset_product_id, f.occurrence_count,
              WHERE o.finding_id = f.id
                AND o.status = 'open'
                AND o.triage_state IN ('new', 'confirmed')
-               AND v.state IN ('active', 'maintained')) AS SIGNED) AS actual_counted_active,
+               AND v.state IN ('active', 'maintained')
+               AND a.archived_at IS NULL
+               AND p.archived_at IS NULL
+               AND t.archived_at IS NULL) AS SIGNED) AS actual_counted_active,
        f.mitigated_at,
        CAST(NOT (f.mitigated_at <=> IF(f.open_count = 0,
                                        (SELECT MAX(o.mitigated_at) FROM occurrences o WHERE o.finding_id = f.id),
@@ -312,6 +347,8 @@ SELECT f.id, f.product_id, a.product_id AS asset_product_id, f.occurrence_count,
                                       'available', 'none', 'unknown')) AS SIGNED) AS wrong_occurrence_fix_states
 FROM findings f
          JOIN assets a ON a.id = f.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
 WHERE f.id > sqlc.arg(after_id) AND f.id <= sqlc.arg(until_id)
 HAVING f.product_id <> asset_product_id OR f.occurrence_count <> actual_occurrences OR f.open_count <> actual_open
     OR f.active_count <> actual_active OR f.counted_active_count <> actual_counted_active
@@ -512,9 +549,24 @@ WHERE id = ?;
 
 -- name: GetDuplicateTarget :one
 -- authz: by checkDuplicateTarget: only a finding of the same product is accepted; any other ID is invalid like a missing one
-SELECT id, product_id, triage_state
-FROM findings
-WHERE id = ?;
+-- counts: whether the finding is active (open, new or confirmed) in a version that counts,
+-- read from the occurrences, because counted_active_count follows an archiving later.
+SELECT f.id, f.product_id, f.triage_state, f.open_count, f.active_count,
+       CAST(EXISTS (SELECT 1
+                    FROM occurrences o
+                             JOIN versions v ON v.id = o.version_id
+                             JOIN assets a ON a.id = v.asset_id
+                             JOIN products p ON p.id = a.product_id
+                             JOIN teams t ON t.id = p.team_id
+                    WHERE o.finding_id = f.id
+                      AND o.status = 'open'
+                      AND o.triage_state IN ('new', 'confirmed')
+                      AND v.state IN ('active', 'maintained')
+                      AND a.archived_at IS NULL
+                      AND p.archived_at IS NULL
+                      AND t.archived_at IS NULL) AS SIGNED) AS counts
+FROM findings f
+WHERE f.id = ?;
 
 -- name: ListOccurrenceVersionIDs :many
 -- authz: by LockFindingForTriage

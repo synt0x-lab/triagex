@@ -59,9 +59,16 @@ export function useTriageErrorMessage() {
         return t('findings.errors.generic');
       }
       const message = t('findings.errors.invalid', { field: t(fieldLabels[field]) });
-      // Why the server rejects a risk acceptance (e.g. beyond the policy's limit)
-      // is not obvious from the form.
-      return field === 'expires_at' ? `${message} ${t('findings.errors.expiresAt')}` : message;
+      // Why the server rejects a risk acceptance (e.g. beyond the policy's limit) or an
+      // original finding is not obvious from the form.
+      switch (field) {
+        case 'expires_at':
+          return `${message} ${t('findings.errors.expiresAt')}`;
+        case 'duplicate_of':
+          return `${message} ${t('findings.errors.duplicateOf')}`;
+        default:
+          return message;
+      }
     }
     switch (error.status) {
       case 403:

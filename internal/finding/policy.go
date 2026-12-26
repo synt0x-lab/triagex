@@ -154,10 +154,8 @@ func DefaultPolicy() Policy {
 			ChangeFalsePositive: approval,
 			ChangeNotApplicable: approval,
 			ChangeRiskAccepted:  approval,
-			ChangeDuplicate: {
-				Mode: ModeSelfService, SelfServiceMax: Threshold(severity.Critical), ChampionMax: Threshold(severity.High),
-			},
-			ChangeSeverity: approval,
+			ChangeDuplicate:     approval,
+			ChangeSeverity:      approval,
 		},
 		MaxRiskAcceptanceDays: map[severity.Level]int{
 			severity.Critical: 30, severity.High: 90, severity.Medium: 180, severity.Low: 365, severity.Info: 365,

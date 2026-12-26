@@ -865,8 +865,9 @@ CREATE TABLE findings (
     sla_due_at                    DATETIME(6)     AS (IF(sla_days IS NULL, NULL,
                                                          GREATEST(first_seen_at + INTERVAL sla_days DAY,
                                                                   COALESCE(sla_grace_until, first_seen_at)))) STORED,
-    -- Active occurrences (open, new or confirmed) on versions that count (active,
-    -- maintained): the findings that the SLA and dashboards count.
+    -- Active occurrences (open, new or confirmed) on versions that count (active or
+    -- maintained; asset, product and team not archived): the findings that the SLA and
+    -- dashboards count.
     counted_active_count          INT             NOT NULL DEFAULT 0,
     -- When the last occurrence was mitigated, while none is open: the "mitigated in the
     -- last 7/30 days" numbers and the list filter mitigated_from.
@@ -1299,8 +1300,7 @@ VALUES (NULL, 2, JSON_OBJECT(
                 'false_positive', JSON_OBJECT('mode', 'approval_required', 'champion_max_severity', 'high'),
                 'not_applicable', JSON_OBJECT('mode', 'approval_required', 'champion_max_severity', 'high'),
                 'risk_accepted', JSON_OBJECT('mode', 'approval_required', 'champion_max_severity', 'high'),
-                'duplicate', JSON_OBJECT('mode', 'self_service', 'self_service_max_severity', 'critical',
-                                         'champion_max_severity', 'high'),
+                'duplicate', JSON_OBJECT('mode', 'approval_required', 'champion_max_severity', 'high'),
                 'severity', JSON_OBJECT('mode', 'approval_required', 'champion_max_severity', 'high')),
         'max_risk_acceptance_days', JSON_OBJECT('critical', 30, 'high', 90, 'medium', 180, 'low', 365, 'info', 365),
         'mitigation_hold', JSON_OBJECT('enabled', TRUE, 'min_percent', 50, 'min_count', 10)),
@@ -1473,8 +1473,8 @@ VALUES (NULL, 1, JSON_OBJECT(
         UTC_TIMESTAMP(6));
 
 -- Products whose findings need their SLA days and counts recomputed: requested in the
--- transaction of a change (policy, product or asset criticality, version state) and
--- worked off by the sla.recompute job, which removes a row only if no newer request
+-- transaction of a change (policy, product or asset criticality, version state, archiving
+-- or restoring an asset, product or team) and worked off by the sla.recompute job, which removes a row only if no newer request
 -- arrived meanwhile (generation).
 CREATE TABLE sla_recompute (
     product_id   BIGINT      NOT NULL,
@@ -1692,7 +1692,7 @@ CREATE TABLE metrics_compliance (
 -- rows whose subject is gone.
 CREATE TABLE notification_outbox (
     id         BIGINT      NOT NULL AUTO_INCREMENT,
-    -- The event (finding event type, scan_held, version_end_of_life, account_security).
+    -- The event (finding event type, scan_held, version_end_of_life, ...).
     event      VARCHAR(32) NOT NULL,
     finding_id BIGINT      NULL,
     product_id BIGINT      NULL,
@@ -1714,7 +1714,7 @@ CREATE TABLE notifications (
     id         BIGINT      NOT NULL AUTO_INCREMENT,
     user_id    BIGINT      NOT NULL,
     kind       VARCHAR(32) NOT NULL,
-    -- NULL only for account security notifications.
+    -- NULL for notifications that are not about one product.
     product_id BIGINT      NULL,
     finding_id BIGINT      NULL,
     -- Events grouped into this notification (bulk actions, digests).

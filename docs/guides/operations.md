@@ -1,9 +1,296 @@
 # Operating TriageX
 
-This guide covers what an installation needs beyond the configuration reference in
-`triagex.example.yaml`: the database accounts, the audit key ring, verifying the audit
-log and shipping it off the host. The threats these measures answer are in the
-[threat model](../security/THREAT_MODEL.md).
+This guide covers installing, backing up and upgrading TriageX, and what its features need
+from the people who run it. Every setting is described in
+[triagex.example.yaml](../../triagex.example.yaml). The threats that the security measures
+answer are in the [threat model](../security/THREAT_MODEL.md).
+
+## Installation
+
+An installation needs, in this order: a verified release, MySQL 8.4 with two accounts, two
+key rings, the database schema, the server, the first administrator, and a reverse proxy
+with TLS. The Compose file of the release does the middle part.
+
+### With Docker Compose
+
+You need Docker with Compose 2.24 or newer. The file
+[docker-compose.release.yml](../../deploy/compose/docker-compose.release.yml) runs the
+released image and MySQL. It has no default passwords and listens on 127.0.0.1 only.
+
+1. **Choose a version** and [verify the image](verifying-releases.md).
+2. **Get the Compose file** of that version into a directory of its own:
+
+   ```sh
+   mkdir -m 0700 triagex && cd triagex
+   curl -fLO https://raw.githubusercontent.com/synt0x-lab/triagex/v0.1.0/deploy/compose/docker-compose.release.yml
+   ```
+
+3. **Write the settings** into a file `.env` next to it. The last line lets you leave out
+   `-f docker-compose.release.yml` in every command below:
+
+   ```sh
+   (umask 077; cat > .env <<EOF
+   TRIAGEX_VERSION=0.1.0
+   TRIAGEX_DB_PASSWORD=$(openssl rand -hex 24)
+   TRIAGEX_DB_MIGRATE_PASSWORD=$(openssl rand -hex 24)
+   TRIAGEX_PUBLIC_URL=https://triagex.example.com
+   COMPOSE_FILE=docker-compose.release.yml
+   EOF
+   )
+   ```
+
+   To run exactly the image you verified, add its digest to the version:
+   `TRIAGEX_VERSION=0.1.0@sha256:…`. MySQL takes over the two passwords when it starts for the
+   first time; changing them here later does not change them in the database.
+4. **Start it.** The first start creates the database accounts and both key rings, and
+   applies the schema:
+
+   ```sh
+   docker compose up -d --wait
+   ```
+
+5. **Create the first administrator.** The first command asks for a password:
+
+   ```sh
+   docker compose exec -it triagex triagex user create --username admin --display-name "Administrator"
+   docker compose exec triagex triagex role grant --username admin --role instance_admin
+   ```
+
+   `instance_admin` manages users and settings, but cannot see findings. Somebody needs the
+   role `security_lead` too, to create products and to triage: grant it the same way, or
+   later in the web UI. Keep a second instance administrator, in case one loses their
+   password or their second factor.
+6. **Set up the [reverse proxy](#reverse-proxy-with-tls)**, then log in at your address. The
+   default setting asks administrators and security roles for a second factor, so have an
+   authenticator app ready.
+7. **Set up the backup**, and try the restore once
+   ([Backup and restore](#backup-and-restore)).
+
+Other settings go into the optional file `triagex.env` next to the Compose file (mode 0600),
+under the names of `triagex.example.yaml` as environment variables. Run
+`docker compose up -d --wait` after a change:
+
+```sh
+TRIAGEX_SERVER__TRUSTED_PROXIES=172.18.0.1
+TRIAGEX_EMAIL__SMTP__HOST=smtp.example.com
+TRIAGEX_EMAIL__SMTP__FROM=TriageX <triagex@example.com>
+```
+
+MySQL gets 128 MiB of buffer pool, which is enough to start. For large installations set
+`TRIAGEX_DB_BUFFER_POOL` in `.env`, for example to `4G`. If the port 8080 is in use, set
+`TRIAGEX_HTTP_PORT`.
+
+### Without Compose
+
+1. Verify and unpack the server archive of the release (Linux), or use the image.
+2. Create the schema, both accounts and the setting for triggers in MySQL 8.4
+   ([Database accounts](#database-accounts)):
+
+   ```sql
+   CREATE DATABASE triagex CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   ```
+
+3. Create a system user for the server, and a directory that only this user can read for the
+   uploaded files (`storage.path`).
+4. Create both key rings as that user ([Audit key ring](#audit-key-ring),
+   [Secrets key ring](#secrets-key-ring)).
+5. Write the configuration file, starting from the `triagex.example.yaml` of that version. If
+   MySQL is on another host, set `database.tls`.
+6. Apply the schema with `triagex migrate up` ([Upgrading](#upgrading)), then run
+   `triagex serve --config <file>` under your service manager.
+7. Create the first administrator with `triagex user create` and `triagex role grant` as
+   above, then set up the reverse proxy and the backup.
+
+### Reverse proxy with TLS
+
+TriageX speaks plain HTTP; TLS is the job of a reverse proxy. The session cookie is sent
+over HTTPS only, so nobody can log in at `http://triagex.example.com`. An example for nginx
+on the same host:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name triagex.example.com;
+    ssl_certificate     /etc/nginx/triagex/cert.pem;
+    ssl_certificate_key /etc/nginx/triagex/key.pem;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    client_max_body_size 260m;      # a little more than import.max_upload_size
+    proxy_request_buffering off;    # stream uploads instead of storing them first
+    proxy_read_timeout 10m;         # import.upload_timeout
+    proxy_send_timeout 10m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
+- **HSTS.** With the `Strict-Transport-Security` header, browsers refuse plain HTTP for this host
+  name for the given time (here one year), whatever runs there. Start with a short time, such
+  as `max-age=300`, until TLS works.
+- **Host.** Pass the original `Host` on. TriageX compares it with the browser's `Origin` and
+  refuses requests of other sites.
+- **Client addresses.** Set `server.trusted_proxies` to the address the proxy connects from.
+  Otherwise the audit log shows the proxy's address, and the limit of failed logins counts
+  all people together. With the Compose file and a proxy on the same host, this is the
+  gateway of the stack's network. Look again after `docker compose down`, which removes the
+  network:
+
+  ```sh
+  docker network inspect triagex-release_default --format '{{(index .IPAM.Config 0).Gateway}}'
+  ```
+
+- **Public address.** `server.public_url` (`TRIAGEX_PUBLIC_URL` in the Compose file) is the
+  address in the browser. Links in e-mails and Jira issues, and single sign-on, use it.
+- **Health.** `/healthz` answers while the process runs, `/readyz` when it reaches the
+  database too.
+
+### Disk encryption
+
+TriageX stores reports, attachments and the content of the database unencrypted. Only the keys
+of second factors, Jira tokens and single sign-on tokens are encrypted; passwords and API tokens
+are hashed. Put the volumes of the server and of MySQL on an encrypted disk.
+
+### Outbound connections
+
+TriageX needs no connection to the internet until you switch on a feature that does. MySQL never
+needs one. If you limit outbound connections at the firewall, allow DNS and these from the
+server:
+
+| Feature | Destination |
+|---|---|
+| E-mail | your mail server, on `email.smtp.port` |
+| Single sign-on | your identity provider, HTTPS |
+| Jira | the address of each connection, HTTPS |
+| Daily download of KEV and EPSS | `www.cisa.gov` and `epss.empiricalsecurity.com`, HTTPS |
+| `auth.breached_password_api` | `api.pwnedpasswords.com`, HTTPS |
+
+With Docker on Linux, rules for containers belong into the `DOCKER-USER` chain: their traffic
+does not pass the host's own `INPUT` and `OUTPUT` rules.
+
+## Backup and restore
+
+Four things belong to a backup. Without one of them, a restore is not complete:
+
+| What | Where | Without it |
+|---|---|---|
+| Database | MySQL schema `triagex` | nothing is left |
+| Uploaded files (reports, attachments) | `storage.path`; volume `triagex-data` | findings stay, their reports and attachments are gone |
+| Audit key ring | `audit.keys_file`; volume `triagex-audit` | the audit log cannot be verified |
+| Secrets key ring | `secrets.keys_file`; volume `triagex-secrets` | people with a second factor cannot log in, Jira tokens must be entered again |
+
+Keep a copy of `.env` and `triagex.env` too, or of your configuration file.
+
+**Keep the key rings apart from the database backup.** Whoever has the database and the
+audit keys can forge the audit log; with the secrets keys they can copy the second factors.
+The key rings change only when you add a key, so one copy after the installation and after
+each rotation is enough.
+
+### Backup
+
+Back up the database first and the files after it. Every file that the database names is
+then in the backup, apart from those that TriageX deletes in between because their retention
+is over. The server can keep running.
+
+With the Compose file, as a script that runs every day:
+
+```sh
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd /srv/triagex    # the directory of the Compose file
+backup=/backup/triagex/$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p "$backup"
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump \
+  --user=triagex_migrate --single-transaction --no-tablespaces --set-gtid-purged=OFF triagex' |
+  gzip > "$backup/database.sql.gz"
+docker compose cp triagex:/var/lib/triagex/. - | gzip > "$backup/files.tar.gz"
+docker compose exec -T triagex triagex audit verify > "$backup/audit-head.txt"
+```
+
+The key rings, to another place:
+
+```sh
+umask 077
+keys=/safe/triagex-keys
+mkdir -p "$keys"
+docker compose cp triagex:/var/lib/triagex-audit/. - > "$keys/audit-keys.tar"
+docker compose cp triagex:/var/lib/triagex-secrets/. - > "$keys/secrets-keys.tar"
+```
+
+Without Compose, run the same `mysqldump` as the migration account (the application account
+does not see the triggers, so its dump would lack them), and copy `storage.path` and the two
+key files with their owners and modes.
+
+The backups contain reports, which can hold secrets, and the password hashes. Encrypt them,
+and limit who can read them. A file that TriageX deleted stays in older backups until you
+delete those.
+
+### Restore
+
+Restore into an empty installation of the **same version**, and upgrade afterwards if you
+want to. With the Compose file: put it into a new directory with `.env` and `triagex.env`.
+The database passwords may be new ones. Then run this script there:
+
+```sh
+#!/usr/bin/env bash
+set -euo pipefail
+backup=/backup/triagex/20270115T020000Z
+keys=/safe/triagex-keys
+docker compose up --no-start    # creates the volumes, starts nothing
+docker compose cp - triagex-keys:/var/lib/triagex-audit < "$keys/audit-keys.tar"
+docker compose cp - triagex-secrets-keys:/var/lib/triagex-secrets < "$keys/secrets-keys.tar"
+gunzip -c "$backup/files.tar.gz" | docker compose cp - triagex:/var/lib/triagex
+docker compose up -d --wait mysql
+gunzip -c "$backup/database.sql.gz" | docker compose exec -T mysql sh -c \
+  'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --user=triagex_migrate triagex'
+docker compose up -d --wait
+```
+
+Then check it:
+
+```sh
+docker compose exec triagex triagex audit verify --anchor <the head in audit-head.txt>
+docker compose exec triagex triagex findings verify
+```
+
+The first command proves that the audit log is complete up to the backup and that the key
+ring fits. Then log in with a second factor, and download the report of a scan.
+
+Try a restore before you need it, on another host or under another project name
+(`COMPOSE_PROJECT_NAME` in `.env`, with another port).
+
+## Upgrading
+
+Read the [changelog](../../CHANGELOG.md) first, then make a backup. There is no way back to an
+older version on a migrated database: to go back, restore the backup.
+
+With the Compose file, set the new version in `.env`, compare the Compose file of the new
+version with yours, and run:
+
+```sh
+docker compose pull
+docker compose up -d --wait
+```
+
+The one-shot `triagex-migrate` service migrates the database, and the server starts only
+after it has finished.
+
+Without Compose, run the migrations as a separate step before the new version starts:
+
+```sh
+TRIAGEX_DATABASE__MIGRATE_USER=triagex_migrate \
+TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE=/run/secrets/triagex_db_migrate_password \
+triagex migrate up
+```
+
+This keeps the migration credentials out of the running server. Alternatively,
+`database.auto_migrate: true` applies the migrations at startup. It then needs the
+migration account too, opens one connection with it and closes it before serving.
 
 ## Release artifacts and license
 
@@ -42,25 +329,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON triagex.* TO 'triagex'@'%';
 
 At startup the server reads its own grants (`SHOW GRANTS`). If the application account
 has more than the four privileges above, the server logs an error naming the extra
-grants. It still starts, so that an existing installation can be fixed without
-downtime.
-
-### Upgrading
-
-Run the migrations as a separate step before the new version starts:
-
-```sh
-TRIAGEX_DATABASE__MIGRATE_USER=triagex_migrate \
-TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE=/run/secrets/triagex_db_migrate_password \
-triagex migrate up
-```
-
-This keeps the migration credentials out of the running server. Alternatively,
-`database.auto_migrate: true` applies the migrations at startup. It then needs the
-migration account too, opens one connection with it and closes it before serving.
-
-The Docker Compose stack does the first: a one-shot `triagex-migrate` service migrates,
-and the server starts only after it has finished.
+grants. It still starts, so that the grants can be corrected without downtime.
 
 ### Triggers and the binary log
 
@@ -71,7 +340,7 @@ lets an account without `SUPER` create triggers only when
 
 - **Self-managed MySQL:** start the server with `--log-bin-trust-function-creators=ON`,
   or set it once with `SET PERSIST log_bin_trust_function_creators = ON` as root. The
-  Compose stack sets it.
+  Compose files set it.
 - **Managed databases** (Amazon RDS and Aurora, Azure Database for MySQL, Google Cloud
   SQL): set `log_bin_trust_function_creators = 1` in the instance's parameter group or
   server parameters. `SUPER` is not available there.
@@ -79,20 +348,6 @@ lets an account without `SUPER` create triggers only when
 The setting lets accounts that create triggers or stored functions skip a check for
 statements that are unsafe to replicate. The triggers of TriageX only compare columns
 and signal errors.
-
-### Existing installations
-
-Installations set up before the two accounts existed use one account with
-all privileges on the schema. To move one:
-
-1. Create the migration account as above. Keep or create the application account.
-2. Revoke everything from the application account, then grant the four privileges:
-   `REVOKE ALL PRIVILEGES ON triagex.* FROM 'triagex'@'%'` followed by the `GRANT`
-   above.
-3. Set `database.migrate_user`, run `triagex migrate up`, then start the server.
-
-For the development Compose stack it is simpler to recreate the volume:
-`docker compose -f deploy/compose/docker-compose.yml down -v`.
 
 ## Audit key ring
 
@@ -260,10 +515,6 @@ triagex secrets keygen --file /etc/triagex/secrets.keys   # creates or appends k
 - **Rotation.** Append a key with `keygen`, restart the server so that it encrypts with
   the new key, run `triagex secrets rotate` (re-encrypts every stored secret with the
   newest key, in batches), then remove the old key and restart again.
-- **Upgrading** to this version: create the key ring before starting the new server
-  (Docker Compose does it with the `triagex-secrets-keys` service), and tell the
-  privileged users that they will be asked to set up a second factor at their next
-  request. Set `optional` first if they need time.
 
 ## Single sign-on
 
@@ -427,9 +678,9 @@ read, which does not stop the others). Issues that Jira no longer finds are mark
 "Not found in Jira" and read again once a day. After fixing a connection,
 `triagex jira sync` runs a synchronization at once instead of waiting; it waits for a
 run of the server that is still going, prints each connection's result and exits with
-an error when one failed (the comments it queues are sent by the server). Measured against a fake Jira without
-latency, a connection with 20,000 issues synchronizes in about 5 seconds, plus Jira's
-answer time for 200 searches.
+an error when one failed (the comments it queues are sent by the server). For a connection with
+20,000 issues, TriageX's own work takes about 5 seconds; Jira's answer time for 200 searches
+comes on top.
 
 TriageX never repeats a write that Jira may have carried out: when creating an issue
 or a comment times out after the request was sent, or Jira (or a gateway in front of
@@ -474,6 +725,7 @@ test project:
    (`*bold*`, `{code}`, `[x|https://example.com]`, `@mention`); Jira shows it as
    written, without formatting, links or mentions.
 
+## Assignment rules
 
 New findings can be assigned on import, without anyone reading them first.
 Rules only fill an empty assignee; an assignment by hand is never replaced.
@@ -504,7 +756,8 @@ A person is assigned only while they are active and can see the product's findin
 as for a manual assignment. A rule of a person who lost access is marked on the
 product page and assigns nobody. Each scan reports the findings it assigned and the
 skipped owners (`triagexctl` prints them). Assignees are notified like for any
-assignment, in their digest.
+assignment: at once unless they chose otherwise, and one notification stands for many
+findings.
 
 ## Quotas
 
@@ -561,6 +814,8 @@ cannot fill the disk or load the database:
 
 ## Dashboard trends
 
+What each number counts is in [How TriageX decides](how-triagex-decides.md#trends).
+
 The periodic job `metrics.snapshot` (every 10 minutes, one instance at a time) writes
 each UTC day once, as soon as it is over. A run in the first hour of a day
 captures the previous day from the live data. A later run, for example after the
@@ -568,21 +823,21 @@ server was down over midnight, reconstructs it instead. Days missed while the se
 down are reconstructed as well. Reconstructed days are marked in the API and drawn
 dashed or faded in the UI.
 
-A new installation, or one upgraded from before trends, starts its history with
-yesterday. To fill earlier days from the findings' history, run once:
+The history of a new installation starts with the day before its first run. To reconstruct
+days again, or earlier days, from the findings' history, run:
 
 ```sh
-triagex metrics backfill --since 2025-12-01
+triagex metrics backfill --since 2027-01-01
 ```
 
 - `--until` defaults to yesterday. The command reconstructs at most two years and never
   overwrites a day captured live. Running it again replaces earlier reconstructions.
 - It runs against a live instance and waits up to a minute for a running snapshot.
 - Reconstructed days use today's severities, triage states and version states, so a
-  finding that was risk accepted last month is not active on any reconstructed day.
+  finding that was risk accepted last month is not active on any reconstructed day. The
+  same applies to findings of archived assets, products and teams.
 - It reconstructs about a day per second: 730 days took 14 minutes at 5 million
   findings.
-
 
 Trend rows are kept without limit, at about 1.1 million small rows a year with 500
 products.
@@ -618,6 +873,7 @@ email:
   triagex email test admin@example.com
   ```
 
+- Who hears about what is in [How TriageX decides](how-triagex-decides.md#notifications).
 - People need an e-mail address on their account. Each person chooses per event:
   immediately, in the daily digest or off, with or without e-mail. They also choose
   the language of their e-mails; `notifications.default_locale` applies until they do.
@@ -656,9 +912,8 @@ TRIAGEX_SMTP_HOST=mailpit docker compose -f deploy/compose/docker-compose.yml \
 
 At scale (measured with 5.3 million findings): the hourly deadline scan
 reads the counted active findings due in its window (7 days back, 90 ahead; 712,800
-there) in about 4 s. Its first run after the upgrade announces every finding that is
-due soon or overdue at once (92,750 there) in about 24 s, with no transaction longer
-than 0.7 s; most of them reach people through the daily digest. 5,000 events of bulk
+there) in about 4 s. A run that announces 92,750 findings at once takes about 24 s, with no
+transaction longer than 0.7 s; most of them reach people through the daily digest. 5,000 events of bulk
 actions are delivered in about 1.3 s, and the unread count of a person with 10,000
 notifications takes about 10 ms.
 
@@ -712,22 +967,15 @@ sorted, with the "Export CSV" and "Export JSON" buttons on the findings page or
 
 ## License policy
 
-The license policy decides which licenses of components give findings. A
-new installation uses the documented default; a Security Lead (`risk_policy.manage`)
+The license policy decides which licenses of components give findings. A new installation
+uses the [default categories](how-triagex-decides.md#licenses); a Security Lead (`risk_policy.manage`)
 changes it on the License policy page or with `PUT /api/v1/license-policy`, audited
 as `license_policy.update` with the old and new policy.
 
-- **Upgrading to migration 00037** rebuilds the `findings` and `finding_sources` tables
-  (MySQL copies a table to add a check constraint): about 40 minutes for 5 million
-  findings on a developer machine, during which imports, triage and the list wait. Plan the upgrade for a
-  quiet time.
-- **After the upgrade** the job `license.reevaluate` evaluates the components already
-  stored, once (about a minute for 20 million version components): the license
-  findings of existing SBOMs appear without a new scan.
-- **After a policy change** the same job, enqueued with the change, applies it within
-  seconds for small installations and about a minute for 20 million version
-  components; the page
-  shows "being re-evaluated" until then. Only scopes with a license whose rating
+- **After a policy change** the job `license.reevaluate`, enqueued with the change, applies
+  it to the components already stored: within seconds for small installations, in about a
+  minute for 20 million version components. The page shows "being re-evaluated" until
+  then. Only scopes with a license whose rating
   changed are touched; versions that are end of life or archived keep their findings.
   The run is in the server log (`license policy applied`, with the counts).
 - New SPDX license list versions come with TriageX releases.
@@ -764,14 +1012,11 @@ an Instance Admin (`settings.manage`) loads; nothing is downloaded unless switch
 - **Staleness:** EPSS data older than 7 days and a KEV catalog older than 14 days
   (by the files' own dates) are marked stale and announced to Instance Admins once. They
   stay in use until newer files are loaded.
-- **Upgrading to migration 00038** only creates tables; it takes well under a second.
 
 ## Risk score
 
-Every finding has a risk score from 0 to 100 and a priority band P1 to P4:
-severity points, plus points for KEV or EPSS, times the multipliers of the asset's
-criticality, exposure and environment, plus tag modifiers. The findings list sorts by it
-by default; the finding page explains each score.
+Every finding has a risk score from 0 to 100 and a priority P1 to P4. The formula and the
+default weights are in [How TriageX decides](how-triagex-decides.md#risk-score).
 
 - **Weights:** Security Leads (`risk_policy.manage`) change them on the page Risk policy
   (`PUT /api/v1/risk-policy`, audited as `risk_policy.update` with the old and new
@@ -787,10 +1032,6 @@ by default; the finding page explains each score.
   from the policy first.
 - **Checking:** `triagex findings verify` also compares every stored score with the
   policy in force (products waiting for the job are skipped).
-- **Upgrading to migration 00039** scores every existing finding with the default
-  weights in one statement: about 25 seconds per million findings
-  (2 minutes 9 seconds for 5.3 million on the measurement machine). Plan the upgrade
-  of a large instance with that in mind; nothing else needs to be done.
 - **Storage:** the recompute commits a transaction about every 50 ms. On storage with
   uneven fsync latency (consumer SSDs without DRAM cache) some of them wait up to about
   a second; on the measurement machine they came every five seconds, with the file
@@ -804,7 +1045,8 @@ by default; the finding page explains each score.
 People who can comment on or triage a finding attach files to comments, decisions and
 proposals. Files are stored like reports, under `storage.path/attachments/`,
 unchanged and not encrypted by TriageX: include the directory in the encrypted backups
-of the reports.
+of the reports. The accepted types are in
+[How TriageX decides](how-triagex-decides.md#attachments).
 
 - `attachments.max_size` bounds one file (25 MiB by default, 1 MiB to 512 MiB). The
   request has the time of report uploads, `import.upload_timeout`; behind a reverse
@@ -835,22 +1077,42 @@ the team), and list them as testers on the assessment; SSO groups can map to the
 - Draft files count against the product's storage quota; files of an assessment (scope
   documents, the final report) belong to no product and count against no quota, at most
   50 per assessment. Both live under `storage.path/attachments/`.
-- Migration 00041 drops the `source_type` CHECK of `findings` instead of rebuilding the
-  table. `triagex findings verify` reports findings with an unknown source type, and
+- `triagex findings verify` reports findings with an unknown source type, and
   manual findings without their row in `manual_findings` or the other way round.
 - A product or asset that an assessment or a draft refers to, also a deleted one, cannot
   be deleted (409 `not_empty`); archive it instead.
 - Publishing waits for the import locks of the drafts' assets (at most 30 s, then 429),
   so a large publication delays scanner imports of those assets briefly.
 
+## Archiving assets, products and teams
+
+[How TriageX decides](how-triagex-decides.md#assets-and-versions) says what archiving
+changes. In operation:
+
+- The request only counts the findings that stop counting and stores the change. The job
+  `sla.recompute` then updates the findings in batches of 1,000 at its next run, within a
+  minute; global and team dashboards follow with their next refresh. The same applies to
+  restoring.
+- While an import into the asset is running, archiving the asset or its product waits
+  for it. Archiving the team does not wait; the findings of the import are counted right
+  after it ends.
+- The audit events `asset.archive`, `product.archive` and `team.archive` name the findings
+  that stopped counting (`counted_findings`) and the overdue ones (`overdue_findings`).
+  They are counted just before the change, which takes a few seconds for a product with
+  hundreds of thousands of findings and locks nothing. Findings that an import adds in
+  these seconds, or that a running import adds to an archived team, can be missing from
+  the numbers; they stop counting all the same.
+- `triagex findings verify` knows the rule. In the minutes until the job has run, it can
+  report findings with an old `counted_active_count`; run it again afterwards.
+
 ## Version archiving
 
 Every scanned branch becomes a version, and its findings count in the SLAs until the
-version is archived. An hourly job archives `active` versions that had no scan for a
+version is archived ([what each state means](how-triagex-decides.md#assets-and-versions)). An hourly job archives `active` versions that had no scan for a
 number of days. Archived versions stop counting in dashboards and SLAs and
 free a slot of `catalog.max_active_versions_per_asset`; a new scan reactivates them.
 
-- **After the upgrade the job runs as a dry run**: it only counts what it would
+- **At first the job runs as a dry run**: it only counts what it would
   archive. An Instance Admin reviews the stale versions on the products page
   ("Automatic version archiving") and switches the mode to "Enabled", or to
   "Disabled". The change is in the audit log (category "System settings",
@@ -869,8 +1131,7 @@ free a slot of `catalog.max_active_versions_per_asset`; a new scan reactivates t
   archived automatically"): one notification per product and run with the
   number of versions and open findings, in the daily digest unless they choose
   otherwise. Versions without open findings are archived silently.
-- The last scan of a version is the upload time of its newest scan. The upgrade fills
-  it from the scan history (report retention deletes the files, not the scans), so
-  versions that were scanned long ago are stale from the first run.
+- The last scan of a version is the upload time of its newest scan. Report retention does not
+  change it: it deletes the files, not the scans.
 - The job and its result are in the server log (`version archiving`, with the counts)
   whenever a version is stale.

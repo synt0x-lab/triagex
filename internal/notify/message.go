@@ -33,8 +33,16 @@ type Params struct {
 	Version   string `json:"version,omitempty"`
 	VersionID int64  `json:"version_id,omitempty"`
 	Asset     string `json:"asset,omitempty"`
-	// Open is the number of open findings of automatically archived versions.
-	Open int `json:"open,omitempty"`
+	// Open is the number of open findings of automatically archived versions, or of
+	// the findings that stopped counting when Object was archived, Overdue the overdue
+	// ones of these.
+	Open    int `json:"open,omitempty"`
+	Overdue int `json:"overdue,omitempty"`
+	// Object is what was archived: asset, product or team.
+	Object  string `json:"object,omitempty"`
+	AssetID int64  `json:"asset_id,omitempty"`
+	Team    string `json:"team,omitempty"`
+	TeamID  int64  `json:"team_id,omitempty"`
 	// Days is the SSO inactivity setting of disabled accounts, or the age
 	// of stale intelligence or how long its download has failed.
 	Days int `json:"days,omitempty"`
@@ -125,6 +133,8 @@ type texts struct {
 	labels                                map[string]string
 	// intel are the texts of intelligence notifications, by "kind.problem".
 	intel map[string]string
+	// objects name what was archived, with its name.
+	objects map[string]string
 }
 
 var catalogs = map[string]texts{
@@ -143,6 +153,7 @@ var catalogs = map[string]texts{
 			KindSLAOverdue:       "Findings are overdue",
 			KindRiskExpiring:     "Risk acceptances expire soon",
 			KindVersionEOL:       "A version was set to end of life",
+			KindArchived:         "Findings stopped counting because of an archiving",
 			KindVersionArchived:  "Versions with open findings were archived automatically",
 			KindAccountsDisabled: "Inactive single sign-on accounts were disabled",
 			KindIntelProblem:     "Vulnerability intelligence needs attention",
@@ -158,6 +169,7 @@ var catalogs = map[string]texts{
 			KindSLAOverdue:       "%[2]d finding(s) are overdue.",
 			KindRiskExpiring:     "%[2]d risk acceptance(s) expire within 7 days.",
 			KindVersionEOL:       "%[1]s set version %[5]s of %[6]s to end of life: its findings no longer have deadlines.",
+			KindArchived:         "%[1]s archived %[11]s: %[8]d finding(s), %[12]d of them overdue, no longer count in SLAs and dashboards.",
 			KindVersionArchived:  "%[2]d version(s) without a recent scan were archived automatically: %[8]d open finding(s) no longer count in SLAs and dashboards.",
 			KindAccountsDisabled: "%[2]d account(s) were disabled because nobody logged in to them through single sign-on for %[9]d days. The next single sign-on login enables an account again.",
 			KindIntelProblem:     "%[10]s",
@@ -174,6 +186,7 @@ var catalogs = map[string]texts{
 			KindAssigned:        "%d finding(s) assigned to you",
 			KindProposalDecided: "%d of your proposals decided",
 			KindVersionEOL:      "%d version(s) set to end of life",
+			KindArchived:        "%d asset(s), product(s) or team(s) archived with findings that counted",
 			KindVersionArchived: "%d version(s) with open findings archived automatically",
 		},
 		outcomes: map[string]string{"approved": "approved", "rejected": "rejected", "superseded": "superseded by another decision"},
@@ -185,7 +198,8 @@ var catalogs = map[string]texts{
 			"auth.password_change":           "Your password was changed",
 			"user.password_set":              "A new password was set for your account by an administrator",
 		},
-		labels: map[string]string{"finding": "Finding", "product": "Product", "severity": "Severity", "open": "Open in TriageX:"},
+		labels:  map[string]string{"finding": "Finding", "product": "Product", "severity": "Severity", "open": "Open in TriageX:"},
+		objects: map[string]string{"asset": "the asset %s", "product": "the product %s", "team": "the team %s"},
 		intel: map[string]string{
 			"kev.stale":             "The CISA KEV catalog in TriageX is %d days old. It is still used, but new known exploited vulnerabilities are missing until a new catalog is loaded.",
 			"epss.stale":            "The EPSS scores in TriageX are %d days old. They are still used; load a current file or check the download.",
@@ -208,6 +222,7 @@ var catalogs = map[string]texts{
 			KindSLAOverdue:       "Findings sind überfällig",
 			KindRiskExpiring:     "Risikoakzeptanzen laufen bald ab",
 			KindVersionEOL:       "Eine Version wurde auf End of Life gesetzt",
+			KindArchived:         "Findings zählen wegen einer Archivierung nicht mehr",
 			KindVersionArchived:  "Versionen mit offenen Findings wurden automatisch archiviert",
 			KindAccountsDisabled: "Inaktive Single-Sign-on-Konten wurden deaktiviert",
 			KindIntelProblem:     "Schwachstelleninformationen brauchen Aufmerksamkeit",
@@ -223,6 +238,7 @@ var catalogs = map[string]texts{
 			KindSLAOverdue:       "%[2]d Finding(s) sind überfällig.",
 			KindRiskExpiring:     "%[2]d Risikoakzeptanz(en) laufen innerhalb von 7 Tagen ab.",
 			KindVersionEOL:       "%[1]s hat die Version %[5]s von %[6]s auf End of Life gesetzt: Ihre Findings haben keine Fristen mehr.",
+			KindArchived:         "%[1]s hat %[11]s archiviert: %[8]d Finding(s), davon %[12]d überfällig, zählen nicht mehr in SLAs und Dashboards.",
 			KindVersionArchived:  "%[2]d Version(en) ohne aktuellen Scan wurden automatisch archiviert: %[8]d offene(s) Finding(s) zählen nicht mehr in SLAs und Dashboards.",
 			KindAccountsDisabled: "%[2]d Konto/Konten wurden deaktiviert, weil sich seit %[9]d Tagen niemand per Single Sign-on daran angemeldet hat. Die nächste Single-Sign-on-Anmeldung aktiviert ein Konto wieder.",
 			KindIntelProblem:     "%[10]s",
@@ -239,6 +255,7 @@ var catalogs = map[string]texts{
 			KindAssigned:        "%d Ihnen zugewiesene(s) Finding(s)",
 			KindProposalDecided: "%d Ihrer Vorschläge entschieden",
 			KindVersionEOL:      "%d Version(en) auf End of Life gesetzt",
+			KindArchived:        "%d archivierte(s) Asset(s), Produkt(e) oder Team(s), deren Findings nicht mehr zählen",
 			KindVersionArchived: "%d Version(en) mit offenen Findings automatisch archiviert",
 		},
 		outcomes: map[string]string{"approved": "freigegeben", "rejected": "abgelehnt", "superseded": "durch eine andere Entscheidung ersetzt"},
@@ -250,7 +267,8 @@ var catalogs = map[string]texts{
 			"auth.password_change":           "Ihr Passwort wurde geändert",
 			"user.password_set":              "Für Ihr Konto wurde von der Administration ein neues Passwort gesetzt",
 		},
-		labels: map[string]string{"finding": "Finding", "product": "Produkt", "severity": "Schweregrad", "open": "In TriageX öffnen:"},
+		labels:  map[string]string{"finding": "Finding", "product": "Produkt", "severity": "Schweregrad", "open": "In TriageX öffnen:"},
+		objects: map[string]string{"asset": "das Asset %s", "product": "das Produkt %s", "team": "das Team %s"},
 		intel: map[string]string{
 			"kev.stale":             "Der CISA-KEV-Katalog in TriageX ist %d Tage alt. Er wird weiter verwendet, aber neue bekannt ausgenutzte Schwachstellen fehlen, bis ein neuer Katalog geladen wird.",
 			"epss.stale":            "Die EPSS-Werte in TriageX sind %d Tage alt. Sie werden weiter verwendet; laden Sie eine aktuelle Datei oder prüfen Sie den Download.",
@@ -303,7 +321,11 @@ func (r renderer) renderEvent(b *strings.Builder, m *message, t texts) {
 	if format, ok := t.intel[p.Intel+"."+p.Problem]; ok {
 		intel = fmt.Sprintf(format, p.Days)
 	}
-	fmt.Fprintf(b, t.lines[m.Kind]+"\n", actor, max(m.Count, 1), t.outcomes[p.Outcome], p.Held, p.Version, p.Asset, action, p.Open, p.Days, intel)
+	var object string
+	if format, ok := t.objects[p.Object]; ok {
+		object = fmt.Sprintf(format, map[string]string{"asset": p.Asset, "product": p.Product, "team": p.Team}[p.Object])
+	}
+	fmt.Fprintf(b, t.lines[m.Kind]+"\n", actor, max(m.Count, 1), t.outcomes[p.Outcome], p.Held, p.Version, p.Asset, action, p.Open, p.Days, intel, object, p.Overdue)
 	if m.Count <= 1 && p.Title != "" {
 		fmt.Fprintf(b, "\n%s: %s\n", t.labels["finding"], p.Title)
 		if p.Severity != "" {
@@ -354,6 +376,10 @@ func (r renderer) eventLink(m *message) string {
 		return r.link("/users?disabled=sso_inactive")
 	case m.Kind == KindIntelProblem:
 		return r.link("/vulnerability-intelligence")
+	case m.Kind == KindArchived && p.AssetID != 0:
+		return r.link("/assets/" + strconv.FormatInt(p.AssetID, 10))
+	case m.Kind == KindArchived && p.TeamID != 0:
+		return r.link("/teams/" + strconv.FormatInt(p.TeamID, 10))
 	case m.Kind == KindProposalWaiting && m.Count > 1:
 		return r.link("/proposals")
 	case m.Kind == KindAssigned && m.Count > 1:

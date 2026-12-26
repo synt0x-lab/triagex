@@ -25,7 +25,7 @@ const (
 // The format is included so that every source belongs to exactly one scan scope
 // (version, format, tool). Most tools reporting through two formats produce different
 // identities anyway; ZAP's JSON and XML reports do not, so uploading both keeps each
-// finding twice (notes on part 1).
+// finding twice.
 func Fingerprint(format parser.Format, f *parser.Finding) []byte {
 	h := sha256.New()
 	field(h, fingerprintDomain)

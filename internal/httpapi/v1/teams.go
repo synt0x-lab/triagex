@@ -66,7 +66,7 @@ type UpdateTeamInput struct {
 		Slug        *string `json:"slug,omitempty" minLength:"1" maxLength:"64"`
 		Name        *string `json:"name,omitempty" minLength:"1" maxLength:"128"`
 		Description *string `json:"description,omitempty" maxLength:"2000"`
-		Archived    *bool   `json:"archived,omitempty" doc:"Archive (true) or restore (false) the team"`
+		Archived    *bool   `json:"archived,omitempty" doc:"Archive (true) or restore (false) the team. The findings of an archived team stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates"`
 	}
 }
 

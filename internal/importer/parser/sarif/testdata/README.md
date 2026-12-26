@@ -23,9 +23,9 @@ What the samples cover, besides the happy path:
   snippets, so identity falls back to path and line.
 - gitleaks tags nothing, puts the raw secret into `region.snippet` and commit metadata
   (SHA, author, e-mail, date, message) into `partialFingerprints`. It is recognized by
-  its driver name; before the end-of-M3 review its results were weaknesses that kept the secret as
-  their snippet, and all results of a rule by one author shared the fingerprint
-  `author:...` (`TestGitleaksSample`). The redaction keeps the report's structure; a
+  its driver name: its results are secrets, without the snippet and without these
+  fingerprints, which all results of a rule by one author would share
+  (`author:...`, `TestGitleaksSample`). The redaction keeps the report's structure; a
   real secret must never be committed here (the repository's own gitleaks scan has no
   allowlist for this file).
 

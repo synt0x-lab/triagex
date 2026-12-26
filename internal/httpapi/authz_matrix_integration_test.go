@@ -519,8 +519,8 @@ func (m *matrix) golden() string {
 	return b.String()
 }
 
-// TestAuthorizationMatrix is the authorization matrix and the real-stack check of
-// the end-of-M3 review.
+// TestAuthorizationMatrix sends every operation as every kind of principal through the
+// production router and compares the answers with the reviewed matrix.
 func TestAuthorizationMatrix(t *testing.T) {
 	t.Parallel()
 	// The fixture table does not need the world: a missing fixture fails at once.

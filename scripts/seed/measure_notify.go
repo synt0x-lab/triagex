@@ -22,7 +22,7 @@ import (
 	"github.com/synt0x-lab/triagex/internal/platform/jobs"
 )
 
-// Sizes of the notification measurement (end-of-M6 review point 3).
+// Sizes of the notification measurement.
 const (
 	measureNotifyPrefix   = "measure-notify-"
 	measureDigestPeople   = 1000 // people with a daily digest
@@ -33,7 +33,7 @@ const (
 	measureReads          = 20     // repetitions of each read
 )
 
-// Targets of the end-of-M6 review (server time).
+// Targets: server time.
 
 const (
 	targetDeadlineSteady = 10 * time.Second

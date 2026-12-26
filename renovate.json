@@ -57,6 +57,12 @@
       "allowedVersions": "<6"
     },
     {
+      "description": "jsdom: Vitest cannot read the Blobs of jsdom 31.3 and newer, so the upload tests fail; remove this once Vitest supports them",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["jsdom"],
+      "allowedVersions": "<31.3"
+    },
+    {
       "description": "Keep the Node.js version in sync across web/.node-version and the Dockerfile",
       "matchPackageNames": ["node"],
       "groupName": "node.js"

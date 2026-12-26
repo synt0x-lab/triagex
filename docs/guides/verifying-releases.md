@@ -24,6 +24,18 @@ ISSUER="https://token.actions.githubusercontent.com"
 Tools: [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 2.4 or
 newer and/or the [GitHub CLI](https://cli.github.com/) 2.50 or newer.
 
+## Versions and tags
+
+| Name | Meaning |
+|---|---|
+| `X.Y.Z`, for example `0.1.0` | One release. It always names the same version. |
+| `X.Y` and `latest` | The last published release of `X.Y`, and the last published release. They move. |
+| `X.Y.Z-rc.N` | A prerelease, from the Git tag `vX.Y.Z-rc.N`. It moves neither `X.Y` nor `latest`. |
+
+The files and images of a published release are not replaced. If a release is broken, it gets
+a new version. This is a rule of the project, not a technical guarantee: a registry lets its
+owner move a tag. The digest is the guarantee.
+
 ## Images
 
 Resolve the tag to its digest first, verify the digest, and deploy by that digest, so

@@ -114,12 +114,50 @@ func (s *Service) CreateTeam(ctx context.Context, in TeamInput) (Team, error) {
 	return team, err
 }
 
+// countTeamArchiving is countAssetArchiving for a team.
+func (s *Service) countTeamArchiving(ctx context.Context, id int64, archived *bool) (*archiveImpact, error) {
+	if archived == nil || !*archived {
+		return nil, nil
+	}
+	q := db.New(s.db)
+	row, err := q.GetTeam(ctx, id)
+	if err != nil {
+		return nil, readErr(err, "team", id)
+	}
+	if err := s.canChange(ctx, authz.TeamManage, authz.Team(id)); err != nil {
+		return nil, err
+	}
+	if row.ArchivedAt.Valid {
+		return nil, nil
+	}
+	impact, err := countArchiving(ctx, q, archiveTarget{teamID: id}, s.now())
+	return &impact, err
+}
+
 // UpdateTeam changes a team. An archived team only accepts being restored
 // (optionally together with other changes).
 func (s *Service) UpdateTeam(ctx context.Context, id int64, p TeamPatch) (Team, error) {
+	// Archiving writes a row for each product of the team, which locks the products.
+	// Product updates lock their product before the team, so do the same here. The IDs
+	// are read outside the transaction, whose snapshot has to start after the locks.
+	var products []int64
+	counted, err := s.countTeamArchiving(ctx, id, p.Archived)
+	if err != nil {
+		return Team{}, err
+	}
+	if p.Archived != nil {
+		if products, err = db.New(s.db).ListProductIDsOfTeam(ctx, id); err != nil {
+			return Team{}, fmt.Errorf("catalog: reading the products of team %d: %w", id, err)
+		}
+	}
 	var team Team
-	err := database.InTx(ctx, s.db, func(tx *sql.Tx) error {
+	err = s.inUpdateTx(ctx, func(tx *sql.Tx) error {
 		q := db.New(tx)
+		if len(products) > 0 {
+			if _, err := q.LockProducts(ctx, products); err != nil {
+				return fmt.Errorf("catalog: locking the products of team %d: %w", id, err)
+			}
+		}
 		row, err := q.GetTeamForUpdate(ctx, id)
 		if err != nil {
 			return readErr(err, "team", id)
@@ -170,7 +208,11 @@ func (s *Service) UpdateTeam(ctx context.Context, id int64, p TeamPatch) (Team, 
 			return readErr(err, "team", id)
 		}
 		team = teamFromRow(row)
-		return s.recordUpdate(ctx, tx, audit.TargetTypeTeam, id, c, archive, teamActions)
+		impact, err := s.archivingChanged(ctx, tx, q, archive, archiveTarget{teamID: id}, counted)
+		if err != nil {
+			return err
+		}
+		return s.recordUpdate(ctx, tx, audit.TargetTypeTeam, id, c, archive, impact, teamActions)
 	})
 	return team, err
 }

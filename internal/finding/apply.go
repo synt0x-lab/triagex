@@ -87,7 +87,7 @@ type Counts struct {
 }
 
 // Import applies one scan inside the caller's transaction: Add every finding of the
-// report, then Finish. Imports of one asset must be serialized by the caller (the
+// report, then Finish, and Settle right before the commit. Imports of one asset must be serialized by the caller (the
 // importer holds a named lock per asset); imports of different assets may run in
 // parallel. An Import is not safe for concurrent use.
 type Import struct {
@@ -125,6 +125,9 @@ type Import struct {
 	// intel are the KEV and EPSS loads new findings take their values from,
 	// read once FOR SHARE (intelLoads).
 	intel *intelLoads
+	// counting records whether the findings of the version counted for SLAs and
+	// dashboards when a batch was counted (index 1) or did not (index 0), for Settle.
+	counting [2]bool
 }
 
 // firstSeen is the first seen time of findings and occurrences this import creates.
@@ -273,6 +276,29 @@ func (imp *Import) Finish(ctx context.Context) (Counts, error) {
 		return Counts{}, err
 	}
 	return imp.counts, nil
+}
+
+// Settle is the last step of an import, right before its transaction commits: it makes
+// sure that the import's counts agree with the state of the version, its asset, product
+// and team. A change of that state recounts the findings through the sla.recompute job,
+// which cannot see the findings of an import that is still running. So if the state is
+// not the one the findings were counted under, Settle asks the job to run again after
+// the commit. The state cannot change between Settle and the commit.
+//
+// The foreign keys of new findings hold off a change of the version, asset and product
+// already, but not of the team, and only from the first new finding on.
+func (imp *Import) Settle(ctx context.Context) error {
+	if imp.counting == [2]bool{} {
+		return nil // nothing was counted
+	}
+	counts, err := imp.q.VersionCountsForShare(ctx, imp.p.VersionID)
+	if err != nil {
+		return fmt.Errorf("finding: reading the state of version %d: %w", imp.p.VersionID, err)
+	}
+	if !imp.counting[1-counts] {
+		return nil
+	}
+	return requestSLARecompute(ctx, imp.q, imp.p.ProductID, imp.now)
 }
 
 // flush writes the buffered batch: findings, sources, occurrences and the link
@@ -706,6 +732,11 @@ func (imp *Import) updateFindings(ctx context.Context, b []pending) error {
 	if _, err := imp.tx.ExecContext(ctx, query, args...); err != nil {
 		return fmt.Errorf("finding: updating findings: %w", err)
 	}
+	counts, err := imp.q.VersionCounts(ctx, imp.p.VersionID)
+	if err != nil {
+		return fmt.Errorf("finding: reading the state of version %d: %w", imp.p.VersionID, err)
+	}
+	imp.counting[counts] = true
 	if _, err := imp.q.RecountFindings(ctx, ids); err != nil {
 		return fmt.Errorf("finding: counting occurrences: %w", err)
 	}

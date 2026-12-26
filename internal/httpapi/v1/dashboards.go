@@ -92,7 +92,7 @@ type Dashboard struct {
 	Products  int       `json:"products" doc:"Number of products counted"`
 	Tags      []string  `json:"tags" nullable:"false" doc:"The tag filter applied, normalized (global and team dashboards; findings list: tag)"`
 
-	Active         DashboardCounts     `json:"active" doc:"Open, new or confirmed on an active or maintained version (findings list: counted=true)"`
+	Active         DashboardCounts     `json:"active" doc:"Open, new or confirmed on an active or maintained version, not if the asset, product or team is archived (findings list: counted=true)"`
 	Overdue        DashboardCounts     `json:"overdue" doc:"Active and past the SLA due date (sla_status=overdue)"`
 	DueSoon        DashboardCounts     `json:"due_soon" doc:"Active and within the SLA warning period (sla_status=due_soon)"`
 	Triage         DashboardTriage     `json:"triage" doc:"Open findings by triage state (status=open&triage=STATE)"`

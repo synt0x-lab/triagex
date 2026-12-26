@@ -29,7 +29,7 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.Audit.Forward != AuditForwardLog {
 		t.Errorf("Audit.Forward = %q, want %q", cfg.Audit.Forward, AuditForwardLog)
 	}
-	// The quotas of the end-of-M3 review.
+	// The quotas.
 	if cfg.Import.ProductQuota != 20*GiB || cfg.Import.MaxQueuedScans != 50 || cfg.Import.MaxConcurrentUploads != 4 ||
 		cfg.Catalog.MaxAssetsPerProduct != 1000 || cfg.Catalog.MaxActiveVersionsPerAsset != 1000 ||
 		cfg.Database.QueryTimeout != 10*time.Second {

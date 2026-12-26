@@ -10,7 +10,7 @@ import (
 	"github.com/synt0x-lab/triagex/internal/auth"
 )
 
-// Leavers of single sign-on (end-of-M7 review): accounts linked to an identity
+// Leavers of single sign-on: accounts linked to an identity
 // provider log in only through it, and are disabled by default after 90 days
 // without an SSO login.
 

@@ -27,7 +27,7 @@ type DecideInput struct {
 		State         string     `json:"state" enum:"confirmed,false_positive,risk_accepted,not_applicable,duplicate"`
 		Justification string     `json:"justification,omitempty" maxLength:"4000" doc:"Required except for confirmed and duplicate"`
 		ExpiresAt     *time.Time `json:"expires_at,omitempty" doc:"Required for risk_accepted: in the future, within the policy's limit for the finding's severity (triage_options.max_risk_acceptance_days), at most 3 years ahead"`
-		DuplicateOf   int64      `json:"duplicate_of,omitempty" minimum:"1" doc:"Required for duplicate: another finding of the same product that is not a duplicate"`
+		DuplicateOf   int64      `json:"duplicate_of,omitempty" minimum:"1" doc:"Required for duplicate: another finding of the same product that is open, and new or confirmed, in an active or maintained version; its asset, product and team must not be archived. Checked again when a proposal is approved. What happens to the original later changes nothing"`
 		VersionScope  string     `json:"version_scope,omitempty" enum:"all,versions" doc:"all (the default): every version, also versions scanned later; it replaces version decisions. versions: only version_ids"`
 		VersionIDs    []int64    `json:"version_ids,omitempty" maxItems:"100" doc:"Versions (with an occurrence of the finding) of a version-scoped decision"`
 		Revision      int        `json:"revision" minimum:"0" doc:"triage_revision of the finding the decision is based on"`

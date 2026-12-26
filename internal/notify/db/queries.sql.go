@@ -230,6 +230,25 @@ func (q *Queries) DeleteOutbox(ctx context.Context, ids []int64) error {
 	return err
 }
 
+const getAssetSubject = `-- name: GetAssetSubject :one
+SELECT id, name
+FROM assets
+WHERE id = ?
+`
+
+type GetAssetSubjectRow struct {
+	ID   int64
+	Name string
+}
+
+// authz: unscoped: job: the dispatcher reads the subject; recipients are checked by Dispatcher.allowed
+func (q *Queries) GetAssetSubject(ctx context.Context, id int64) (GetAssetSubjectRow, error) {
+	row := q.db.QueryRowContext(ctx, getAssetSubject, id)
+	var i GetAssetSubjectRow
+	err := row.Scan(&i.ID, &i.Name)
+	return i, err
+}
+
 const getCommentSubject = `-- name: GetCommentSubject :one
 SELECT id, finding_id, author_id, body, deleted_at
 FROM finding_comments
@@ -426,6 +445,25 @@ func (q *Queries) GetProposalSubject(ctx context.Context, id int64) (GetProposal
 		&i.Status,
 		&i.ResolvedBy,
 	)
+	return i, err
+}
+
+const getTeamSubject = `-- name: GetTeamSubject :one
+SELECT id, name
+FROM teams
+WHERE id = ?
+`
+
+type GetTeamSubjectRow struct {
+	ID   int64
+	Name string
+}
+
+// authz: unscoped: job: the dispatcher reads the subject; recipients are checked by Dispatcher.allowed
+func (q *Queries) GetTeamSubject(ctx context.Context, id int64) (GetTeamSubjectRow, error) {
+	row := q.db.QueryRowContext(ctx, getTeamSubject, id)
+	var i GetTeamSubjectRow
+	err := row.Scan(&i.ID, &i.Name)
 	return i, err
 }
 

@@ -43,8 +43,8 @@ export function ConfirmButton({
     );
   }
   return (
-    <span role="group" aria-label={prompt} className="flex items-center gap-2">
-      <span className="text-sm">{prompt}</span>
+    <span role="group" aria-label={prompt} className="flex flex-wrap items-center gap-2">
+      <span className="max-w-prose text-sm">{prompt}</span>
       <button
         type="button"
         disabled={disabled}

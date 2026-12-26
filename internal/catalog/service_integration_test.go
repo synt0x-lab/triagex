@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"sync"
 	"testing"
@@ -615,6 +616,39 @@ func TestConcurrentArchiveAndCreate(t *testing.T) {
 			t.Errorf("unexpected error: %v", err)
 		}
 	}
+}
+
+// TestConcurrentTeamArchiveAndProductUpdates archives and restores a team while its
+// products change: the two lock teams and products in different orders, and nobody may
+// see a deadlock.
+func TestConcurrentTeamArchiveAndProductUpdates(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	team := e.team(t, "race", "Race")
+	products := make([]catalog.Product, 6)
+	for i := range products {
+		products[i] = e.product(t, team.ID, fmt.Sprintf("p%d", i), fmt.Sprintf("P%d", i))
+	}
+	var wg sync.WaitGroup
+	for i := range products {
+		wg.Go(func() {
+			for round := range 20 {
+				_, err := e.svc.UpdateProduct(e.ctx, products[i].ID, catalog.ProductPatch{Name: ptr(fmt.Sprintf("P%d-%d", i, round))})
+				var ce *catalog.ConflictError
+				if err != nil && (!errors.As(err, &ce) || ce.Reason != catalog.ReasonParentArchived) {
+					t.Errorf("product: %v", err)
+				}
+			}
+		})
+	}
+	wg.Go(func() {
+		for round := range 20 {
+			if _, err := e.svc.UpdateTeam(e.ctx, team.ID, catalog.TeamPatch{Archived: ptr(round%2 == 0)}); err != nil {
+				t.Errorf("team: %v", err)
+			}
+		}
+	})
+	wg.Wait()
 }
 
 func second[T any](_ T, err error) error { return err }

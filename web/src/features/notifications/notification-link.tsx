@@ -37,6 +37,20 @@ export function NotificationLink({
       </Link>
     );
   }
+  if (n.kind === 'archived' && n.params.asset_id) {
+    return (
+      <Link to="/assets/$assetId" params={{ assetId: String(n.params.asset_id) }} {...common}>
+        {children}
+      </Link>
+    );
+  }
+  if (n.kind === 'archived' && n.params.team_id) {
+    return (
+      <Link to="/teams/$teamId" params={{ teamId: String(n.params.team_id) }} {...common}>
+        {children}
+      </Link>
+    );
+  }
   if (n.kind === 'proposal_waiting' && n.count > 1) {
     return (
       <Link to="/proposals" {...common}>

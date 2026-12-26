@@ -54,7 +54,7 @@ type Component struct {
 	Ecosystem  string     `json:"ecosystem,omitempty"`
 	Dependency Dependency `json:"dependency"`
 	// Licenses is the license expression or the list of licenses as written, joined
-	// with " AND "; part 2 of Milestone 8 normalizes it.
+	// with " AND "; the import normalizes it.
 	Licenses string `json:"licenses,omitempty"`
 }
 

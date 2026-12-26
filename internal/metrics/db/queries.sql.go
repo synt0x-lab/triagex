@@ -1049,9 +1049,15 @@ SELECT o.finding_id,
 FROM occurrences o
          JOIN findings f ON f.id = o.finding_id
          JOIN versions v ON v.id = o.version_id
+         JOIN assets a ON a.id = v.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
 WHERE f.product_id = ?
   AND o.triage_state IN ('new', 'confirmed')
   AND v.state IN ('active', 'maintained')
+  AND a.archived_at IS NULL
+  AND p.archived_at IS NULL
+  AND t.archived_at IS NULL
   AND o.first_seen_at < CAST(? AS DATETIME(6))
 ORDER BY o.finding_id, o.version_id
 `
@@ -1073,7 +1079,8 @@ type ListCountedOccurrencesRow struct {
 
 // ListCountedOccurrences lists a product's occurrences that would make their finding
 // counted active while open (triage new or confirmed, on an active or maintained
-// version; today's states) and were first seen before until_time, by finding.
+// version of an asset that is not archived, nor its product or team; today's states)
+// and were first seen before until_time, by finding.
 // authz: unscoped: job: metrics.snapshot reconstruction for every product
 func (q *Queries) ListCountedOccurrences(ctx context.Context, arg ListCountedOccurrencesParams) ([]ListCountedOccurrencesRow, error) {
 	rows, err := q.query(ctx, q.listCountedOccurrencesStmt, listCountedOccurrences, arg.ProductID, arg.UntilTime)

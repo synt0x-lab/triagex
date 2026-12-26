@@ -106,10 +106,11 @@ triagex/
 ├── deploy/
 │   ├── docker/                  # Dockerfile (server), Dockerfile.triagexctl (CI client),
 │   │                            # Dockerfile.fakejira (tests)
-│   └── compose/                 # docker-compose.yml for trying TriageX and for development
+│   └── compose/                 # docker-compose.yml (from source, for trying and development),
+│                                # docker-compose.release.yml (the released image)
 │
 ├── docs/
-│   ├── guides/                  # CI/CD uploads, operation, verifying releases
+│   ├── guides/                  # CI/CD uploads, how TriageX decides, operation, verifying releases
 │   ├── security/                # Threat model
 │   └── project-structure.md
 │

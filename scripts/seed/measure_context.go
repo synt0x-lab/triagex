@@ -14,15 +14,14 @@ import (
 	"github.com/synt0x-lab/triagex/internal/severity"
 )
 
-// measureM6 times the asset context filters of Milestone 6 part 3 on the
-// seeded database: the findings list by effective tag, product tag, environment and
+// measureContext times the asset context filters on the seeded database: the findings list by effective tag, product tag, environment and
 // exposure, and the dashboards and trends by product tag.
 //
 // It first gives the seeded catalog a deterministic context (idempotent): assets get
 // environments and exposures by ID, every tenth product the tag pci, every tenth
 // asset data:pii, the smallest product tier:gold and one asset of the largest product
 // the tag rare. This changes the catalog of the measured database; the findings stay.
-func measureM6(ctx context.Context, db *sql.DB, out io.Writer) error {
+func measureContext(ctx context.Context, db *sql.DB, out io.Writer) error {
 	var bigProduct, smallProduct, bigTeam, rareAsset int64
 	if err := db.QueryRowContext(ctx,
 		"SELECT product_id FROM findings GROUP BY product_id ORDER BY COUNT(*) DESC LIMIT 1").Scan(&bigProduct); err != nil {

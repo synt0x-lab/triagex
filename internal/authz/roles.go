@@ -6,7 +6,7 @@ import "slices"
 // The roles and their permissions follow roles.md.
 type Role string
 
-// Roles. The pentester role of roles.md is the Security Tester.
+// Roles.
 const (
 	RoleInstanceAdmin    Role = "instance_admin"
 	RoleSecurityLead     Role = "security_lead"
@@ -106,8 +106,7 @@ type roleDefinition struct {
 //   - Triage: the security lead and analysts apply every change
 //     directly; champions, team owners and members apply or propose as the product's
 //     approval policy says. Auditors and team viewers neither triage, assign nor
-//     comment; commenting viewers (roles.md note 4) need an instance setting that is
-//     not implemented yet.
+//     comment.
 //   - Shared saved filters: the team's owners and champions and the
 //     security roles publish them; the scope of the assignment decides where (a team
 //     filter needs the team, an instance filter the global scope).
@@ -115,12 +114,12 @@ type roleDefinition struct {
 //     manages a product or asset (catalog.manage) applies tags to it.
 //   - System settings: the Instance Admin configures the instance's
 //     automatic version archiving; product overrides are catalog configuration.
-//   - Export: the roles of roles.md's "Generate / export reports" export
+//   - Export: the roles of roles.md's "Export findings" export
 //     the findings list; Team Members and Viewers, and the machine roles, read the
 //     list page by page but do not take bulk copies.
 //   - Jira: the Instance Admin keeps the connections (credentials and
-//     the addresses TriageX requests); the roles of roles.md's "Create tickets from
-//     findings" create issues where they see findings.
+//     the addresses TriageX requests); the roles of roles.md's "Create Jira issues
+//     from findings" create issues where they see findings.
 //   - Manual findings: the security roles that triage enter findings and
 //     manage assessments; champions enter findings of their team directly; Security
 //     Testers write findings (drafts in their assessments, published by a manager)

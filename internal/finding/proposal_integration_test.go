@@ -149,7 +149,7 @@ func TestProposalApproval(t *testing.T) {
 	d := pf.detail(t, pf.member, id)
 	if d.TriageOptions.Decisions[finding.TriageFalsePositive] != finding.OutcomePropose ||
 		d.TriageOptions.Decisions[finding.TriageConfirmed] != finding.OutcomeApply ||
-		d.TriageOptions.Decisions[finding.TriageDuplicate] != finding.OutcomeApply ||
+		d.TriageOptions.Decisions[finding.TriageDuplicate] != finding.OutcomePropose ||
 		d.TriageOptions.MaxRiskAcceptanceDays != 180 || !slices.Contains(d.AllowedActions, finding.ActionTriage) {
 		t.Errorf("member options = %+v, actions %v", d.TriageOptions, d.AllowedActions)
 	}
@@ -487,6 +487,9 @@ func TestProposalRevalidation(t *testing.T) {
 	}
 
 	// A duplicate whose original became a duplicate itself is not applied.
+	if err := pf.decideAs(pf.analyst, id, t, finding.DecisionInput{State: finding.TriageConfirmed}); err != nil {
+		t.Fatal(err)
+	}
 	p = pf.mustPropose(t, pf.member, id, finding.ProposalInput{Kind: finding.ProposalDecision, Decision: finding.DecisionInput{
 		State: finding.TriageDuplicate, DuplicateOf: original,
 	}})
@@ -630,14 +633,14 @@ func TestProductPolicy(t *testing.T) {
 	if err != nil || def.Revision != 1 || def.ProductID != 0 || def.Inherited {
 		t.Fatalf("InstancePolicy() = %+v, %v", def, err)
 	}
-	def.Rules[finding.ChangeDuplicate] = finding.PolicyRule{Mode: finding.ModeApprovalRequired, ChampionMax: "critical"}
+	def.Rules[finding.ChangeDuplicate] = finding.PolicyRule{Mode: finding.ModeSelfService, SelfServiceMax: "critical", ChampionMax: "high"}
 	if _, err := pf.svc.SetInstancePolicy(lead, def.Policy, 2); !errors.As(err, &ce) || ce.Revision != 1 {
 		t.Errorf("SetInstancePolicy(stale) = %v", err)
 	}
 	if def, err = pf.svc.SetInstancePolicy(lead, def.Policy, 1); err != nil || def.Revision != 2 {
 		t.Fatalf("SetInstancePolicy() = %+v, %v", def, err)
 	}
-	if d := pf.detail(t, pf.member, high); d.TriageOptions.Decisions[finding.TriageDuplicate] != finding.OutcomePropose {
+	if d := pf.detail(t, pf.member, high); d.TriageOptions.Decisions[finding.TriageDuplicate] != finding.OutcomeApply {
 		t.Errorf("member duplicate option under the new default = %s", d.TriageOptions.Decisions[finding.TriageDuplicate])
 	}
 

@@ -14,23 +14,23 @@
 # once the findings are triaged in bulk, it passes. The committed ZAP, Burp
 # Suite and Nessus samples and a generated report of two hosts check reports with
 # several targets, unknown targets and failed credentialed checks.
-# Milestone 6 comes last: an assignment notifies a team member in TriageX
+# Then the notifications and exports: an assignment notifies a team member in TriageX
 # and by e-mail, an administrator's password reset sends an account security e-mail,
 # the CSV and JSON exports hold every row and neutralize a formula title, tag filters
 # and a shared team filter work, and the version archiving preview is for Instance
 # Admins only. The e-mails are read from Mailpit (MAILPIT_URL), so the stack must run
-# with the mail profile. Milestone 7 follows: the Jira integration against
+# with the mail profile. The Jira integration follows, against
 # the fake Jira Data Center of the jira profile (FAKEJIRA_URL, its admin endpoint):
 # refused internal addresses, issues per finding and for a selection, the status, a
 # comment and transition after mitigation, a 504 after creation without a duplicate
 # and the issue linked by key, an issue deleted in Jira; then assignment by product
-# rules and CODEOWNERS, and applying the rules. Milestone 8 ends it: a
+# rules and CODEOWNERS, and applying the rules. Then components: a
 # CycloneDX SBOM with a vulnerability and a formula-like package name, the committed
 # Trivy CycloneDX SBOM and Syft's and Trivy's SPDX SBOMs of one image are imported;
 # the component search, the versions that contain a package, a version's components
 # and their CSV export with its audit are checked. Then license findings:
 # an SBOM rated by the default license policy, a policy change, and the background
-# re-evaluation that follows it. Last, vulnerability intelligence: kev and
+# re-evaluation that follows it. Then vulnerability intelligence: kev and
 # epss>= gates failing before any data, then small KEV and EPSS files for two CVEs of
 # the sample report, imported into an asset of its own, are loaded through the API,
 # applied in the background, and checked in the status, the list's filters and sort,
@@ -38,10 +38,10 @@
 # findings: the default sort, the
 # breakdown, a policy change and the background recompute, the filters, a weighed tag
 # that cannot be deleted, and gate rules by score and priority, without warnings under
-# --strict once the recompute ran. Milestone 9 part 1 ends it: a text file
+# --strict once the recompute ran. Then attachments: a text file
 # and a screenshot attached to a comment on the KEV finding, SVG content refused also
 # when named .png, the download, the sandboxed preview, the storage quota, and a purge
-# with its placeholder, event and audit:
+# with its placeholder, event and audit. Last, manual findings and an assessment:
 #
 #   TRIAGEX_SECURE_COOKIE=false TRIAGEX_SMTP_HOST=mailpit \
 #   TRIAGEX_INTEGRATIONS_ALLOWED_NETWORKS=10.89.250.10/32 \
@@ -297,7 +297,7 @@ check '.scan.target_count == 2 and ([.scan.targets[].asset.name] | sort) == ["a.
   and .gate.passed == false and ([.gate.rules[] | {rule, count}] == [{rule: "new:high", count: 1}, {rule: "warnings", count: 1}])
   and (.gate.targets | length) == 2' "$gated_hosts" "two-host gate"
 
-# --- Milestone 6 -------------------------------------------------------
+# --- Notifications, exports, tags, shared filters, archiving -----------
 
 curl -fsS "$mailpit/api/v1/messages" >/dev/null || {
   echo "Mailpit does not answer at $mailpit: start the stack with --profile mail and TRIAGEX_SMTP_HOST=mailpit" >&2
@@ -458,7 +458,7 @@ check '.setting.mode == "dry_run" and (.total | type) == "number"' \
   "$(api GET /settings/version-archiving/preview)" "archiving preview"
 expect_status 403 "$member_cookies" /settings/version-archiving/preview "a team member's archiving preview"
 
-# --- Milestone 7 -------------------------------------------------------
+# --- Jira and assignment rules -----------------------------------------
 
 fakejira=${FAKEJIRA_URL:-http://127.0.0.1:8095}
 curl -fsS "$fakejira/healthz" >/dev/null || {
@@ -683,7 +683,7 @@ for pair in "src/rule/early.go:e2e-notified" "src/owned/manual.go:e2e-admin" "sr
   }
 done
 
-# --- Milestone 8 -------------------------------------------------------
+# --- SBOMs and components ----------------------------------------------
 
 log "SBOM: a CycloneDX SBOM with a vulnerability, then a real Trivy SBOM of an image"
 sbom=$(mktemp --suffix .cdx.json)
@@ -737,7 +737,7 @@ grep -q "^'=cmd|calc,1.0.0,npm," <<<"$csv" || {
 }
 check '.items | length >= 1' "$(api GET "/audit-events?action=component.export&limit=5")" "audit of the component export"
 
-# --- Milestone 8, part 2 ----------------------------------------------
+# --- License policy ----------------------------------------------------
 
 log "Licenses: the default policy rates the components of an SBOM"
 # Whether the first evaluation is still pending depends on when the job last ran.
@@ -788,7 +788,7 @@ check 'any(.items[]; .type == "occurrence_mitigated" and .details.reason == "lic
   "$(api GET "/findings/$gpl/events")" "history of the mitigated license finding"
 check '.items | length >= 1' "$(api GET "/audit-events?action=license_policy.update&limit=5")" "audit of the license policy change"
 
-# --- Milestone 8, part 3 ----------------------------------------------
+# --- Vulnerability intelligence ----------------------------------------
 log "Vulnerability intelligence: KEV and EPSS files, filters, sort and gates"
 # The sample report in an asset of its own: all its findings are new. Nothing is
 # loaded yet, so kev and epss>= rules cannot be evaluated and fail.
@@ -857,7 +857,7 @@ check '.passed and .rules[0].intel.loaded and (.rules[0].intel.stale | not) and 
   "$("$ctl" scan gate "$intel_scan" --fail-on "active:epss>=0.7" --strict -o json)" "EPSS gate data"
 expect_exit 2 "$ctl" scan gate "$intel_scan" --fail-on "active:epss>=0.12"
 
-# --- Milestone 8, part 4 ----------------------------------------------
+# --- Risk score --------------------------------------------------------
 log "Risk score: breakdown, policy change, filters, weighed tags and gates"
 # The list sorts by risk by default; every finding has a score.
 check '(.items | length) >= 2 and all(.items[]; .risk.score >= 0 and .risk.score <= 100)
@@ -875,7 +875,7 @@ done
 policy=$(api GET /risk-policy)
 check '.revision == 0 and .formula_version == 1 and .pending_products == 0 and .document.kev == 30
   and .document.priorities.p1 == 80 and (.document.tags | length) == 0' "$policy" "default risk policy"
-# KEV counts nothing, the tag of the Milestone 6 product weighs +5, P1 starts at 90.
+# KEV counts nothing, the tag of the tagged product weighs +5, P1 starts at 90.
 changed=$(jq -c '{revision: .revision, document: (.document | .kev = 0 | .tags = [{tag: "e2e:tagged", modifier: 5}]
   | .priorities.p1 = 90)}' <<<"$policy")
 check '.revision == 1 and .pending_products >= 1 and .document.kev == 0' \
@@ -1029,4 +1029,4 @@ want_status 409 "deleting an assessment with published findings"
 check '[.items[].action] as $a | ($a | index("assessment.create")) and ($a | index("assessment.publish"))' \
   "$(api GET "/audit-events?category=assessment&limit=20")" "audit of assessments"
 
-log "OK: $uploaded reports imported, quality gate checked, ZAP, Burp Suite and Nessus reports checked, Milestones 6, 7, 8 and 9.1 and 9.2 checked"
+log "OK: $uploaded reports imported, quality gate checked, ZAP, Burp Suite and Nessus reports, notifications, exports, Jira, assignment rules, components, licenses, intelligence, risk score, attachments and assessments checked"

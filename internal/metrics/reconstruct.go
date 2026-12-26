@@ -8,7 +8,7 @@ import (
 // Reconstruction of past days ("Reconstruction and the backfill"). States
 // at the end of a day (active, overdue) come from the open periods of the occurrences
 // that would make a finding counted active while open: triage new or confirmed on a
-// counted version, both as of today. Flows come from the times on the findings.
+// version that counts (nothing above it archived), both as of today. Flows come from the times on the findings.
 
 const day = 24 * time.Hour
 

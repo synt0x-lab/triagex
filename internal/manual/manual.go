@@ -334,7 +334,12 @@ func (s *Service) apply(ctx context.Context, tx *sql.Tx, scanID, productID, asse
 	if err := fn(imp); err != nil {
 		return finding.Counts{}, err
 	}
-	return imp.Finish(ctx)
+	counts, err := imp.Finish(ctx)
+	if err != nil {
+		return finding.Counts{}, err
+	}
+	// The rest of a manual scan is a few rows, so this is close enough to the commit.
+	return counts, imp.Settle(ctx)
 }
 
 func add(total, c *finding.Counts) {

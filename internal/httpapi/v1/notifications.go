@@ -27,7 +27,12 @@ type NotificationParams struct {
 	Version    string         `json:"version,omitempty"`
 	VersionID  int64          `json:"version_id,omitempty"`
 	Asset      string         `json:"asset,omitempty"`
-	Open       int            `json:"open,omitempty" doc:"version_archived: open findings of the archived versions"`
+	AssetID    int64          `json:"asset_id,omitempty"`
+	Team       string         `json:"team,omitempty"`
+	TeamID     int64          `json:"team_id,omitempty"`
+	Object     string         `json:"object,omitempty" enum:"asset,product,team" doc:"archived: what was archived"`
+	Open       int            `json:"open,omitempty" doc:"version_archived: open findings of the archived versions; archived: findings that stopped counting in SLAs and dashboards"`
+	Overdue    int            `json:"overdue,omitempty" doc:"archived: how many of these findings were overdue"`
 	Days       int            `json:"days,omitempty" doc:"accounts_disabled_inactive: the SSO inactivity setting in days; intel_problem: the age of the data or how long the download has failed"`
 	Intel      string         `json:"intel,omitempty" enum:"kev,epss" doc:"intel_problem: which data"`
 	Problem    string         `json:"problem,omitempty" enum:"stale,download_failing" doc:"intel_problem: what is wrong"`
@@ -39,7 +44,7 @@ type NotificationParams struct {
 // Notification is an in-app notification of the caller.
 type Notification struct {
 	ID        int64              `json:"id"`
-	Kind      string             `json:"kind" enum:"mention,assigned,proposal_decided,proposal_waiting,held_waiting,sla_due_soon,sla_overdue,risk_acceptance_expiring,version_end_of_life,version_archived,accounts_disabled_inactive,intel_problem,account_security,digest"`
+	Kind      string             `json:"kind" enum:"mention,assigned,proposal_decided,proposal_waiting,held_waiting,sla_due_soon,sla_overdue,risk_acceptance_expiring,version_end_of_life,archived,version_archived,accounts_disabled_inactive,intel_problem,account_security,digest"`
 	ProductID int64              `json:"product_id,omitempty"`
 	FindingID int64              `json:"finding_id,omitempty" doc:"The finding, or the first of several (count > 1)"`
 	Count     int                `json:"count" doc:"Events grouped into this notification"`
@@ -56,7 +61,8 @@ func notificationOut(n *notify.Notification) Notification {
 		Params: NotificationParams{
 			Title: p.Title, Severity: p.Severity, Product: p.Product, Actor: p.Actor, Outcome: p.Outcome,
 			ProposalID: p.ProposalID, CommentID: p.CommentID, ScanID: p.ScanID, Held: p.Held, Version: p.Version,
-			VersionID: p.VersionID, Asset: p.Asset, Open: p.Open, Days: p.Days, Intel: p.Intel, Problem: p.Problem, Action: p.Action, DueAt: p.DueAt,
+			VersionID: p.VersionID, Asset: p.Asset, AssetID: p.AssetID, Team: p.Team, TeamID: p.TeamID,
+			Object: p.Object, Open: p.Open, Overdue: p.Overdue, Days: p.Days, Intel: p.Intel, Problem: p.Problem, Action: p.Action, DueAt: p.DueAt,
 		},
 	}
 	if len(p.Items) > 0 {
@@ -107,7 +113,7 @@ type MarkReadOutput struct {
 
 // NotificationPreference is how the caller receives one kind of notification.
 type NotificationPreference struct {
-	Kind         string `json:"kind" enum:"mention,assigned,proposal_decided,proposal_waiting,held_waiting,sla_due_soon,sla_overdue,risk_acceptance_expiring,version_end_of_life,version_archived,accounts_disabled_inactive,intel_problem,account_security"`
+	Kind         string `json:"kind" enum:"mention,assigned,proposal_decided,proposal_waiting,held_waiting,sla_due_soon,sla_overdue,risk_acceptance_expiring,version_end_of_life,archived,version_archived,accounts_disabled_inactive,intel_problem,account_security"`
 	Delivery     string `json:"delivery" enum:"immediate,digest,off,auto" doc:"auto (default of proposal_waiting and held_waiting): immediate when the caller's role on the product is scoped to its team or the product, digest when it is global"`
 	Email        bool   `json:"email"`
 	Default      bool   `json:"default" doc:"The caller kept the default"`
@@ -144,7 +150,7 @@ type PreferencesOutput struct {
 
 // PreferenceChange changes one kind; absent fields go back to the default.
 type PreferenceChange struct {
-	Kind     string  `json:"kind" enum:"mention,assigned,proposal_decided,proposal_waiting,held_waiting,sla_due_soon,sla_overdue,risk_acceptance_expiring,version_end_of_life,version_archived,accounts_disabled_inactive,intel_problem"`
+	Kind     string  `json:"kind" enum:"mention,assigned,proposal_decided,proposal_waiting,held_waiting,sla_due_soon,sla_overdue,risk_acceptance_expiring,version_end_of_life,archived,version_archived,accounts_disabled_inactive,intel_problem"`
 	Delivery *string `json:"delivery,omitempty" enum:"immediate,digest,off"`
 	Email    *bool   `json:"email,omitempty"`
 }

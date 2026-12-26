@@ -731,22 +731,47 @@ func (q *Queries) GetCommentForUpdate(ctx context.Context, id int64) (GetComment
 }
 
 const getDuplicateTarget = `-- name: GetDuplicateTarget :one
-SELECT id, product_id, triage_state
-FROM findings
-WHERE id = ?
+SELECT f.id, f.product_id, f.triage_state, f.open_count, f.active_count,
+       CAST(EXISTS (SELECT 1
+                    FROM occurrences o
+                             JOIN versions v ON v.id = o.version_id
+                             JOIN assets a ON a.id = v.asset_id
+                             JOIN products p ON p.id = a.product_id
+                             JOIN teams t ON t.id = p.team_id
+                    WHERE o.finding_id = f.id
+                      AND o.status = 'open'
+                      AND o.triage_state IN ('new', 'confirmed')
+                      AND v.state IN ('active', 'maintained')
+                      AND a.archived_at IS NULL
+                      AND p.archived_at IS NULL
+                      AND t.archived_at IS NULL) AS SIGNED) AS counts
+FROM findings f
+WHERE f.id = ?
 `
 
 type GetDuplicateTargetRow struct {
 	ID          int64
 	ProductID   int64
 	TriageState string
+	OpenCount   int32
+	ActiveCount int32
+	Counts      int64
 }
 
 // authz: by checkDuplicateTarget: only a finding of the same product is accepted; any other ID is invalid like a missing one
+// counts: whether the finding is active (open, new or confirmed) in a version that counts,
+// read from the occurrences, because counted_active_count follows an archiving later.
 func (q *Queries) GetDuplicateTarget(ctx context.Context, id int64) (GetDuplicateTargetRow, error) {
 	row := q.db.QueryRowContext(ctx, getDuplicateTarget, id)
 	var i GetDuplicateTargetRow
-	err := row.Scan(&i.ID, &i.ProductID, &i.TriageState)
+	err := row.Scan(
+		&i.ID,
+		&i.ProductID,
+		&i.TriageState,
+		&i.OpenCount,
+		&i.ActiveCount,
+		&i.Counts,
+	)
 	return i, err
 }
 
@@ -2256,7 +2281,10 @@ SELECT f.id, f.product_id, a.product_id AS asset_product_id, f.occurrence_count,
              WHERE o.finding_id = f.id
                AND o.status = 'open'
                AND o.triage_state IN ('new', 'confirmed')
-               AND v.state IN ('active', 'maintained')) AS SIGNED) AS actual_counted_active,
+               AND v.state IN ('active', 'maintained')
+               AND a.archived_at IS NULL
+               AND p.archived_at IS NULL
+               AND t.archived_at IS NULL) AS SIGNED) AS actual_counted_active,
        f.mitigated_at,
        CAST(NOT (f.mitigated_at <=> IF(f.open_count = 0,
                                        (SELECT MAX(o.mitigated_at) FROM occurrences o WHERE o.finding_id = f.id),
@@ -2277,6 +2305,8 @@ SELECT f.id, f.product_id, a.product_id AS asset_product_id, f.occurrence_count,
                                       'available', 'none', 'unknown')) AS SIGNED) AS wrong_occurrence_fix_states
 FROM findings f
          JOIN assets a ON a.id = f.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
 WHERE f.id > ? AND f.id <= ?
 HAVING f.product_id <> asset_product_id OR f.occurrence_count <> actual_occurrences OR f.open_count <> actual_open
     OR f.active_count <> actual_active OR f.counted_active_count <> actual_counted_active
@@ -4781,14 +4811,21 @@ SET f.occurrence_count = (SELECT COUNT(*) FROM occurrences o WHERE o.finding_id 
                           WHERE o.finding_id = f.id
                             AND o.status = 'open'
                             AND o.triage_state IN ('new', 'confirmed')),
-    -- Active occurrences on versions that count for SLAs and dashboards.
+    -- Active occurrences on versions that count for SLAs and dashboards: active or
+    -- maintained, and neither the asset nor its product or team is archived.
     f.counted_active_count = (SELECT COUNT(*)
                               FROM occurrences o
                                        JOIN versions v ON v.id = o.version_id
+                                       JOIN assets a ON a.id = v.asset_id
+                                       JOIN products p ON p.id = a.product_id
+                                       JOIN teams t ON t.id = p.team_id
                               WHERE o.finding_id = f.id
                                 AND o.status = 'open'
                                 AND o.triage_state IN ('new', 'confirmed')
-                                AND v.state IN ('active', 'maintained')),
+                                AND v.state IN ('active', 'maintained')
+                                AND a.archived_at IS NULL
+                                AND p.archived_at IS NULL
+                                AND t.archived_at IS NULL),
     -- When the last occurrence was mitigated, while none is open; open_count
     -- above is already the new value (MySQL assigns left to right).
     f.mitigated_at = IF(f.open_count = 0,
@@ -5461,6 +5498,47 @@ func (q *Queries) UpdateScope(ctx context.Context, arg UpdateScopeParams) (int64
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const versionCounts = `-- name: VersionCounts :one
+SELECT CAST(v.state IN ('active', 'maintained')
+    AND a.archived_at IS NULL AND p.archived_at IS NULL AND t.archived_at IS NULL AS SIGNED) AS counts
+FROM versions v
+         JOIN assets a ON a.id = v.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
+WHERE v.id = ?
+`
+
+// VersionCounts reports whether the findings of a version count for SLAs and
+// dashboards, the condition of RecountFindings.
+// authz: unscoped: import: the version of a scan whose upload was authorized (scan.import)
+func (q *Queries) VersionCounts(ctx context.Context, id int64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, versionCounts, id)
+	var counts int64
+	err := row.Scan(&counts)
+	return counts, err
+}
+
+const versionCountsForShare = `-- name: VersionCountsForShare :one
+SELECT CAST(v.state IN ('active', 'maintained')
+    AND a.archived_at IS NULL AND p.archived_at IS NULL AND t.archived_at IS NULL AS SIGNED) AS counts
+FROM versions v
+         JOIN assets a ON a.id = v.asset_id
+         JOIN products p ON p.id = a.product_id
+         JOIN teams t ON t.id = p.team_id
+WHERE v.id = ?
+FOR SHARE
+`
+
+// VersionCountsForShare is VersionCounts, and keeps the answer from changing until the
+// end of the transaction.
+// authz: unscoped: import: the version of a scan whose upload was authorized (scan.import)
+func (q *Queries) VersionCountsForShare(ctx context.Context, id int64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, versionCountsForShare, id)
+	var counts int64
+	err := row.Scan(&counts)
+	return counts, err
 }
 
 const voidHeldMitigations = `-- name: VoidHeldMitigations :execrows

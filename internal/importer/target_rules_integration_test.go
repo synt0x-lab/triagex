@@ -23,7 +23,7 @@ import (
 	"github.com/synt0x-lab/triagex/internal/platform/database"
 )
 
-// Targets of reports with several of them after the end-of-M5 review.
+// Which targets of a report with several of them are imported, skipped or held.
 
 // zapSite is a site of a generated ZAP JSON report with one medium alert per path.
 type zapSite struct {

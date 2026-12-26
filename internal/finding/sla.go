@@ -12,7 +12,8 @@ import (
 )
 
 // JobSLARecompute is the kind of the periodic job that recomputes the SLA days and
-// counts of findings after policy, criticality and version state changes.
+// counts of findings after changes of a policy, a criticality or a version's state, and
+// after an asset, product or team was archived or restored.
 const JobSLARecompute = "sla.recompute"
 
 const (
@@ -24,7 +25,7 @@ const (
 
 // RecomputeSLA works off the pending recompute requests: for each product, the SLA
 // days and occurrence counts of all its findings are recomputed from the policy,
-// criticalities and version states in force, in batches. A request is removed only
+// criticalities, version states and archivings in force, in batches. A request is removed only
 // if no newer one arrived meanwhile, so a change during the recompute is never lost.
 // It returns the number of products recomputed.
 func (s *Service) RecomputeSLA(ctx context.Context) (int, error) {

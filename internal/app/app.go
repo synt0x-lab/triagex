@@ -219,8 +219,8 @@ func Serve(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 		// Daily cleanups; any instance may run them.
 		Periodic: []jobs.Periodic{
 			{Kind: jobs.KindPrune, Every: 24 * time.Hour},
-			// Hourly since the end-of-M3 review: reports with secrets are kept for
-			// days, not months, and a daily run would add up to a day to that.
+			// Hourly: reports with secrets are kept for days, not months, and a daily
+			// run would add up to a day to that.
 			{Kind: importer.JobReportRetention, Every: time.Hour},
 			// Expired risk acceptances.
 			{Kind: finding.JobExpire, Every: time.Hour},

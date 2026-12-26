@@ -20,9 +20,9 @@
 //
 // With -measure it seeds nothing and times the main findings list requests on an
 // already seeded database instead (see measure.go); -measure-metrics
-// times the dashboards and -measure-m5 the remediation views, branch
-// gates, rule groups and imports of many targets (measure_m5.go);
-// -measure-m6 the tag, environment and exposure filters (measure_m6.go);
+// times the dashboards and -measure-remediation the remediation views, branch
+// gates, rule groups and imports of many targets (measure_remediation.go);
+// -measure-context the tag, environment and exposure filters (measure_context.go);
 // -measure-export the exports of the findings list (measure_export.go);
 // -measure-archiving automatic version archiving over 100,000 added versions, which
 // it removes again (measure_archiving.go); -measure-notify the deadline
@@ -76,9 +76,9 @@ type options struct {
 	configFile  string
 	measure     bool
 	metrics     bool
-	m5          bool
-	m5Part      string
-	m6          bool
+	remediation bool
+	remedPart   string
+	context     bool
 	export      bool
 	archiving   bool
 	notify      bool
@@ -101,9 +101,9 @@ func run() error {
 	flag.StringVar(&o.configFile, "config", "", "optional YAML configuration file")
 	flag.BoolVar(&o.measure, "measure", false, "measure the findings list on the seeded database instead of seeding")
 	flag.BoolVar(&o.metrics, "measure-metrics", false, "measure the dashboard jobs and reads on the seeded database (writes the metrics tables)")
-	flag.BoolVar(&o.m5, "measure-m5", false, "measure remediation views, branch gates, rule groups and imports of many targets (imports into a new product)")
-	flag.StringVar(&o.m5Part, "m5-part", "all", "with -measure-m5: reads, imports or all")
-	flag.BoolVar(&o.m6, "measure-m6", false, "measure the tag, environment and exposure filters (gives the seeded catalog tags and asset context first)")
+	flag.BoolVar(&o.remediation, "measure-remediation", false, "measure remediation views, branch gates, rule groups and imports of many targets (imports into a new product)")
+	flag.StringVar(&o.remedPart, "remediation-part", "all", "with -measure-remediation: reads, imports or all")
+	flag.BoolVar(&o.context, "measure-context", false, "measure the tag, environment and exposure filters (gives the seeded catalog tags and asset context first)")
 	flag.BoolVar(&o.export, "measure-export", false, "measure exports of the findings list through the HTTP handler (audited: needs audit.keys_file)")
 	flag.BoolVar(&o.archiving, "measure-archiving", false, "measure automatic version archiving over 100,000 temporary versions (audited: needs audit.keys_file)")
 	flag.BoolVar(&o.jira, "measure-jira", false, "measure the Jira synchronization of 20,000 issues against the fake Jira (needs empty Jira tables; removes what it writes)")
@@ -187,15 +187,15 @@ func run() error {
 		// Independent of the seeded findings: it builds its own catalog.
 		return measureComponents(ctx, db, os.Stdout)
 	}
-	if o.measure || o.metrics || o.m5 || o.m6 || o.export || o.archiving || o.notify || o.jira {
+	if o.measure || o.metrics || o.remediation || o.context || o.export || o.archiving || o.notify || o.jira {
 		if existing == 0 {
 			return errors.New("the database has no findings; seed it first")
 		}
-		if o.m5 || o.export || o.archiving {
+		if o.remediation || o.export || o.archiving {
 			// The measured imports audit their asset creation, the exports themselves
 			// (seals with the key ring).
 			if cfg.Audit.KeysFile == "" {
-				return errors.New("-measure-m5, -measure-export and -measure-archiving audit: set audit.keys_file (TRIAGEX_AUDIT__KEYS_FILE)")
+				return errors.New("-measure-remediation, -measure-export and -measure-archiving audit: set audit.keys_file (TRIAGEX_AUDIT__KEYS_FILE)")
 			}
 			ring, err := audit.LoadKeyRing(cfg.Audit.KeysFile)
 			if err != nil {
@@ -203,8 +203,8 @@ func run() error {
 			}
 			audit.InstallKeyRing(ring)
 		}
-		if o.m5 {
-			return measureM5(ctx, db, os.Stdout, o.m5Part)
+		if o.remediation {
+			return measureRemediation(ctx, db, os.Stdout, o.remedPart)
 		}
 		if o.export {
 			return measureExport(ctx, db, os.Stdout)
@@ -221,8 +221,8 @@ func run() error {
 		if o.metrics {
 			return measureMetrics(ctx, db, os.Stdout)
 		}
-		if o.m6 {
-			return measureM6(ctx, db, os.Stdout)
+		if o.context {
+			return measureContext(ctx, db, os.Stdout)
 		}
 		return measure(ctx, db, os.Stdout)
 	}

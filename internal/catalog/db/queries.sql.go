@@ -144,6 +144,95 @@ func (q *Queries) CountActiveVersions(ctx context.Context, assetID int64) (int64
 	return count, err
 }
 
+const countFindingsOfAsset = `-- name: CountFindingsOfAsset :one
+SELECT COUNT(*)                                                   AS findings,
+       CAST(COALESCE(SUM(f.sla_due_at <= ?), 0) AS SIGNED) AS overdue
+FROM findings f
+WHERE f.asset_id = ?
+  AND f.counted_active_count > 0
+`
+
+type CountFindingsOfAssetParams struct {
+	Now     sql.NullTime
+	AssetID int64
+}
+
+type CountFindingsOfAssetRow struct {
+	Findings int64
+	Overdue  int64
+}
+
+// CountFindingsOfAsset counts the findings of an asset that count for SLAs and
+// dashboards, and the overdue ones of them: what archiving the asset takes out.
+// authz: by Service.countAssetArchiving: catalog.manage is checked first
+func (q *Queries) CountFindingsOfAsset(ctx context.Context, arg CountFindingsOfAssetParams) (CountFindingsOfAssetRow, error) {
+	row := q.db.QueryRowContext(ctx, countFindingsOfAsset, arg.Now, arg.AssetID)
+	var i CountFindingsOfAssetRow
+	err := row.Scan(&i.Findings, &i.Overdue)
+	return i, err
+}
+
+const countFindingsOfProduct = `-- name: CountFindingsOfProduct :one
+SELECT COUNT(*)                                                   AS findings,
+       CAST(COALESCE(SUM(f.sla_due_at <= ?), 0) AS SIGNED) AS overdue
+FROM findings f
+         JOIN assets a ON a.id = f.asset_id
+WHERE f.product_id = ?
+  AND f.counted_active_count > 0
+  AND a.archived_at IS NULL
+`
+
+type CountFindingsOfProductParams struct {
+	Now       sql.NullTime
+	ProductID int64
+}
+
+type CountFindingsOfProductRow struct {
+	Findings int64
+	Overdue  int64
+}
+
+// CountFindingsOfProduct is CountFindingsOfAsset for a product. Findings of archived
+// assets no longer count, also while their recount is pending.
+// authz: by Service.countProductArchiving: catalog.manage is checked first
+func (q *Queries) CountFindingsOfProduct(ctx context.Context, arg CountFindingsOfProductParams) (CountFindingsOfProductRow, error) {
+	row := q.db.QueryRowContext(ctx, countFindingsOfProduct, arg.Now, arg.ProductID)
+	var i CountFindingsOfProductRow
+	err := row.Scan(&i.Findings, &i.Overdue)
+	return i, err
+}
+
+const countFindingsOfTeam = `-- name: CountFindingsOfTeam :one
+SELECT COUNT(*)                                                   AS findings,
+       CAST(COALESCE(SUM(f.sla_due_at <= ?), 0) AS SIGNED) AS overdue
+FROM products p
+         JOIN findings f ON f.product_id = p.id
+         JOIN assets a ON a.id = f.asset_id
+WHERE p.team_id = ?
+  AND p.archived_at IS NULL
+  AND f.counted_active_count > 0
+  AND a.archived_at IS NULL
+`
+
+type CountFindingsOfTeamParams struct {
+	Now    sql.NullTime
+	TeamID int64
+}
+
+type CountFindingsOfTeamRow struct {
+	Findings int64
+	Overdue  int64
+}
+
+// CountFindingsOfTeam is CountFindingsOfProduct for the products of a team.
+// authz: by Service.countTeamArchiving: team.manage is checked first
+func (q *Queries) CountFindingsOfTeam(ctx context.Context, arg CountFindingsOfTeamParams) (CountFindingsOfTeamRow, error) {
+	row := q.db.QueryRowContext(ctx, countFindingsOfTeam, arg.Now, arg.TeamID)
+	var i CountFindingsOfTeamRow
+	err := row.Scan(&i.Findings, &i.Overdue)
+	return i, err
+}
+
 const countProductAssets = `-- name: CountProductAssets :one
 SELECT COUNT(*)
 FROM assets
@@ -1500,6 +1589,37 @@ func (q *Queries) ListAssets(ctx context.Context, arg ListAssetsParams) ([]ListA
 	return items, nil
 }
 
+const listProductIDsOfTeam = `-- name: ListProductIDsOfTeam :many
+SELECT id
+FROM products
+WHERE team_id = ?
+ORDER BY id
+`
+
+// authz: by GetTeamForUpdate
+func (q *Queries) ListProductIDsOfTeam(ctx context.Context, teamID int64) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, listProductIDsOfTeam, teamID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listProductTags = `-- name: ListProductTags :many
 SELECT pt.product_id, t.name
 FROM product_tags pt
@@ -2104,6 +2224,49 @@ func (q *Queries) ListVersions(ctx context.Context, arg ListVersionsParams) ([]L
 	return items, nil
 }
 
+const lockProducts = `-- name: LockProducts :many
+SELECT id
+FROM products
+WHERE id IN (/*SLICE:ids*/?)
+ORDER BY id
+FOR SHARE
+`
+
+// LockProducts locks products by ID, without a gap that would stop new ones.
+// authz: by GetTeamForUpdate
+func (q *Queries) LockProducts(ctx context.Context, ids []int64) ([]int64, error) {
+	query := lockProducts
+	var queryParams []any
+	if len(ids) > 0 {
+		for _, v := range ids {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:ids*/?", strings.Repeat(",?", len(ids))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockTags = `-- name: LockTags :one
 SELECT COUNT(*)
 FROM tags
@@ -2154,10 +2317,32 @@ type RequestSLARecomputeParams struct {
 
 // RequestSLARecompute asks the sla.recompute job to recompute the SLA days and counts
 // of a product's findings: after a change of the product's or an asset's
-// criticality, or of a version's state.
+// criticality, of a version's state, or when the product or an asset is archived or
+// restored.
 // authz: by GetProductForUpdate: or by the asset or version lock of the authorized change
 func (q *Queries) RequestSLARecompute(ctx context.Context, arg RequestSLARecomputeParams) error {
 	_, err := q.db.ExecContext(ctx, requestSLARecompute, arg.ProductID, arg.RequestedAt, arg.RequestedAt)
+	return err
+}
+
+const requestSLARecomputeOfTeam = `-- name: RequestSLARecomputeOfTeam :exec
+INSERT INTO sla_recompute (product_id, requested_at)
+SELECT p.id, ?
+FROM products p
+WHERE p.team_id = ?
+ON DUPLICATE KEY UPDATE generation = generation + 1, requested_at = ?
+`
+
+type RequestSLARecomputeOfTeamParams struct {
+	RequestedAt time.Time
+	TeamID      int64
+}
+
+// RequestSLARecomputeOfTeam is RequestSLARecompute for every product of a team that is
+// archived or restored.
+// authz: by GetTeamForUpdate
+func (q *Queries) RequestSLARecomputeOfTeam(ctx context.Context, arg RequestSLARecomputeOfTeamParams) error {
+	_, err := q.db.ExecContext(ctx, requestSLARecomputeOfTeam, arg.RequestedAt, arg.TeamID, arg.RequestedAt)
 	return err
 }
 

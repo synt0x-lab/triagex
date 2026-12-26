@@ -130,8 +130,10 @@ func (w *world) apply(t *testing.T, p catalog.Product, a catalog.Asset, tools []
 				return err
 			}
 		}
-		_, err = imp.Finish(ctx)
-		return err
+		if _, err := imp.Finish(ctx); err != nil {
+			return err
+		}
+		return imp.Settle(ctx)
 	})
 	if err != nil {
 		t.Fatal(err)

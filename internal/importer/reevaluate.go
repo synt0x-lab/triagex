@@ -263,8 +263,10 @@ func (s *Service) reapplyScope(ctx context.Context, ev *license.Evaluator, t *ta
 			if err := addEvaluated(ctx, ev, t.tool, comps, imp, nil); err != nil {
 				return err
 			}
-			counts, err = imp.Finish(ctx)
-			return err
+			if counts, err = imp.Finish(ctx); err != nil {
+				return err
+			}
+			return imp.Settle(ctx)
 		})
 		if !database.IsDeadlock(err) {
 			break

@@ -239,7 +239,7 @@ jobs:
     # TriageX imports its own scan results: the Compose stack is started,
     # this repository and the built image are scanned, and the reports are uploaded
     # with triagexctl through a service account. Every import must succeed. Mailpit
-    # (profile mail) catches the e-mails of the Milestone 6 checks; Keycloak
+    # (profile mail) catches the e-mails of the notification checks; Keycloak
     # (profile sso) is the identity provider of the single sign-on checks.
     name: End-to-end import
     runs-on: ubuntu-latest

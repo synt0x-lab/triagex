@@ -313,6 +313,119 @@ describe('TriagePanel', () => {
   });
 });
 
+describe('DuplicatePicker', () => {
+  const original = (id: number, title: string, asset = 'github.com/acme/checkout') =>
+    detail({ id, title, asset: { id: 5, type: 'repository', name: asset } });
+
+  /** Opens the decision form of finding 7 for a duplicate; q=… answers the list. */
+  async function open(routes: Record<string, Handler | object> = {}) {
+    const calls = mockApi({
+      'GET /api/v1/findings/7': detail({ triage_options: triageOptions('propose') }),
+      'GET /api/v1/findings': ({ path }: Call) => {
+        const q = new URL(path, 'http://x').searchParams.get('q');
+        const all = [
+          detail(),
+          original(41, 'SQL injection', 'github.com/acme/shop'),
+          original(42, 'SQL injection'),
+        ];
+        return Response.json({ items: q === 'nothing' || q === '9' || q === '99' ? [] : all });
+      },
+      'POST /api/v1/findings/7/proposals': detail(),
+      ...routes,
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<FindingPage findingId={7} />);
+    await user.click(await screen.findByRole('button', { name: 'Change triage state' }));
+    await user.selectOptions(screen.getByLabelText('Triage state'), 'duplicate');
+    return { calls, user };
+  }
+  const list = () => screen.findByRole('combobox', { name: 'Original finding' });
+  const submitButton = () => screen.getByRole('button', { name: 'Propose decision' });
+
+  it('offers active findings of the product and tells similar ones apart', async () => {
+    const { calls, user } = await open();
+    const select = await list();
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([
+      'Choose the original finding',
+      '#41 · High · github.com/acme/shop · SQL injection',
+      '#42 · High · github.com/acme/checkout · SQL injection',
+    ]);
+    const search = calls.find((c) => c.path.startsWith('/api/v1/findings?'));
+    expect(search?.path).toContain('counted=true');
+    expect(search?.path).toContain('product_id=2');
+    // Nothing is picked for the user.
+    expect(submitButton()).toBeDisabled();
+
+    await user.selectOptions(select, '42');
+    await user.click(submitButton());
+    expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      state: 'duplicate',
+      duplicate_of: 42,
+    });
+  });
+
+  it.each(['9', '#9', 'https://triagex.example.com/findings/9'])(
+    'picks the finding of %s',
+    async (text) => {
+      const { calls, user } = await open({
+        'GET /api/v1/findings/9': original(9, 'Older injection'),
+      });
+      await user.type(screen.getByRole('searchbox', { name: 'Original finding' }), text);
+      expect(await screen.findByRole('option', { name: /Older injection/ })).toBeInTheDocument();
+      expect(await list()).toHaveValue('9');
+      await user.click(submitButton());
+      expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ duplicate_of: 9 });
+    },
+  );
+
+  it('does not offer the finding itself or one of another product', async () => {
+    const { user } = await open({
+      'GET /api/v1/findings/99': detail({
+        id: 99,
+        title: 'Elsewhere',
+        product: { id: 3, slug: 'shop', name: 'Shop' },
+      }),
+    });
+    await user.type(screen.getByRole('searchbox', { name: 'Original finding' }), '99');
+    expect(await screen.findByText('No matching active finding in this product.')).toHaveAttribute(
+      'role',
+      'status',
+    );
+    expect(screen.queryByRole('option', { name: /Elsewhere/ })).not.toBeInTheDocument();
+    expect(submitButton()).toBeDisabled();
+  });
+
+  it('keeps what is picked visible when another search finds nothing', async () => {
+    const { user } = await open();
+    await user.selectOptions(await list(), '41');
+    await user.type(screen.getByRole('searchbox', { name: 'Original finding' }), 'nothing');
+    await screen.findByText('No matching active finding in this product.');
+    expect(await list()).toHaveValue('41');
+  });
+
+  it('explains why the server refuses an original', async () => {
+    const { user } = await open({
+      'POST /api/v1/findings/7/proposals': () =>
+        Response.json(
+          {
+            status: 422,
+            errors: [{ message: 'the original must be open', location: 'body.duplicate_of' }],
+          },
+          { status: 422 },
+        ),
+    });
+    await user.selectOptions(await list(), '41');
+    await user.click(submitButton());
+    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent(
+      'The original must be another finding of this product: open, and new or confirmed',
+    );
+  });
+});
+
 describe('Approval policy', () => {
   it('proposes what the policy does not let the caller apply', async () => {
     const options = triageOptions('apply', {

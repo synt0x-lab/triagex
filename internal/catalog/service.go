@@ -12,6 +12,8 @@ import (
 	"github.com/synt0x-lab/triagex/internal/auth"
 	"github.com/synt0x-lab/triagex/internal/authz"
 	"github.com/synt0x-lab/triagex/internal/catalog/db"
+	"github.com/synt0x-lab/triagex/internal/notify/outbox"
+	"github.com/synt0x-lab/triagex/internal/platform/database"
 	"github.com/synt0x-lab/triagex/internal/risk"
 )
 
@@ -124,7 +126,8 @@ func (s *Service) record(ctx context.Context, tx *sql.Tx, e event) error {
 
 // recordUpdate records the field changes and the archiving state change of an
 // update as separate events. Nothing is recorded when nothing changed.
-func (s *Service) recordUpdate(ctx context.Context, tx *sql.Tx, targetType string, id int64, c changes, archive archiveChange, actions [3]string) error {
+// impact is what an archiving took out of the SLAs and dashboards.
+func (s *Service) recordUpdate(ctx context.Context, tx *sql.Tx, targetType string, id int64, c changes, archive archiveChange, impact archiveImpact, actions [3]string) error {
 	if len(c) > 0 {
 		if err := s.record(ctx, tx, event{action: actions[0], targetType: targetType, targetID: id, details: map[string]any{"changes": map[string]any(c)}}); err != nil {
 			return err
@@ -134,10 +137,113 @@ func (s *Service) recordUpdate(ctx context.Context, tx *sql.Tx, targetType strin
 	case archiveNone:
 		return nil
 	case archiveArchive:
-		return s.record(ctx, tx, event{action: actions[1], targetType: targetType, targetID: id})
+		return s.record(ctx, tx, event{action: actions[1], targetType: targetType, targetID: id, details: map[string]any{
+			"counted_findings": impact.findings, "overdue_findings": impact.overdue,
+		}})
 	default:
 		return s.record(ctx, tx, event{action: actions[2], targetType: targetType, targetID: id})
 	}
+}
+
+// updateAttempts is how often the update of an asset, product or team runs before a
+// deadlock is returned. All lock products before teams, but a product that is created
+// or moved at the same time can still cause one.
+const updateAttempts = 3
+
+// inUpdateTx runs fn in a transaction, again if InnoDB broke a deadlock with it.
+func (s *Service) inUpdateTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
+	var err error
+	for range updateAttempts {
+		if err = database.InTx(ctx, s.db, fn); !database.IsDeadlock(err) {
+			return err
+		}
+	}
+	return err
+}
+
+// archiveImpact are the findings that counted for SLAs and dashboards until their
+// asset, product or team was archived, and the overdue ones of them.
+type archiveImpact struct {
+	findings, overdue int64
+}
+
+// archiveTarget is the asset, product or team that an update archives or restores: the
+// asset if assetID is set, else the product if productID is, else the team.
+type archiveTarget struct {
+	teamID, productID, assetID int64
+}
+
+// countArchiving counts what stops counting when the target is archived.
+func countArchiving(ctx context.Context, q *db.Queries, t archiveTarget, now time.Time) (archiveImpact, error) {
+	var impact archiveImpact
+	var err error
+	at := sql.NullTime{Time: now.UTC(), Valid: true}
+	switch {
+	case t.assetID != 0:
+		var r db.CountFindingsOfAssetRow
+		r, err = q.CountFindingsOfAsset(ctx, db.CountFindingsOfAssetParams{AssetID: t.assetID, Now: at})
+		impact = archiveImpact{r.Findings, r.Overdue}
+	case t.productID != 0:
+		var r db.CountFindingsOfProductRow
+		r, err = q.CountFindingsOfProduct(ctx, db.CountFindingsOfProductParams{ProductID: t.productID, Now: at})
+		impact = archiveImpact{r.Findings, r.Overdue}
+	default:
+		var r db.CountFindingsOfTeamRow
+		r, err = q.CountFindingsOfTeam(ctx, db.CountFindingsOfTeamParams{TeamID: t.teamID, Now: at})
+		impact = archiveImpact{r.Findings, r.Overdue}
+	}
+	if err != nil {
+		return archiveImpact{}, fmt.Errorf("catalog: counting the findings that stop counting: %w", err)
+	}
+	return impact, nil
+}
+
+// archivingChanged follows a target that the caller's transaction archives or restores:
+// the counts of its findings are recomputed by the sla.recompute job, since a product can
+// have millions. Archiving also tells the Security Leads if anything stops counting.
+// counted is what countArchiving found before the transaction, because counting takes
+// seconds for a large product and the caller holds the row lock. If it found nothing, or
+// is nil because the target was archived then, it is counted again here: an import may
+// have finished or somebody restored the target since, and that must not stay unnoticed.
+func (s *Service) archivingChanged(ctx context.Context, tx *sql.Tx, q *db.Queries, change archiveChange, t archiveTarget, counted *archiveImpact) (archiveImpact, error) {
+	if change == archiveNone {
+		return archiveImpact{}, nil
+	}
+	now := s.now()
+	if t.productID == 0 {
+		if err := q.RequestSLARecomputeOfTeam(ctx, db.RequestSLARecomputeOfTeamParams{TeamID: t.teamID, RequestedAt: now}); err != nil {
+			return archiveImpact{}, fmt.Errorf("catalog: requesting the SLA recompute of team %d: %w", t.teamID, err)
+		}
+	} else if err := s.requestSLARecompute(ctx, q, t.productID); err != nil {
+		return archiveImpact{}, err
+	}
+	if change != archiveArchive {
+		return archiveImpact{}, nil
+	}
+	if counted == nil || counted.findings == 0 {
+		impact, err := countArchiving(ctx, q, t, now)
+		if err != nil {
+			return archiveImpact{}, err
+		}
+		counted = &impact
+	}
+	if counted.findings == 0 {
+		return *counted, nil
+	}
+	details := map[string]any{"findings": counted.findings, "overdue": counted.overdue}
+	switch {
+	case t.assetID != 0:
+		details["asset_id"] = t.assetID
+	case t.productID == 0:
+		details["team_id"] = t.teamID
+	}
+	var actorID int64
+	if p, ok := auth.PrincipalFrom(ctx); ok {
+		actorID = p.UserID
+	}
+	return *counted, outbox.Record(ctx, tx, outbox.Event{
+		Event: outbox.EventArchived, ProductID: t.productID, ActorID: actorID, Details: details,
+	}, now)
 }
 
 // changes collects the fields modified by an update for the audit log.

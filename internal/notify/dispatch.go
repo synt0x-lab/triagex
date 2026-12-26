@@ -235,6 +235,8 @@ func (f *fanout) dispatch(ctx context.Context, r *db.NotificationOutbox, details
 		return f.endOfLife(ctx, r, details)
 	case outbox.EventVersionArchived:
 		return f.versionArchived(ctx, r, details)
+	case outbox.EventArchived:
+		return f.archived(ctx, r, details)
 	case outbox.EventAccountsDisabledInactive:
 		return f.accountsDisabled(ctx, details)
 	case outbox.EventIntelProblem:
@@ -555,6 +557,50 @@ func (f *fanout) versionArchived(ctx context.Context, r *db.NotificationOutbox, 
 	for _, uid := range ids {
 		if err := f.add(ctx, uid, KindVersionArchived, sub,
 			groupKey{user: uid, product: sub.res.ProductID, kind: KindVersionArchived}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// archived tells the Security Leads, like an end-of-life change, that a person archived
+// an asset, product or team whose findings counted until then.
+func (f *fanout) archived(ctx context.Context, r *db.NotificationOutbox, details map[string]any) error {
+	sub := subject{res: authz.Global}
+	var err error
+	if r.ProductID.Valid {
+		sub, err = f.product(ctx, r.ProductID.Int64, r.ActorID.Int64)
+	} else {
+		err = f.setActor(ctx, &sub, r.ActorID.Int64)
+	}
+	if err != nil {
+		return err
+	}
+	sub.params.Object = "product"
+	if assetID := id(details, "asset_id"); assetID != 0 {
+		a, err := f.q.GetAssetSubject(ctx, assetID)
+		if err != nil {
+			return readErr(err, "asset")
+		}
+		sub.params.Object, sub.params.Asset, sub.params.AssetID = "asset", clean(a.Name, maxName), a.ID
+	} else if teamID := id(details, "team_id"); teamID != 0 {
+		t, err := f.q.GetTeamSubject(ctx, teamID)
+		if err != nil {
+			return readErr(err, "team")
+		}
+		sub.params.Object, sub.params.Team, sub.params.TeamID = "team", clean(t.Name, maxName), t.ID
+	}
+	sub.params.Open = int(min(max(id(details, "findings"), 0), 100_000_000))
+	sub.params.Overdue = int(min(max(id(details, "overdue"), 0), 100_000_000))
+	ids, err := f.holders(ctx, authz.Global, authz.SLAPolicyManage)
+	if err != nil {
+		return err
+	}
+	for _, uid := range ids {
+		if uid == r.ActorID.Int64 {
+			continue
+		}
+		if err := f.add(ctx, uid, KindArchived, sub, groupKey{user: uid, event: r.ID}); err != nil {
 			return err
 		}
 	}

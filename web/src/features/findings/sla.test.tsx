@@ -109,7 +109,9 @@ describe('SLASummary', () => {
     expect(screen.getByText('(grace period after a risk acceptance ended)')).toBeInTheDocument();
 
     rerender(<SLASummary sla={{ status: 'none', due_at: due, days: 30 }} date={dateText} />);
-    expect(screen.getByText('No deadline while nothing needs work')).toBeInTheDocument();
+    expect(
+      screen.getByText('No deadline: nothing needs work in a version that counts'),
+    ).toBeInTheDocument();
 
     rerender(<SLASummary sla={{ status: 'none', days: 0 }} date={dateText} />);
     expect(screen.getByText(/the SLA policy sets none/)).toBeInTheDocument();

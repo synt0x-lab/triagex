@@ -37,6 +37,18 @@ SELECT id, team_id, name
 FROM products
 WHERE id = ?;
 
+-- name: GetAssetSubject :one
+-- authz: unscoped: job: the dispatcher reads the subject; recipients are checked by Dispatcher.allowed
+SELECT id, name
+FROM assets
+WHERE id = ?;
+
+-- name: GetTeamSubject :one
+-- authz: unscoped: job: the dispatcher reads the subject; recipients are checked by Dispatcher.allowed
+SELECT id, name
+FROM teams
+WHERE id = ?;
+
 -- name: GetCommentSubject :one
 -- authz: unscoped: job: the dispatcher reads mentions; recipients are checked by Dispatcher.allowed
 SELECT id, finding_id, author_id, body, deleted_at

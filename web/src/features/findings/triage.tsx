@@ -17,6 +17,7 @@ import {
 import {
   type DecidedState,
   type DecisionBody,
+  type Finding,
   type FindingDecision,
   type FindingDetail,
   type FindingSeverity,
@@ -40,6 +41,7 @@ import type { Attachment } from '@/features/attachments/api';
 import { AttachmentPicker } from '@/features/attachments/attachments';
 import { CommentEditor } from '@/features/findings/activity';
 import { SeverityBadge, TriageBadge, UserName } from '@/features/findings/badges';
+import { DuplicatePicker } from '@/features/findings/duplicate-picker';
 import { useTriageErrorMessage } from '@/features/findings/errors';
 import { type DateFormat, useDateFormat } from '@/features/findings/date-format';
 import { dateInput, endOfDay } from '@/features/findings/dates';
@@ -177,7 +179,7 @@ function DecideForm({
   const [versions, setVersions] = useState<readonly number[]>([]);
   const [justification, setJustification] = useState('');
   const [expires, setExpires] = useState(dateInput(Math.min(90, lastDay)));
-  const [duplicateOf, setDuplicateOf] = useState('');
+  const [original, setOriginal] = useState<Finding>();
   const [files, setFiles] = useState<Attachment[]>([]);
 
   const outcome = options.decisions[state];
@@ -195,7 +197,7 @@ function DecideForm({
     const text = justification.trim();
     if (text) body.justification = text;
     if (state === 'risk_accepted') body.expires_at = endOfDay(expires);
-    if (state === 'duplicate') body.duplicate_of = Number(duplicateOf);
+    if (state === 'duplicate' && original) body.duplicate_of = original.id;
     if (partial) {
       body.version_scope = 'versions';
       body.version_ids = [...versions];
@@ -286,26 +288,7 @@ function DecideForm({
         </div>
       )}
       {state === 'duplicate' && (
-        <div className="space-y-1">
-          <label htmlFor={`${id}-duplicate`} className="block text-sm font-medium">
-            {t('findings.fields.duplicateOf')}
-          </label>
-          <input
-            id={`${id}-duplicate`}
-            type="number"
-            required
-            min={1}
-            value={duplicateOf}
-            aria-describedby={`${id}-duplicate-hint`}
-            onChange={(event) => {
-              setDuplicateOf(event.target.value);
-            }}
-            className={inputClass}
-          />
-          <p id={`${id}-duplicate-hint`} className="text-xs text-slate-500 dark:text-slate-400">
-            {t('findings.duplicateHint')}
-          </p>
-        </div>
+        <DuplicatePicker finding={finding} value={original} onChange={setOriginal} />
       )}
       <LongText
         label={t('findings.fields.justification')}
@@ -323,7 +306,11 @@ function DecideForm({
           proposing ? t('proposals.actions.proposeDecision') : t('findings.actions.saveDecision')
         }
         pending={mutation.isPending}
-        disabled={(partial && versions.length === 0) || (proposing && !!finding.pending_proposal)}
+        disabled={
+          (partial && versions.length === 0) ||
+          (state === 'duplicate' && !original) ||
+          (proposing && !!finding.pending_proposal)
+        }
         onCancel={onDone}
       />
     </form>

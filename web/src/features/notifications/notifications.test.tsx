@@ -86,6 +86,40 @@ describe('NotificationBell', () => {
 });
 
 describe('NotificationsPage', () => {
+  it.each([
+    [
+      { object: 'asset', asset: 'acme/shop', asset_id: 5, product: 'Shop' },
+      2,
+      'Alice archived the asset acme/shop (Shop): 12 finding(s), 3 of them overdue, no longer count in SLAs',
+      '/assets/5',
+    ],
+    [
+      { object: 'product', product: 'Shop' },
+      2,
+      'Alice archived the product Shop: 12 finding(s), 3 of them overdue, no longer count in SLAs',
+      '/products/2',
+    ],
+    [
+      { object: 'team', team: 'Payments', team_id: 4 },
+      undefined,
+      'Alice archived the team Payments: 12 finding(s), 3 of them overdue, no longer count in SLAs',
+      '/teams/4',
+    ],
+  ] as const)('announces an archived %o', async (params, product_id, name, href) => {
+    const archived: Notification = {
+      id: 8,
+      kind: 'archived',
+      ...(product_id ? { product_id } : {}),
+      count: 1,
+      params: { actor: 'Alice', open: 12, overdue: 3, ...params },
+      created_at: '2026-12-01T10:00:00Z',
+      read: true,
+    };
+    serve({ 'GET /api/v1/notifications': () => ({ items: [archived] }) });
+    renderWithRouter(<NotificationsPage />);
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', href);
+  });
+
   it('lists notifications and marks them as read', async () => {
     const requests = serve({
       'GET /api/v1/notifications': () => ({ items: [mention, assigned] }),

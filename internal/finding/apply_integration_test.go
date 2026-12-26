@@ -123,6 +123,9 @@ func (fx *fixture) apply(t *testing.T, s scan) (finding.Counts, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := imp.Settle(ctx); err != nil {
+		t.Fatal(err)
+	}
 	// Like the importer: a scan with held mitigations is held as a whole.
 	if counts.Held > 0 {
 		if _, err := tx.ExecContext(ctx, "UPDATE scans SET mitigations_held = ?, held_status = 'held' WHERE id = ?", counts.Held, scanID); err != nil {

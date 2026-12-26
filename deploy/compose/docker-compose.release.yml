@@ -1,0 +1,169 @@
+# TriageX from the released image, with MySQL. It builds nothing and needs only this
+# file. The steps of an installation, TLS, backup and upgrades are in the operations
+# guide (docs/guides/operations.md).
+#
+# Write these settings into a file named .env next to this file (mode 0600):
+#
+#   TRIAGEX_VERSION=0.1.0          # the release; 0.1.0@sha256:… pins the image you verified
+#   TRIAGEX_DB_PASSWORD=…          # openssl rand -hex 24
+#   TRIAGEX_DB_MIGRATE_PASSWORD=…  # another one
+#   TRIAGEX_PUBLIC_URL=https://triagex.example.com
+#
+# There are no default passwords: without them, Compose starts nothing and names the
+# missing variable. MySQL reads the two passwords when its volume is created. Use only
+# letters and digits in them.
+#
+# Every other setting of triagex.example.yaml goes into an optional file triagex.env next
+# to this file, as an environment variable (mode 0600 as well):
+#
+#   TRIAGEX_SERVER__TRUSTED_PROXIES=172.30.0.1
+#   TRIAGEX_EMAIL__SMTP__HOST=smtp.example.com
+#
+# Then:
+#
+#   docker compose -f docker-compose.release.yml up -d --wait
+#
+# The server listens on 127.0.0.1 only, without TLS: put a reverse proxy in front of it.
+#
+# To build TriageX from source and to try it with test services, use docker-compose.yml.
+# compose_test.go keeps the two files alike.
+
+# Not "triagex": the volumes must not be those of a stack made from docker-compose.yml.
+name: triagex-release
+
+services:
+  mysql:
+    # Pinned by version and digest; Renovate stays on the 8.4 LTS line.
+    image: mysql:8.4.13.1@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: triagex
+      # The migration account: all privileges on the triagex schema, nothing global.
+      MYSQL_USER: triagex_migrate
+      MYSQL_PASSWORD: ${TRIAGEX_DB_MIGRATE_PASSWORD:?set it in the file .env next to the Compose file, for example to the output of "openssl rand -hex 24"}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      # The application account, created by the init script below.
+      TRIAGEX_APP_PASSWORD: ${TRIAGEX_DB_PASSWORD:?set it in the file .env next to the Compose file, for example to the output of "openssl rand -hex 24"}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # The migration account has no SUPER; creating the audit triggers with the
+      # binary log on needs this (docs/guides/operations.md).
+      - --log-bin-trust-function-creators=ON
+      # The MySQL default (128M) unless TRIAGEX_DB_BUFFER_POOL is set. Give a large
+      # installation more, e.g. 4G.
+      - --innodb-buffer-pool-size=${TRIAGEX_DB_BUFFER_POOL:-128M}
+    configs:
+      # Not executable, so the entrypoint sources it and docker_process_sql runs it as
+      # root during the first initialization of the volume.
+      - source: app-account
+        target: /docker-entrypoint-initdb.d/10-app-account.sh
+        mode: 0444
+    volumes:
+      - mysql-data:/var/lib/mysql
+    # No published port: only the other services of this file reach the database.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u triagex_migrate --password=\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # Creates the audit key ring on first start; later starts keep it.
+  triagex-keys:
+    image: &image ghcr.io/synt0x-lab/triagex:${TRIAGEX_VERSION:?set it in the file .env next to the Compose file, for example to 0.1.0}
+    command: ["audit", "keygen", "--file", "/var/lib/triagex-audit/audit.keys", "--if-missing"]
+    volumes:
+      - triagex-audit:/var/lib/triagex-audit
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Creates the secrets key ring (TOTP keys) on first start; later starts keep it.
+  triagex-secrets-keys:
+    image: *image
+    command: ["secrets", "keygen", "--file", "/var/lib/triagex-secrets/secrets.keys", "--if-missing"]
+    volumes:
+      - triagex-secrets:/var/lib/triagex-secrets
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Applies pending migrations as the migration account, then exits.
+  triagex-migrate:
+    image: *image
+    command: ["migrate", "up"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TRIAGEX_DATABASE__HOST: mysql
+      TRIAGEX_DATABASE__MIGRATE_USER: triagex_migrate
+      TRIAGEX_DATABASE__MIGRATE_PASSWORD: ${TRIAGEX_DB_MIGRATE_PASSWORD:?set it in the file .env next to the Compose file, for example to the output of "openssl rand -hex 24"}
+      TRIAGEX_LOG__FORMAT: json
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  triagex:
+    image: *image
+    restart: unless-stopped
+    depends_on:
+      triagex-keys:
+        condition: service_completed_successfully
+      triagex-secrets-keys:
+        condition: service_completed_successfully
+      triagex-migrate:
+        condition: service_completed_successfully
+    # Every other setting (mail server, single sign-on, trusted proxies, ...). The values
+    # below win over the file.
+    env_file:
+      - path: ./triagex.env
+        required: false
+    environment:
+      TRIAGEX_DATABASE__HOST: mysql
+      TRIAGEX_DATABASE__USER: triagex
+      TRIAGEX_DATABASE__PASSWORD: ${TRIAGEX_DB_PASSWORD:?set it in the file .env next to the Compose file, for example to the output of "openssl rand -hex 24"}
+      TRIAGEX_AUDIT__KEYS_FILE: /var/lib/triagex-audit/audit.keys
+      TRIAGEX_SECRETS__KEYS_FILE: /var/lib/triagex-secrets/secrets.keys
+      TRIAGEX_LOG__FORMAT: json
+      # The address in the browser: e-mails and Jira issues link here (server.public_url).
+      TRIAGEX_SERVER__PUBLIC_URL: ${TRIAGEX_PUBLIC_URL:-http://localhost:8080}
+    ports:
+      # Bound to loopback only: the server speaks plain HTTP.
+      # Override the host port with TRIAGEX_HTTP_PORT if 8080 is already in use.
+      - "127.0.0.1:${TRIAGEX_HTTP_PORT:-8080}:8080"
+    volumes:
+      # Uploaded scan reports (storage.path). The root file system stays read-only.
+      - triagex-data:/var/lib/triagex
+      # The audit key ring, read-only for the server.
+      - triagex-audit:/var/lib/triagex-audit:ro
+      # The secrets key ring, read-only for the server.
+      - triagex-secrets:/var/lib/triagex-secrets:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+configs:
+  app-account:
+    # $$ is a literal $ for the shell; Compose interpolates single $.
+    content: |
+      # The DML-only application account.
+      docker_process_sql --database=mysql <<-EOSQL
+        CREATE USER 'triagex'@'%' IDENTIFIED BY '$${TRIAGEX_APP_PASSWORD}';
+        GRANT SELECT, INSERT, UPDATE, DELETE ON $${MYSQL_DATABASE}.* TO 'triagex'@'%';
+      EOSQL
+
+volumes:
+  mysql-data:
+  triagex-data:
+  triagex-audit:
+  triagex-secrets:

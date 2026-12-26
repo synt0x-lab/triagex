@@ -28,6 +28,9 @@ const (
 	// KindVersionArchived: versions with open findings were archived automatically;
 	// the count is the number of versions.
 	KindVersionArchived Kind = "version_archived"
+	// KindArchived: a person archived an asset, product or team, and findings stopped
+	// counting. For a team it has no product, and is then never part of a digest.
+	KindArchived Kind = "archived"
 	// KindAccountsDisabled: the daily job disabled people who had not logged in
 	// through single sign-on for a while; for the Security Leads and
 	// instance administrators; the count is the number of accounts. It has no
@@ -48,7 +51,7 @@ const (
 // Kinds lists the kinds that have preferences, in the order the UI shows them.
 var Kinds = []Kind{
 	KindMention, KindAssigned, KindProposalDecided, KindProposalWaiting, KindHeldWaiting,
-	KindSLADueSoon, KindSLAOverdue, KindRiskExpiring, KindVersionEOL, KindVersionArchived,
+	KindSLADueSoon, KindSLAOverdue, KindRiskExpiring, KindVersionEOL, KindArchived, KindVersionArchived,
 	KindAccountsDisabled, KindIntelProblem, KindAccountSecurity,
 }
 
@@ -67,7 +70,7 @@ func (k Kind) permission() authz.Permission {
 	switch k {
 	case KindAccountSecurity, KindDigest:
 		return ""
-	case KindVersionEOL, KindVersionArchived:
+	case KindVersionEOL, KindVersionArchived, KindArchived:
 		return authz.CatalogView
 	case KindAccountsDisabled:
 		// Or sla_policy.manage, in the global scope (Service.allowed).

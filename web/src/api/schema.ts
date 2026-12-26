@@ -4067,7 +4067,7 @@ export interface components {
              * @example /api/v1/schemas/Dashboard.json
              */
             readonly $schema?: string;
-            /** @description Open, new or confirmed on an active or maintained version (findings list: counted=true) */
+            /** @description Open, new or confirmed on an active or maintained version, not if the asset, product or team is archived (findings list: counted=true) */
             active: components["schemas"]["DashboardCounts"];
             /**
              * Format: date-time
@@ -4200,7 +4200,7 @@ export interface components {
             attachment_ids?: number[];
             /**
              * Format: int64
-             * @description Required for duplicate: another finding of the same product that is not a duplicate
+             * @description Required for duplicate: another finding of the same product that is open, and new or confirmed, in an active or maintained version; its asset, product and team must not be archived. Checked again when a proposal is approved. What happens to the original later changes nothing
              */
             duplicate_of?: number;
             /**
@@ -5121,7 +5121,7 @@ export interface components {
              */
             grace_until?: string;
             /**
-             * @description At the time of the request: overdue from the due date on, due_soon within the policy's warning period; none when the finding is not active on a counted version (active or maintained) or has no SLA
+             * @description At the time of the request: overdue from the due date on, due_soon within the policy's warning period; none when the finding is not active on a counted version (active or maintained; its asset, product and team not archived) or has no SLA
              * @enum {string}
              */
             status: "overdue" | "due_soon" | "on_track" | "none";
@@ -5937,7 +5937,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            kind: "mention" | "assigned" | "proposal_decided" | "proposal_waiting" | "held_waiting" | "sla_due_soon" | "sla_overdue" | "risk_acceptance_expiring" | "version_end_of_life" | "version_archived" | "accounts_disabled_inactive" | "intel_problem" | "account_security" | "digest";
+            kind: "mention" | "assigned" | "proposal_decided" | "proposal_waiting" | "held_waiting" | "sla_due_soon" | "sla_overdue" | "risk_acceptance_expiring" | "version_end_of_life" | "archived" | "version_archived" | "accounts_disabled_inactive" | "intel_problem" | "account_security" | "digest";
             params: components["schemas"]["NotificationParams"];
             /** Format: int64 */
             product_id?: number;
@@ -5959,6 +5959,8 @@ export interface components {
             /** @description Display name of the person who caused the event */
             actor?: string;
             asset?: string;
+            /** Format: int64 */
+            asset_id?: number;
             /** Format: int64 */
             comment_id?: number;
             /**
@@ -5983,8 +5985,13 @@ export interface components {
                 [key: string]: number;
             };
             /**
+             * @description archived: what was archived
+             * @enum {string}
+             */
+            object?: "asset" | "product" | "team";
+            /**
              * Format: int64
-             * @description version_archived: open findings of the archived versions
+             * @description version_archived: open findings of the archived versions; archived: findings that stopped counting in SLAs and dashboards
              */
             open?: number;
             /**
@@ -5992,6 +5999,11 @@ export interface components {
              * @enum {string}
              */
             outcome?: "approved" | "rejected" | "superseded";
+            /**
+             * Format: int64
+             * @description archived: how many of these findings were overdue
+             */
+            overdue?: number;
             /**
              * @description intel_problem: what is wrong
              * @enum {string}
@@ -6005,6 +6017,9 @@ export interface components {
             scan_id?: number;
             /** @description Effective severity of the finding */
             severity?: string;
+            team?: string;
+            /** Format: int64 */
+            team_id?: number;
             /** @description Finding title */
             title?: string;
             version?: string;
@@ -6023,7 +6038,7 @@ export interface components {
             delivery: "immediate" | "digest" | "off" | "auto";
             email: boolean;
             /** @enum {string} */
-            kind: "mention" | "assigned" | "proposal_decided" | "proposal_waiting" | "held_waiting" | "sla_due_soon" | "sla_overdue" | "risk_acceptance_expiring" | "version_end_of_life" | "version_archived" | "accounts_disabled_inactive" | "intel_problem" | "account_security";
+            kind: "mention" | "assigned" | "proposal_decided" | "proposal_waiting" | "held_waiting" | "sla_due_soon" | "sla_overdue" | "risk_acceptance_expiring" | "version_end_of_life" | "archived" | "version_archived" | "accounts_disabled_inactive" | "intel_problem" | "account_security";
         };
         NotificationPreferences: {
             /**
@@ -6050,7 +6065,7 @@ export interface components {
             delivery?: "immediate" | "digest" | "off";
             email?: boolean;
             /** @enum {string} */
-            kind: "mention" | "assigned" | "proposal_decided" | "proposal_waiting" | "held_waiting" | "sla_due_soon" | "sla_overdue" | "risk_acceptance_expiring" | "version_end_of_life" | "version_archived" | "accounts_disabled_inactive" | "intel_problem";
+            kind: "mention" | "assigned" | "proposal_decided" | "proposal_waiting" | "held_waiting" | "sla_due_soon" | "sla_overdue" | "risk_acceptance_expiring" | "version_end_of_life" | "archived" | "version_archived" | "accounts_disabled_inactive" | "intel_problem";
         };
         Product: {
             /**
@@ -7712,7 +7727,7 @@ export interface components {
              * @example /api/v1/schemas/UpdateAssetInputBody.json
              */
             readonly $schema?: string;
-            /** @description Archive (true) or restore (false) the asset */
+            /** @description Archive (true) or restore (false) the asset. The findings of an archived asset stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates */
             archived?: boolean;
             /** @enum {string} */
             criticality?: "inherit" | "critical" | "high" | "medium" | "low";
@@ -7804,7 +7819,7 @@ export interface components {
              * @example /api/v1/schemas/UpdateProductInputBody.json
              */
             readonly $schema?: string;
-            /** @description Archive (true) or restore (false) the product */
+            /** @description Archive (true) or restore (false) the product. The findings of an archived product stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates */
             archived?: boolean;
             /** @description Whether scan imports may create assets */
             auto_create_assets?: boolean;
@@ -7854,7 +7869,7 @@ export interface components {
              * @example /api/v1/schemas/UpdateTeamInputBody.json
              */
             readonly $schema?: string;
-            /** @description Archive (true) or restore (false) the team */
+            /** @description Archive (true) or restore (false) the team. The findings of an archived team stop counting in SLAs, dashboards and new trend days within a few minutes; if any counted, the Security Leads are notified. Restoring brings them back with their old due dates */
             archived?: boolean;
             description?: string;
             name?: string;
@@ -11426,7 +11441,7 @@ export interface operations {
                 format?: ("burp-xml" | "cyclonedx" | "manual" | "nessus" | "sarif" | "spdx" | "trivy" | "zap-json" | "zap-xml")[] | null;
                 /** @description Only findings in these SLA statuses at the time of the request (see sla.status) */
                 sla_status?: ("overdue" | "due_soon" | "on_track" | "none")[] | null;
-                /** @description Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version */
+                /** @description Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived */
                 counted?: boolean;
                 /** @description Only findings in these fix states (see fix_state); with version_id, the state in that version */
                 fix?: ("available" | "none" | "unknown")[] | null;
@@ -11729,7 +11744,7 @@ export interface operations {
                 format?: ("burp-xml" | "cyclonedx" | "manual" | "nessus" | "sarif" | "spdx" | "trivy" | "zap-json" | "zap-xml")[] | null;
                 /** @description Only findings in these SLA statuses at the time of the request (see sla.status) */
                 sla_status?: ("overdue" | "due_soon" | "on_track" | "none")[] | null;
-                /** @description Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version */
+                /** @description Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived */
                 counted?: boolean;
                 /** @description Only findings in these fix states (see fix_state); with version_id, the state in that version */
                 fix?: ("available" | "none" | "unknown")[] | null;
@@ -11854,7 +11869,7 @@ export interface operations {
                 format?: ("burp-xml" | "cyclonedx" | "manual" | "nessus" | "sarif" | "spdx" | "trivy" | "zap-json" | "zap-xml")[] | null;
                 /** @description Only findings in these SLA statuses at the time of the request (see sla.status) */
                 sla_status?: ("overdue" | "due_soon" | "on_track" | "none")[] | null;
-                /** @description Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version */
+                /** @description Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived */
                 counted?: boolean;
                 /** @description Only findings in these fix states (see fix_state); with version_id, the state in that version */
                 fix?: ("available" | "none" | "unknown")[] | null;

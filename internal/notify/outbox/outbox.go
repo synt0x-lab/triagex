@@ -28,6 +28,11 @@ const (
 	// active occurrences, one event per product and transaction. Details:
 	// versions (how many), open (their active occurrences), version_id (the first).
 	EventVersionArchived = "version_archived"
+	// EventArchived: a person archived an asset, a product or a team that had findings
+	// which counted for SLAs and dashboards. ProductID is 0 for a team. Details:
+	// asset_id or team_id (neither: the product), findings (how many stopped counting),
+	// overdue (the overdue ones of them).
+	EventArchived = "archived"
 	// EventAccountSecurity: a credential of a person changed. Details:
 	// action (the audit action); UserID is the account holder.
 	EventAccountSecurity = "account_security"

@@ -26,7 +26,7 @@ import (
 	"github.com/synt0x-lab/triagex/internal/secrets"
 )
 
-// Sizes of the Jira synchronization measurement (end-of-M7 review point 2).
+// Sizes of the Jira synchronization measurement.
 const (
 	measureJiraIssues       = 20_000
 	measureJiraFlipped      = 200 // issues whose findings changed state since TriageX last told Jira
@@ -35,7 +35,7 @@ const (
 	measureJiraReconRepeats = 9
 )
 
-// Targets of the end-of-M7 review (server time, against a fake Jira without latency).
+// Targets: server time, against a fake Jira without latency.
 const (
 	targetJiraRun        = 60 * time.Second
 	targetJiraReconBatch = 100 * time.Millisecond

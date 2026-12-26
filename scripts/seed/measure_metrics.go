@@ -12,7 +12,7 @@ import (
 	"github.com/synt0x-lab/triagex/internal/metrics"
 )
 
-// measureMetrics times the dashboard jobs and reads of Milestone 4 on the seeded
+// measureMetrics times the dashboard jobs and reads on the seeded
 // database. The targets of the reads: 100 ms for a global or team dashboard, 500 ms for a
 // product with 50,000 findings, 300 ms for the global trend over two years. It writes the
 // derived metrics tables (summaries, trend days), never findings.

@@ -200,8 +200,8 @@ func TestKindsAndVulnerabilityIDs(t *testing.T) {
 
 // TestGitleaksSample checks the real gitleaks report (testdata/README.md): gitleaks
 // tags nothing, puts the secret into the snippet and commit metadata into the partial
-// fingerprints. Before the end-of-M3 review its results were weaknesses that kept the
-// snippet, and all results of one rule and author shared a fingerprint ("author:...").
+// fingerprints. Its results must be secrets without the snippet, and not share the
+// fingerprint "author:..." of all results of one rule and author.
 func TestGitleaksSample(t *testing.T) {
 	t.Parallel()
 	data, err := os.ReadFile(filepath.Join("testdata", "reports", "gitleaks-8.30.1.sarif"))

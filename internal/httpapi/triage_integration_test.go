@@ -43,7 +43,7 @@ func (a assignees) ListAssignable(context.Context, authz.Resource, string, int) 
 	return []finding.UserRef{}, nil
 }
 
-// TestTriageEndToEnd drives the triage workflow of Milestone 3 through the
+// TestTriageEndToEnd drives the triage workflow through the
 // production router and a job runner: a pipeline uploads a scan and its quality gate
 // fails; the security lead decides in bulk, a team member proposes and the lead
 // approves (four-eyes); the gate passes; a reimport keeps the decisions; a scan with

@@ -225,11 +225,35 @@ func (s *Service) lockTeamForChild(ctx context.Context, q *db.Queries, teamID in
 	return nil
 }
 
+// countProductArchiving is countAssetArchiving for a product.
+func (s *Service) countProductArchiving(ctx context.Context, id int64, archived *bool) (*archiveImpact, error) {
+	if archived == nil || !*archived {
+		return nil, nil
+	}
+	q := db.New(s.db)
+	row, err := q.GetProduct(ctx, id)
+	if err != nil {
+		return nil, readErr(err, "product", id)
+	}
+	if err := s.canChange(ctx, authz.CatalogManage, authz.Product(row.TeamID, id)); err != nil {
+		return nil, err
+	}
+	if row.ArchivedAt.Valid {
+		return nil, nil
+	}
+	impact, err := countArchiving(ctx, q, archiveTarget{teamID: row.TeamID, productID: id}, s.now())
+	return &impact, err
+}
+
 // UpdateProduct changes a product. Products of an archived team cannot be changed;
 // an archived product only accepts being restored (optionally with other changes).
 func (s *Service) UpdateProduct(ctx context.Context, id int64, p ProductPatch) (Product, error) {
+	counted, err := s.countProductArchiving(ctx, id, p.Archived)
+	if err != nil {
+		return Product{}, err
+	}
 	var product Product
-	err := database.InTx(ctx, s.db, func(tx *sql.Tx) error {
+	err = s.inUpdateTx(ctx, func(tx *sql.Tx) error {
 		q := db.New(tx)
 		row, err := q.GetProductForUpdate(ctx, id)
 		if err != nil {
@@ -353,7 +377,11 @@ func (s *Service) UpdateProduct(ctx context.Context, id int64, p ProductPatch) (
 				return err
 			}
 		}
-		return s.recordUpdate(ctx, tx, audit.TargetTypeProduct, id, c, archive, productActions)
+		impact, err := s.archivingChanged(ctx, tx, q, archive, archiveTarget{teamID: next.Team.ID, productID: id}, counted)
+		if err != nil {
+			return err
+		}
+		return s.recordUpdate(ctx, tx, audit.TargetTypeProduct, id, c, archive, impact, productActions)
 	})
 	return product, err
 }

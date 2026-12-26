@@ -63,6 +63,22 @@ FOR SHARE;
 INSERT INTO teams (slug, name, description)
 VALUES (?, ?, ?);
 
+-- name: ListProductIDsOfTeam :many
+-- authz: by GetTeamForUpdate
+SELECT id
+FROM products
+WHERE team_id = ?
+ORDER BY id;
+
+-- name: LockProducts :many
+-- LockProducts locks products by ID, without a gap that would stop new ones.
+-- authz: by GetTeamForUpdate
+SELECT id
+FROM products
+WHERE id IN (sqlc.slice('ids'))
+ORDER BY id
+FOR SHARE;
+
 -- name: UpdateTeam :execrows
 -- authz: by GetTeamForUpdate
 UPDATE teams
@@ -204,11 +220,57 @@ WHERE product_id = ?;
 -- name: RequestSLARecompute :exec
 -- RequestSLARecompute asks the sla.recompute job to recompute the SLA days and counts
 -- of a product's findings: after a change of the product's or an asset's
--- criticality, or of a version's state.
+-- criticality, of a version's state, or when the product or an asset is archived or
+-- restored.
 -- authz: by GetProductForUpdate: or by the asset or version lock of the authorized change
 INSERT INTO sla_recompute (product_id, requested_at)
 VALUES (sqlc.arg(product_id), sqlc.arg(requested_at))
 ON DUPLICATE KEY UPDATE generation = generation + 1, requested_at = sqlc.arg(requested_at);
+
+-- name: RequestSLARecomputeOfTeam :exec
+-- RequestSLARecomputeOfTeam is RequestSLARecompute for every product of a team that is
+-- archived or restored.
+-- authz: by GetTeamForUpdate
+INSERT INTO sla_recompute (product_id, requested_at)
+SELECT p.id, sqlc.arg(requested_at)
+FROM products p
+WHERE p.team_id = sqlc.arg(team_id)
+ON DUPLICATE KEY UPDATE generation = generation + 1, requested_at = sqlc.arg(requested_at);
+
+-- name: CountFindingsOfAsset :one
+-- CountFindingsOfAsset counts the findings of an asset that count for SLAs and
+-- dashboards, and the overdue ones of them: what archiving the asset takes out.
+-- authz: by Service.countAssetArchiving: catalog.manage is checked first
+SELECT COUNT(*)                                                   AS findings,
+       CAST(COALESCE(SUM(f.sla_due_at <= sqlc.arg(now)), 0) AS SIGNED) AS overdue
+FROM findings f
+WHERE f.asset_id = sqlc.arg(asset_id)
+  AND f.counted_active_count > 0;
+
+-- name: CountFindingsOfProduct :one
+-- CountFindingsOfProduct is CountFindingsOfAsset for a product. Findings of archived
+-- assets no longer count, also while their recount is pending.
+-- authz: by Service.countProductArchiving: catalog.manage is checked first
+SELECT COUNT(*)                                                   AS findings,
+       CAST(COALESCE(SUM(f.sla_due_at <= sqlc.arg(now)), 0) AS SIGNED) AS overdue
+FROM findings f
+         JOIN assets a ON a.id = f.asset_id
+WHERE f.product_id = sqlc.arg(product_id)
+  AND f.counted_active_count > 0
+  AND a.archived_at IS NULL;
+
+-- name: CountFindingsOfTeam :one
+-- CountFindingsOfTeam is CountFindingsOfProduct for the products of a team.
+-- authz: by Service.countTeamArchiving: team.manage is checked first
+SELECT COUNT(*)                                                   AS findings,
+       CAST(COALESCE(SUM(f.sla_due_at <= sqlc.arg(now)), 0) AS SIGNED) AS overdue
+FROM products p
+         JOIN findings f ON f.product_id = p.id
+         JOIN assets a ON a.id = f.asset_id
+WHERE p.team_id = sqlc.arg(team_id)
+  AND p.archived_at IS NULL
+  AND f.counted_active_count > 0
+  AND a.archived_at IS NULL;
 
 -- name: DeleteProduct :execrows
 -- authz: by GetProductForUpdate

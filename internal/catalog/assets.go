@@ -300,8 +300,12 @@ func (s *Service) lockProductForChild(ctx context.Context, q *db.Queries, produc
 // UpdateAsset changes an asset. Assets of an archived product or team cannot be
 // changed; an archived asset only accepts being restored (optionally with other changes).
 func (s *Service) UpdateAsset(ctx context.Context, id int64, p AssetPatch) (Asset, error) {
+	counted, err := s.countAssetArchiving(ctx, id, p.Archived)
+	if err != nil {
+		return Asset{}, err
+	}
 	var asset Asset
-	err := database.InTx(ctx, s.db, func(tx *sql.Tx) error {
+	err = s.inUpdateTx(ctx, func(tx *sql.Tx) error {
 		q := db.New(tx)
 		row, err := q.GetAssetForUpdate(ctx, id)
 		if err != nil {
@@ -369,9 +373,34 @@ func (s *Service) UpdateAsset(ctx context.Context, id int64, p AssetPatch) (Asse
 				return err
 			}
 		}
-		return s.recordUpdate(ctx, tx, audit.TargetTypeAsset, id, c, archive, assetActions)
+		impact, err := s.archivingChanged(ctx, tx, q, archive, archiveTarget{cur.Team.ID, cur.Product.ID, id}, counted)
+		if err != nil {
+			return err
+		}
+		return s.recordUpdate(ctx, tx, audit.TargetTypeAsset, id, c, archive, impact, assetActions)
 	})
 	return asset, err
+}
+
+// countAssetArchiving counts what archiving the asset takes out of the SLAs and
+// dashboards, before it is locked; nil if it is not to be archived or already is.
+func (s *Service) countAssetArchiving(ctx context.Context, id int64, archived *bool) (*archiveImpact, error) {
+	if archived == nil || !*archived {
+		return nil, nil
+	}
+	q := db.New(s.db)
+	row, err := q.GetAsset(ctx, id)
+	if err != nil {
+		return nil, readErr(err, "asset", id)
+	}
+	if err := s.canChange(ctx, authz.CatalogManage, authz.Product(row.TeamID, row.ProductID)); err != nil {
+		return nil, err
+	}
+	if row.ArchivedAt.Valid {
+		return nil, nil
+	}
+	impact, err := countArchiving(ctx, q, archiveTarget{row.TeamID, row.ProductID, id}, s.now())
+	return &impact, err
 }
 
 // applyAssetPatch validates the field changes of p (all but archiving) and

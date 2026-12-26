@@ -68,7 +68,7 @@ type FindingKEV struct {
 
 // FindingSLA is the deadline of a finding.
 type FindingSLA struct {
-	Status     string     `json:"status" enum:"overdue,due_soon,on_track,none" doc:"At the time of the request: overdue from the due date on, due_soon within the policy's warning period; none when the finding is not active on a counted version (active or maintained) or has no SLA"`
+	Status     string     `json:"status" enum:"overdue,due_soon,on_track,none" doc:"At the time of the request: overdue from the due date on, due_soon within the policy's warning period; none when the finding is not active on a counted version (active or maintained; its asset, product and team not archived) or has no SLA"`
 	DueAt      *time.Time `json:"due_at,omitempty" doc:"First seen plus the SLA days, or the end of a grace period after a risk acceptance if later; absent without an SLA"`
 	Days       int        `json:"days,omitempty" doc:"Days of the SLA for the effective severity and the asset's criticality (the assessment period for unknown severity); absent without an SLA"`
 	GraceUntil *time.Time `json:"grace_until,omitempty" doc:"End of the grace period after the last risk acceptance ended"`
@@ -482,7 +482,7 @@ type FindingFilters struct {
 	Tools      []string `query:"tool,explode" maxItems:"100" doc:"Only findings reported by these tools (exact names, e.g. Trivy)"`
 	Formats    []string `query:"format,explode" maxItems:"8" enum:"burp-xml,cyclonedx,manual,nessus,sarif,spdx,trivy,zap-json,zap-xml" doc:"Only findings reported in these formats"`
 	SLA        []string `query:"sla_status,explode" maxItems:"4" enum:"overdue,due_soon,on_track,none" doc:"Only findings in these SLA statuses at the time of the request (see sla.status)"`
-	Counted    bool     `query:"counted" doc:"Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version"`
+	Counted    bool     `query:"counted" doc:"Only findings that SLAs and dashboards count: open, new or confirmed on an active or maintained version; not if their asset, product or team is archived"`
 	// Fix availability.
 	Fix     []string `query:"fix,explode" maxItems:"3" enum:"available,none,unknown" doc:"Only findings in these fix states (see fix_state); with version_id, the state in that version"`
 	Package string   `query:"package" maxLength:"512" example:"pkg:npm/lodash" doc:"Only findings of exactly this package key (see package)"`

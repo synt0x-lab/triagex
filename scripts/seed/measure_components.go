@@ -30,7 +30,7 @@ const (
 	componentsPerVer    = 2000
 	componentPackages   = 20_000
 	componentSBOMSize   = 10_000
-	componentMarker     = "m8-measure"
+	componentMarker     = "measure-components"
 	componentScopeShare = 25 // products of the team-scoped caller
 	// Packages gplFirst … gplFirst+gplPackages-1 are under GPL-3.0-only: the versions
 	// whose package range covers them, about a tenth.

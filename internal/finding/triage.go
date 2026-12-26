@@ -534,10 +534,13 @@ func attachmentError(err error) error {
 	return err
 }
 
-// checkDuplicateTarget checks the original of a duplicate: another finding of the
-// same product (hence visible to the caller) that is not a duplicate itself.
+// checkDuplicateTarget checks the original of a duplicate: another finding of the same
+// product that is active in a version that counts, so that the original stands in for
+// the duplicate in the lists, SLAs and dashboards. The caller may see the findings of the
+// product, so the error tells what is wrong with the original; a finding of another
+// product is reported like a missing one. Later changes of the original change nothing.
 func checkDuplicateTarget(ctx context.Context, q *db.Queries, f *lockedFinding, target int64) error {
-	invalid := &ValidationError{Field: "duplicate_of", Reason: "must be another finding of the same product that is not a duplicate"}
+	invalid := &ValidationError{Field: "duplicate_of", Reason: "must be another finding of the same product"}
 	if target == f.ID {
 		return invalid
 	}
@@ -548,10 +551,21 @@ func checkDuplicateTarget(ctx context.Context, q *db.Queries, f *lockedFinding, 
 	if err != nil {
 		return fmt.Errorf("finding: reading finding %d: %w", target, err)
 	}
-	if t.ProductID != f.ProductID || TriageState(t.TriageState) == TriageDuplicate {
+	reason := ""
+	switch {
+	case t.ProductID != f.ProductID:
 		return invalid
+	case t.OpenCount == 0:
+		reason = "the original must be open; it is mitigated"
+	case t.ActiveCount == 0:
+		reason = "the original must be new or confirmed in a version where it is open"
+	case t.Counts == 0:
+		reason = "the original must be active in an active or maintained version; " +
+			"it is only in versions that are archived or end of life, or its asset, product or team is archived"
+	default:
+		return nil
 	}
-	return nil
+	return &ValidationError{Field: "duplicate_of", Reason: reason}
 }
 
 // SetSeverityOverride overrides the severity of a finding directly, as far as the

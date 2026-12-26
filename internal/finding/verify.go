@@ -20,7 +20,8 @@ type Inconsistency struct {
 	OccurrenceCount, Occurrence int
 	OpenCount, Open             int
 	ActiveCount, Active         int
-	// Active occurrences on counted versions.
+	// Active occurrences on versions that count: active or maintained, of an asset
+	// that is not archived, nor its product or team.
 	CountedActiveCount, CountedActive int
 	// When the last occurrence was mitigated, while none is open, and
 	// whether that is wrong.

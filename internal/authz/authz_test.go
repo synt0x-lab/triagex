@@ -412,7 +412,7 @@ func TestTriagePermissions(t *testing.T) {
 }
 
 // TestSLAPermissions guards the SLA policy permission: the Security Lead
-// only, an instance-wide role (roles.md, "Define SLA policies").
+// only, an instance-wide role (roles.md, "Define SLA, approval, license and risk policies").
 func TestSLAPermissions(t *testing.T) {
 	t.Parallel()
 	for _, r := range authz.Roles {

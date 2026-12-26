@@ -31,7 +31,7 @@ func TestDefaultPolicyIsValid(t *testing.T) {
 // DefaultPolicy; TestSeededTriagePolicy reads it from the database.
 func TestSeededDefaultMatches(t *testing.T) {
 	t.Parallel()
-	seeded := `{"rules": {"duplicate": {"mode": "self_service", "champion_max_severity": "high", "self_service_max_severity": "critical"},
+	seeded := `{"rules": {"duplicate": {"mode": "approval_required", "champion_max_severity": "high"},
 		"severity": {"mode": "approval_required", "champion_max_severity": "high"},
 		"risk_accepted": {"mode": "approval_required", "champion_max_severity": "high"},
 		"false_positive": {"mode": "approval_required", "champion_max_severity": "high"},
@@ -192,9 +192,11 @@ func TestEvaluate(t *testing.T) {
 		// Security only: nobody else, not even proposing.
 		{"member", member, ChangeRiskAccepted, severity.Info, OutcomeForbidden},
 		{"champion", champion, ChangeRiskAccepted, severity.Info, OutcomeForbidden},
-		// Default duplicates: self-service for everything.
-		{"member", member, ChangeDuplicate, severity.Critical, OutcomeApply},
-		{"member", member, ChangeDuplicate, severity.Unknown, OutcomeApply},
+		// Default duplicates: like false positives, approval up to high for champions.
+		{"member", member, ChangeDuplicate, severity.Low, OutcomePropose},
+		{"champion", champion, ChangeDuplicate, severity.High, OutcomeApply},
+		{"champion", champion, ChangeDuplicate, severity.Critical, OutcomePropose},
+		{"champion", champion, ChangeDuplicate, severity.Unknown, OutcomePropose},
 		// Confirming is not governed.
 		{"member", member, PolicyChange(TriageConfirmed), severity.Critical, OutcomeApply},
 		{"viewer", viewer, PolicyChange(TriageConfirmed), severity.Low, OutcomeForbidden},

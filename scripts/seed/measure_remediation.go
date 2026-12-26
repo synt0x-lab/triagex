@@ -20,20 +20,19 @@ import (
 	"github.com/synt0x-lab/triagex/internal/platform/storage"
 )
 
-// measureM5 times what Milestone 5 added on the seeded database, against the targets
-// of the end-of-M5 review: the remediation views, a
-// branch gate on a version with about 50,000 findings, rule groups and an
-// import of a report with 1,000 targets. The imports write a new product
-// with 1,111 hosts; nothing else is changed.
+// measureRemediation times on the seeded database: the remediation views, a branch
+// gate on a version with about 50,000 findings, rule groups, and an import of a report
+// with 1,000 targets. The imports write a new product with 1,111 hosts; nothing else is
+// changed.
 //
 // part selects "reads", "imports" or "all".
-func measureM5(ctx context.Context, db *sql.DB, out io.Writer, part string) error {
+func measureRemediation(ctx context.Context, db *sql.DB, out io.Writer, part string) error {
 	if part != "all" && part != "reads" && part != "imports" {
-		return fmt.Errorf("unknown -m5-part %q (reads, imports or all)", part)
+		return fmt.Errorf("unknown -remediation-part %q (reads, imports or all)", part)
 	}
 	if part != "imports" {
 		svc := finding.NewService(finding.Options{DB: db, Authorizer: authz.System{}})
-		if err := measureM5Reads(ctx, db, svc, out); err != nil {
+		if err := measureRemediationReads(ctx, db, svc, out); err != nil {
 			return err
 		}
 	}
@@ -60,7 +59,7 @@ func median(f func() error) (time.Duration, error) {
 	return times[len(times)/2], nil
 }
 
-func measureM5Reads(ctx context.Context, db *sql.DB, svc *finding.Service, out io.Writer) error {
+func measureRemediationReads(ctx context.Context, db *sql.DB, svc *finding.Service, out io.Writer) error {
 	var bigProduct, midProduct, remediationVersion, gateVersion, gateScan int64
 	var inProduct, inMid, remediationOccurrences, gateActive int
 	if err := db.QueryRowContext(ctx,
@@ -163,9 +162,9 @@ func measureM5Reads(ctx context.Context, db *sql.DB, svc *finding.Service, out i
 // first is the number of the first host.
 func nessusHosts(first, hosts, perHost int) []byte {
 	var b bytes.Buffer
-	b.WriteString(`<?xml version="1.0"?><NessusClientData_v2><Report name="m5">`)
+	b.WriteString(`<?xml version="1.0"?><NessusClientData_v2><Report name="measure">`)
 	for h := range hosts {
-		fmt.Fprintf(&b, `<ReportHost name="host-%07d.m5.internal">`, first+h)
+		fmt.Fprintf(&b, `<ReportHost name="host-%07d.measure.internal">`, first+h)
 		for p := range perHost {
 			fmt.Fprintf(&b, `<ReportItem port="443" protocol="tcp" severity="%d" pluginID="%d" pluginName="Plugin %d">`+
 				`<synopsis>Synopsis %d.</synopsis><solution>Upgrade.</solution></ReportItem>`, 1+p%4, 100000+p, p, p)
@@ -176,14 +175,14 @@ func nessusHosts(first, hosts, perHost int) []byte {
 	return b.Bytes()
 }
 
-// importer measures imports through the importer service and its job runner, like
+// measuredImporter measures imports through the importer service and its job runner, like
 // the server: parse twice, resolve and create the assets, apply in one transaction.
-type m5Importer struct {
+type measuredImporter struct {
 	svc     *importer.Service
 	product string
 }
 
-func (m *m5Importer) upload(ctx context.Context, report []byte) (int64, error) {
+func (m *measuredImporter) upload(ctx context.Context, report []byte) (int64, error) {
 	up, err := m.svc.PrepareUpload(ctx, importer.UploadRequest{Product: m.product, Format: parser.FormatNessus, CloseMissing: new(true)})
 	if err != nil {
 		return 0, err
@@ -195,7 +194,7 @@ func (m *m5Importer) upload(ctx context.Context, report []byte) (int64, error) {
 	return scan.ID, nil
 }
 
-func (m *m5Importer) wait(ctx context.Context, id int64) (importer.Scan, error) {
+func (m *measuredImporter) wait(ctx context.Context, id int64) (importer.Scan, error) {
 	for {
 		scan, err := m.svc.Get(ctx, id)
 		if err != nil {
@@ -216,7 +215,7 @@ func (m *m5Importer) wait(ctx context.Context, id int64) (importer.Scan, error) 
 }
 
 // run uploads a report, waits for it and returns its processing time.
-func (m *m5Importer) run(ctx context.Context, report []byte) (time.Duration, importer.Scan, error) {
+func (m *measuredImporter) run(ctx context.Context, report []byte) (time.Duration, importer.Scan, error) {
 	id, err := m.upload(ctx, report)
 	if err != nil {
 		return 0, importer.Scan{}, err
@@ -230,7 +229,7 @@ func (m *m5Importer) run(ctx context.Context, report []byte) (time.Duration, imp
 // with the number of targets; then it times an import of one host that waits for the
 // import of all hosts.
 func measureImports(ctx context.Context, db *sql.DB, out io.Writer, hosts, perHost int) error {
-	dir, err := os.MkdirTemp("", "triagex-m5-*")
+	dir, err := os.MkdirTemp("", "triagex-measure-*")
 	if err != nil {
 		return err
 	}
@@ -243,11 +242,11 @@ func measureImports(ctx context.Context, db *sql.DB, out io.Writer, hosts, perHo
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	cat := catalog.NewService(catalog.Options{DB: db, Authorizer: authz.System{}})
 	suffix := time.Now().UTC().Format("20060102150405")
-	team, err := cat.CreateTeam(ctx, catalog.TeamInput{Slug: "m5-" + suffix, Name: "M5 measurement " + suffix})
+	team, err := cat.CreateTeam(ctx, catalog.TeamInput{Slug: "measure-" + suffix, Name: "Measurement " + suffix})
 	if err != nil {
 		return err
 	}
-	product, err := cat.CreateProduct(ctx, catalog.ProductInput{TeamID: team.ID, Slug: "m5-import-" + suffix, Name: "M5 imports " + suffix})
+	product, err := cat.CreateProduct(ctx, catalog.ProductInput{TeamID: team.ID, Slug: "measure-import-" + suffix, Name: "Measured imports " + suffix})
 	if err != nil {
 		return err
 	}
@@ -267,7 +266,7 @@ func measureImports(ctx context.Context, db *sql.DB, out io.Writer, hosts, perHo
 		defer cancel()
 		_ = runner.Stop(stopCtx)
 	}()
-	m := &m5Importer{svc: svc, product: product.Slug}
+	m := &measuredImporter{svc: svc, product: product.Slug}
 
 	total := hosts * perHost
 	fmt.Fprintf(out, "\nimports of %d findings into product %s\n", total, product.Slug)

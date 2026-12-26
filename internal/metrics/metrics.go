@@ -1,4 +1,4 @@
-// Package metrics computes the dashboards of Milestone 4: the current
+// Package metrics computes the dashboards: the current
 // numbers of the findings of the whole instance, a team or a product, as far as the
 // caller may view them.
 //

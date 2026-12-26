@@ -19,8 +19,8 @@ import (
 	"github.com/synt0x-lab/triagex/internal/severity"
 )
 
-// The end-of-M6 review: e-mails are re-checked before every attempt, and
-// automatic archivings of versions with open findings are announced.
+// E-mails are checked again before every attempt, and the notifications of background
+// jobs reach the right people.
 
 // delivery returns the ID of a person's only e-mail delivery.
 func (fx *fixture) delivery(t *testing.T, user int64) int64 {
