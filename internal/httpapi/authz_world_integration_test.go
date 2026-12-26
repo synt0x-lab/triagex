@@ -11,12 +11,15 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/synt0x-lab/triagex/internal/assign"
 
@@ -112,6 +115,7 @@ type world struct {
 	ctx     context.Context
 	db      *sql.DB
 	h       http.Handler
+	api     huma.API
 	authSvc *auth.Service
 	// System services build fixtures without authorization.
 	catalog  *catalog.Service
@@ -156,6 +160,8 @@ type world struct {
 type worldOptions struct {
 	// authorizer wraps the role-based authorizer of the request path (planted faults).
 	authorizer func(authz.Authorizer) authz.Authorizer
+	// ui is the built web UI; without it the router serves the API only.
+	ui fs.FS
 }
 
 // newWorld builds the production router on a fresh database and the object graphs
@@ -196,8 +202,8 @@ func newWorld(t *testing.T, opts worldOptions) *world {
 	jiraOptions := func(a authz.Authorizer) jira.Options {
 		return jira.Options{DB: db, Authorizer: a, Secrets: dbtest.Secrets(), HTTP: jiraHTTP, Queue: queue, Logger: logger}
 	}
-	h, _, err := httpapi.NewRouter(httpapi.Options{
-		Logger: logger, Auth: authSvc, Cookie: v1.SessionCookie{Secure: true},
+	h, api, err := httpapi.NewRouter(httpapi.Options{
+		Logger: logger, Auth: authSvc, Cookie: v1.SessionCookie{Secure: true}, UI: opts.ui,
 		Catalog:  catalog.NewService(catalog.Options{DB: db, Authorizer: rbac}),
 		Access:   access.NewService(access.Options{DB: db, Auth: authSvc, Authorizer: rbac}),
 		AuditLog: auditlog.NewService(db, rbac),
@@ -237,7 +243,7 @@ func newWorld(t *testing.T, opts worldOptions) *world {
 	sysManual := manual.NewService(manual.Options{DB: db, Authorizer: authz.System{}, Findings: sysFindings, Logger: logger})
 	sysAssessments := assessment.NewService(assessment.Options{DB: db, Authorizer: authz.System{}, Manual: sysManual, Logger: logger})
 	w := &world{
-		t: t, ctx: ctx, db: db, h: h, authSvc: authSvc,
+		t: t, ctx: ctx, db: db, h: h, api: api, authSvc: authSvc,
 		catalog:  catalog.NewService(catalog.Options{DB: db, Authorizer: authz.System{}}),
 		access:   access.NewService(access.Options{DB: db, Auth: authSvc, Authorizer: authz.System{}}),
 		findings: sysFindings,
