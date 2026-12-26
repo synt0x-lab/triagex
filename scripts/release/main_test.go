@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -96,5 +98,77 @@ func TestEmptyReleaseSection(t *testing.T) {
 	_, err := prepare("tag", "v2.0.0", "0123456789abcdef", "## [2.0.0] - 2027-05-01\n\n## [1.0.0] - 2027-01-01\n- x\n")
 	if err == nil || !strings.Contains(err.Error(), "is empty") {
 		t.Fatalf("prepare() error = %v, want an empty-section error", err)
+	}
+}
+
+func TestUnwrap(t *testing.T) {
+	t.Parallel()
+	const in = `A paragraph that is
+wrapped twice
+here.
+
+### Heading
+Text after it.
+
+- An item that
+  goes on ([link](https://example.com/a)).
+- A second one
+  - nested and
+    wrapped
+1. Numbered
+   too
+
+> A quote
+> of two lines
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+` + "```sh\nfirst\nsecond\n```\nafter the block\n"
+	const want = `A paragraph that is wrapped twice here.
+
+### Heading
+Text after it.
+
+- An item that goes on ([link](https://example.com/a)).
+- A second one
+  - nested and wrapped
+1. Numbered too
+
+> A quote
+> of two lines
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+` + "```sh\nfirst\nsecond\n```\nafter the block\n"
+	if got := unwrap(in); got != want {
+		t.Errorf("unwrap() =\n%s\nwant\n%s", got, want)
+	}
+}
+
+// The notes of the real changelog have no line that continues the one before it, and
+// lose no word.
+func TestNotesOfTheChangelog(t *testing.T) {
+	t.Parallel()
+	raw, err := os.ReadFile("../../CHANGELOG.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := prepare("branch", "main", "0123456789abcdef", string(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := regexp.MustCompile(`(?m)^.*[^\n]\n[ \t]*[^\s#|>*+0-9-].*$`).FindString(r.Notes); m != "" {
+		t.Errorf("the notes have a wrapped line:\n%s", m)
+	}
+	section, err := section(string(raw), "Unreleased")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(strings.Fields(r.Notes), strings.Fields(section)) {
+		t.Error("the notes do not have the words of the changelog section")
 	}
 }

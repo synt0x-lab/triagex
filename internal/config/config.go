@@ -626,7 +626,7 @@ func (c *Config) Validate() error {
 	switch c.Database.TLS {
 	case "false", "true", "skip-verify", "preferred":
 	default:
-		errs = append(errs, fmt.Errorf("database.tls: unsupported value %q", c.Database.TLS))
+		errs = append(errs, fmt.Errorf("database.tls: unsupported value %q (use true, false, preferred or skip-verify)", c.Database.TLS))
 	}
 	if c.Database.MaxOpenConns < 1 {
 		errs = append(errs, errors.New("database.max_open_conns: must be at least 1"))

@@ -82,24 +82,159 @@ MySQL gets 128 MiB of buffer pool, which is enough to start. For large installat
 
 ### Without Compose
 
-1. Verify and unpack the server archive of the release (Linux), or use the image.
-2. Create the schema, both accounts and the setting for triggers in MySQL 8.4
-   ([Database accounts](#database-accounts)):
+This is the way with the server archive, on a Linux host with systemd. MySQL 8.4 runs on another
+host, here `db.example.com`. If it runs on the same host, write `localhost` instead and skip
+step 5. Run the commands as root. `runuser -u triagex --` runs one as the user of the server.
+
+1. **Install the program.** [Verify the archive](verifying-releases.md), then:
+
+   ```sh
+   tar -xzf triagex_0.1.0_linux_amd64.tar.gz
+   cd triagex_0.1.0_linux_amd64
+   install -m 0755 triagex /usr/local/bin/triagex
+   ```
+
+2. **Create the user and the directories.** `/etc/triagex` holds the configuration, which the
+   server can read but not change. Only the server's user can open the directories for the key
+   rings and for the uploaded files:
+
+   ```sh
+   useradd --system --user-group --home-dir /var/lib/triagex --shell /usr/sbin/nologin triagex
+   install -d -m 0750 -o root -g triagex /etc/triagex
+   install -d -m 0700 -o triagex -g triagex /etc/triagex/keys /var/lib/triagex
+   ```
+
+3. **Create two database passwords.** Only root can read the second one: the server does not
+   need it.
+
+   ```sh
+   (umask 077
+   openssl rand -hex 24 > /etc/triagex/db_password
+   openssl rand -hex 24 > /etc/triagex/db_migrate_password)
+   chown root:triagex /etc/triagex/db_password
+   chmod 0640 /etc/triagex/db_password
+   ```
+
+4. **Prepare MySQL.** Run this as the MySQL administrator, with the two passwords in place of
+   the dots ([Database accounts](#database-accounts) explains the accounts and the setting):
 
    ```sql
    CREATE DATABASE triagex CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   CREATE USER 'triagex_migrate'@'%' IDENTIFIED BY '... db_migrate_password ...';
+   GRANT ALL PRIVILEGES ON triagex.* TO 'triagex_migrate'@'%';
+   CREATE USER 'triagex'@'%' IDENTIFIED BY '... db_password ...';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON triagex.* TO 'triagex'@'%';
+   SET PERSIST log_bin_trust_function_creators = ON;
    ```
 
-3. Create a system user for the server, and a directory that only this user can read for the
-   uploaded files (`storage.path`).
-4. Create both key rings as that user ([Audit key ring](#audit-key-ring),
-   [Secrets key ring](#secrets-key-ring)).
-5. Write the configuration file, starting from the `triagex.example.yaml` of that version. If
-   MySQL is on another host, set `database.tls`.
-6. Apply the schema with `triagex migrate up` ([Upgrading](#upgrading)), then run
-   `triagex serve --config <file>` under your service manager.
-7. Create the first administrator with `triagex user create` and `triagex role grant` as
-   above, then set up the reverse proxy and the backup.
+5. **Give MySQL a certificate** that TriageX can check
+   ([TLS to the database](#tls-to-the-database)).
+6. **Create both key rings** as the server's user:
+
+   ```sh
+   runuser -u triagex -- triagex audit keygen --file /etc/triagex/keys/audit.keys
+   runuser -u triagex -- triagex secrets keygen --file /etc/triagex/keys/secrets.keys
+   ```
+
+7. **Write the configuration.** The archive holds the `triagex.example.yaml` of its version:
+
+   ```sh
+   install -m 0640 -o root -g triagex triagex.example.yaml /etc/triagex/triagex.yaml
+   ```
+
+   Change these settings in `/etc/triagex/triagex.yaml` and keep the others:
+
+   ```yaml
+   server:
+     addr: "127.0.0.1:8080"
+     trusted_proxies: ["127.0.0.1"]
+     public_url: https://triagex.example.com
+   database:
+     host: db.example.com
+     password_file: /etc/triagex/db_password
+     tls: true
+   storage:
+     path: /var/lib/triagex
+   audit:
+     keys_file: /etc/triagex/keys/audit.keys
+   secrets:
+     keys_file: /etc/triagex/keys/secrets.keys
+   ```
+
+   The server speaks plain HTTP. With `127.0.0.1` in `addr`, only the reverse proxy on the same
+   host reaches it. The `:8080` of the example would open it to the network, without TLS. If the
+   proxy runs on another host, use the address of an internal network, let only the proxy reach
+   the port, and put the proxy's address into `trusted_proxies`. With MySQL on the same host,
+   leave `database.tls` at `preferred`.
+8. **Create the tables**, with the migration account:
+
+   ```sh
+   TRIAGEX_DATABASE__MIGRATE_USER=triagex_migrate \
+   TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE=/etc/triagex/db_migrate_password \
+   triagex migrate up --config /etc/triagex/triagex.yaml
+   ```
+
+9. **Start the server with systemd.** Write this into `/etc/systemd/system/triagex.service`:
+
+   ```ini
+   [Unit]
+   Description=TriageX
+   Wants=network-online.target
+   After=network-online.target
+
+   [Service]
+   User=triagex
+   Group=triagex
+   ExecStart=/usr/local/bin/triagex serve --config /etc/triagex/triagex.yaml
+   Restart=on-failure
+   RestartSec=5
+   TimeoutStopSec=30
+   UMask=0077
+   NoNewPrivileges=yes
+   CapabilityBoundingSet=
+   ProtectSystem=strict
+   ReadWritePaths=/var/lib/triagex
+   ProtectHome=yes
+   PrivateTmp=yes
+   PrivateDevices=yes
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   The server can then write only to `/var/lib/triagex` and to a `/tmp` of its own. Start it, and
+   look at the answer (`ok`) and the log:
+
+   ```sh
+   systemctl daemon-reload
+   systemctl enable --now triagex
+   curl --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/readyz
+   journalctl -u triagex
+   ```
+
+   If the server cannot reach MySQL when it starts, it ends, and systemd starts it again after 5
+   seconds.
+10. **Create the first administrator.** The first command asks for a password:
+
+    ```sh
+    runuser -u triagex -- triagex user create --config /etc/triagex/triagex.yaml --username admin --display-name "Administrator"
+    runuser -u triagex -- triagex role grant --config /etc/triagex/triagex.yaml --username admin --role instance_admin
+    ```
+
+    Somebody needs the role `security_lead` too; grant it the same way. Step 5 of
+    [the installation with Compose](#with-docker-compose) says what the roles are for.
+11. **Set up the [reverse proxy](#reverse-proxy-with-tls)**, then log in at your address with an
+    authenticator app ready.
+12. **Set up the backup**, and try the restore once
+    ([Backup and restore](#backup-and-restore)).
+
+The rest of this guide writes commands in a short form, such as `triagex audit verify`. Add the
+user and the configuration here; with Compose, run the command in the container:
+
+```sh
+runuser -u triagex -- triagex audit verify --config /etc/triagex/triagex.yaml
+docker compose exec triagex triagex audit verify
+```
 
 ### Reverse proxy with TLS
 
@@ -194,7 +329,8 @@ each rotation is enough.
 
 Back up the database first and the files after it. Every file that the database names is
 then in the backup, apart from those that TriageX deletes in between because their retention
-is over. The server can keep running.
+is over. The head of the audit log comes before both: the backup then contains it for sure,
+and the restore can check it. The server can keep running.
 
 With the Compose file, as a script that runs every day:
 
@@ -205,12 +341,17 @@ umask 077
 cd /srv/triagex    # the directory of the Compose file
 backup=/backup/triagex/$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$backup"
+verified=0
+docker compose exec -T triagex triagex audit verify > "$backup/audit-head.txt" || verified=$?
 docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump \
   --user=triagex_migrate --single-transaction --no-tablespaces --set-gtid-purged=OFF triagex' |
   gzip > "$backup/database.sql.gz"
 docker compose cp triagex:/var/lib/triagex/. - | gzip > "$backup/files.tar.gz"
-docker compose exec -T triagex triagex audit verify > "$backup/audit-head.txt"
+exit "$verified"
 ```
+
+If the audit log is not intact, the script still makes the backup and then ends with an error.
+Let a person look at `audit-head.txt` in that case ([Verifying](#verifying)).
 
 The key rings, to another place:
 
@@ -222,9 +363,37 @@ docker compose cp triagex:/var/lib/triagex-audit/. - > "$keys/audit-keys.tar"
 docker compose cp triagex:/var/lib/triagex-secrets/. - > "$keys/secrets-keys.tar"
 ```
 
-Without Compose, run the same `mysqldump` as the migration account (the application account
-does not see the triggers, so its dump would lack them), and copy `storage.path` and the two
-key files with their owners and modes.
+Without Compose, run this script as root on the host of the server. It needs the client programs
+of MySQL 8.4 there: `mysqldump`, and `mysql` for the restore. The dump uses the migration
+account, because the application account does not see the triggers, so its dump would lack them:
+
+```sh
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+backup=/backup/triagex/$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p "$backup"
+verified=0
+runuser -u triagex -- triagex audit verify --config /etc/triagex/triagex.yaml \
+  > "$backup/audit-head.txt" || verified=$?
+MYSQL_PWD=$(cat /etc/triagex/db_migrate_password) mysqldump \
+  --host=db.example.com --user=triagex_migrate \
+  --ssl-mode=VERIFY_IDENTITY --ssl-ca=/etc/ssl/certs/ca-certificates.crt \
+  --single-transaction --no-tablespaces --set-gtid-purged=OFF triagex |
+  gzip > "$backup/database.sql.gz"
+# tar ends with 1 when a file disappears while it reads; every other error stops the script.
+{ tar -C /var/lib/triagex --exclude='*.tmp-*' -cf - . || [ $? -eq 1 ]; } | gzip > "$backup/files.tar.gz"
+exit "$verified"
+```
+
+`--ssl-ca` names the certificate authorities of the system; this is the path on Debian and
+Ubuntu. With MySQL on the same host, use `--host=localhost` and leave out the line with
+`--ssl-mode`. The key rings, to another place:
+
+```sh
+install -d -m 0700 /safe/triagex-keys
+install -m 0600 /etc/triagex/keys/audit.keys /etc/triagex/keys/secrets.keys /safe/triagex-keys/
+```
 
 The backups contain reports, which can hold secrets, and the password hashes. Encrypt them,
 and limit who can read them. A file that TriageX deleted stays in older backups until you
@@ -233,7 +402,9 @@ delete those.
 ### Restore
 
 Restore into an empty installation of the **same version**, and upgrade afterwards if you
-want to. With the Compose file: put it into a new directory with `.env` and `triagex.env`.
+want to.
+
+With the Compose file: put it into a new directory with `.env` and `triagex.env`.
 The database passwords may be new ones. Then run this script there:
 
 ```sh
@@ -258,8 +429,37 @@ docker compose exec triagex triagex audit verify --anchor <the head in audit-hea
 docker compose exec triagex triagex findings verify
 ```
 
-The first command proves that the audit log is complete up to the backup and that the key
-ring fits. Then log in with a second factor, and download the report of a scan.
+Without Compose: on the new host and an empty MySQL, follow
+[the installation](#without-compose) from step 1 to 5. Leave out the key rings (step 6) and the
+tables (step 8), because both come from the backup. Put your saved configuration file into
+`/etc/triagex` (step 7), and write the unit file of step 9 without starting the server. The
+database passwords may be new ones. Then run this script as root:
+
+```sh
+#!/usr/bin/env bash
+set -euo pipefail
+backup=/backup/triagex/20270115T020000Z
+keys=/safe/triagex-keys
+install -m 0600 -o triagex -g triagex "$keys/audit.keys" "$keys/secrets.keys" /etc/triagex/keys/
+gunzip -c "$backup/files.tar.gz" | tar -C /var/lib/triagex -xpf -
+chown -R triagex:triagex /var/lib/triagex
+gunzip -c "$backup/database.sql.gz" |
+  MYSQL_PWD=$(cat /etc/triagex/db_migrate_password) mysql \
+    --host=db.example.com --user=triagex_migrate \
+    --ssl-mode=VERIFY_IDENTITY --ssl-ca=/etc/ssl/certs/ca-certificates.crt triagex
+systemctl daemon-reload
+systemctl enable --now triagex
+```
+
+Then check it:
+
+```sh
+runuser -u triagex -- triagex audit verify --config /etc/triagex/triagex.yaml --anchor <the head in audit-head.txt>
+runuser -u triagex -- triagex findings verify --config /etc/triagex/triagex.yaml
+```
+
+In both cases, the first check proves that the audit log is complete up to the backup and that
+the key ring fits. Then log in with a second factor, and download the report of a scan.
 
 Try a restore before you need it, on another host or under another project name
 (`COMPOSE_PROJECT_NAME` in `.env`, with another port).
@@ -280,12 +480,17 @@ docker compose up -d --wait
 The one-shot `triagex-migrate` service migrates the database, and the server starts only
 after it has finished.
 
-Without Compose, run the migrations as a separate step before the new version starts:
+Without Compose, verify and unpack the archive of the new version, and compare its
+`triagex.example.yaml` with your configuration. Then run as root, with the new version in the
+second line:
 
 ```sh
+systemctl stop triagex
+install -m 0755 triagex_0.2.0_linux_amd64/triagex /usr/local/bin/triagex
 TRIAGEX_DATABASE__MIGRATE_USER=triagex_migrate \
-TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE=/run/secrets/triagex_db_migrate_password \
-triagex migrate up
+TRIAGEX_DATABASE__MIGRATE_PASSWORD_FILE=/etc/triagex/db_migrate_password \
+triagex migrate up --config /etc/triagex/triagex.yaml
+systemctl start triagex
 ```
 
 This keeps the migration credentials out of the running server. Alternatively,
@@ -297,7 +502,8 @@ migration account too, opens one connection with it and closes it before serving
 Run a released image (`ghcr.io/synt0x-lab/triagex:<version>`, pinned by digest) or the
 server archive of a release, and verify it first
 ([verifying releases](verifying-releases.md)). The license texts are in
-`/usr/share/doc/triagex/` in the image and next to the binary in the archive.
+`/usr/share/doc/triagex/` in the image and next to the binary in the archive. The server
+archive also holds the `triagex.example.yaml` of its version.
 
 TriageX is licensed under the AGPL-3.0-only. If you run a **modified**
 version, section 13 of the license requires you to offer the users of your instance
@@ -349,6 +555,58 @@ The setting lets accounts that create triggers or stored functions skip a check 
 statements that are unsafe to replicate. The triggers of TriageX only compare columns
 and signal errors.
 
+### TLS to the database
+
+If MySQL runs on another host, set `database.tls` to `true`.
+
+| `database.tls` | Encrypted | Certificate checked |
+|---|---|---|
+| `true` | always | yes |
+| `preferred` (default) | if MySQL offers it | no |
+| `skip-verify` | always | no |
+| `false` | no | no |
+
+Without the check, somebody in the network between the two hosts can pretend to be MySQL and read
+everything. Use `preferred` only for MySQL on the same host or in the network of the Compose
+stack.
+
+`true` needs a certificate that names the host exactly as `database.host` does, as a subject
+alternative name, and that comes from a certificate authority (CA) that the server's system
+trusts. **The certificate that MySQL makes for itself does not work**, because it names no host.
+TriageX then stops with `certificate is not valid for any names`. Replace it with one from the
+CA of your company, or from a small CA of your own. For the second way, run this in a directory
+that only you can read (OpenSSL 3):
+
+```sh
+umask 077
+openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=TriageX database CA" \
+  -keyout ca-key.pem -out ca.pem
+openssl req -x509 -CA ca.pem -CAkey ca-key.pem -newkey rsa:3072 -nodes -days 730 \
+  -subj "/CN=db.example.com" -addext "subjectAltName=DNS:db.example.com" \
+  -addext "basicConstraints=critical,CA:FALSE" \
+  -keyout server-key.pem -out server-cert.pem
+```
+
+On the database host, put three of the files into MySQL's data directory, in place of those that
+MySQL made, and let MySQL read them again:
+
+```sh
+install -m 0600 -o mysql -g mysql server-key.pem /var/lib/mysql/server-key.pem
+install -m 0644 -o mysql -g mysql server-cert.pem /var/lib/mysql/server-cert.pem
+install -m 0644 -o mysql -g mysql ca.pem /var/lib/mysql/ca.pem
+mysql -u root -p -e 'ALTER INSTANCE RELOAD TLS'
+```
+
+On the host of TriageX, make the system trust the CA (Debian and Ubuntu):
+
+```sh
+install -m 0644 ca.pem /usr/local/share/ca-certificates/triagex-db.crt
+update-ca-certificates
+```
+
+Keep `ca-key.pem` away from both hosts. Replace the server certificate before it expires, here
+after two years, with the second `openssl` command.
+
 ## Audit key ring
 
 Every audit event is sealed into a hash chain with an HMAC key:
@@ -366,7 +624,7 @@ ones. The server and every command that writes audit events refuse to start with
 a usable key ring.
 
 ```sh
-triagex audit keygen --file /etc/triagex/audit.keys   # creates or appends k1, k2, ...
+triagex audit keygen --file /etc/triagex/keys/audit.keys   # creates or appends k1, k2, ...
 ```
 
 - **Permissions.** Readable by the server's user only (`keygen` creates it with mode
@@ -504,7 +762,7 @@ The TOTP keys are stored encrypted with AES-256-GCM under a key ring named by
 encrypts; all keys decrypt. The server refuses to start without a usable key ring.
 
 ```sh
-triagex secrets keygen --file /etc/triagex/secrets.keys   # creates or appends k1, k2, ...
+triagex secrets keygen --file /etc/triagex/keys/secrets.keys   # creates or appends k1, k2, ...
 ```
 
 - **Separate from the audit key ring and from the database backups.** With a database

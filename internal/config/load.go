@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/knadh/koanf/parsers/yaml"
@@ -34,6 +35,13 @@ func Load(opts LoadOptions) (Config, error) {
 	if opts.File != "" {
 		if err := k.Load(file.Provider(opts.File), yaml.Parser()); err != nil {
 			return Config{}, fmt.Errorf("loading config file %q: %w", opts.File, err)
+		}
+		// YAML reads an unquoted true or false as a boolean, and decoding would turn it
+		// into "1" or "0".
+		if b, ok := k.Get("database.tls").(bool); ok {
+			if err := k.Set("database.tls", strconv.FormatBool(b)); err != nil {
+				return Config{}, fmt.Errorf("loading config file %q: database.tls: %w", opts.File, err)
+			}
 		}
 	}
 

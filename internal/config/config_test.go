@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -90,6 +91,66 @@ func TestLoadEnvOverrides(t *testing.T) {
 	}
 	if m := cfg.Database.Migration(); m.User != "triagex_migrate" || m.MaxOpenConns != 1 {
 		t.Errorf("Migration() = user %q, %d connections", m.User, m.MaxOpenConns)
+	}
+}
+
+// TestDatabaseTLS: true and false work with and without quotes in the file, and nothing
+// else turns into one of the modes.
+func TestDatabaseTLS(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name, yaml, env string
+		want            string // empty: refused
+		refused         string // the value in the message
+	}{
+		{name: "true", yaml: `true`, want: "true"},
+		{name: "false", yaml: `false`, want: "false"},
+		{name: "quoted true", yaml: `"true"`, want: "true"},
+		{name: "quoted false", yaml: `"false"`, want: "false"},
+		{name: "preferred", yaml: `preferred`, want: "preferred"},
+		{name: "skip-verify", yaml: `skip-verify`, want: "skip-verify"},
+		{name: "not in the file", want: "preferred"},
+		{name: "environment", env: "true", want: "true"},
+		{name: "environment over the file", yaml: `false`, env: "true", want: "true"},
+		{name: "wrong word", yaml: `verify`, refused: "verify"},
+		{name: "yes", yaml: `yes`, refused: "yes"},
+		{name: "on", yaml: `on`, refused: "on"},
+		{name: "number 1", yaml: `1`, refused: "1"},
+		{name: "number 0", yaml: `0`, refused: "0"},
+		{name: "environment 1", env: "1", refused: "1"},
+		{name: "wrong environment over the file", yaml: `true`, env: "yes", refused: "yes"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			content := "database:\n  host: db.example.com\n"
+			if tt.yaml != "" {
+				content += "  tls: " + tt.yaml + "\n"
+			}
+			path := filepath.Join(t.TempDir(), "triagex.yaml")
+			if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			var vars []string
+			if tt.env != "" {
+				vars = append(vars, "TRIAGEX_DATABASE__TLS="+tt.env)
+			}
+			cfg, err := Load(LoadOptions{File: path, Environ: environ(vars...)})
+			if tt.want == "" {
+				want := fmt.Sprintf("database.tls: unsupported value %q (use true, false, preferred or skip-verify)", tt.refused)
+				if err == nil || !strings.Contains(err.Error(), want) {
+					t.Fatalf("Load() error = %v, want %s", err, want)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Load() error = %v", err)
+			}
+			if cfg.Database.TLS != tt.want || cfg.Database.Migration().TLS != tt.want {
+				t.Errorf("TLS = %q, migration account %q, want %q", cfg.Database.TLS, cfg.Database.Migration().TLS, tt.want)
+			}
+		})
 	}
 }
 

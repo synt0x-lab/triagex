@@ -11,8 +11,7 @@ TriageX is licensed under the [GNU AGPL-3.0-only](LICENSE); the CI client
 
 Contributions need the [Individual Contributor License Agreement](CLA.md): you keep
 your copyright and grant the project a license that includes the right to relicense.
-Agree to it with the statement in the pull request template. Issues and discussions are
-welcome too.
+Agree to it with the statement in the pull request template. Issues are welcome too.
 
 Keep the license split intact: triagexctl may only import packages of the three Apache
 directories (`cmd/triagexctl/license_test.go`), and every dependency that ends up in a

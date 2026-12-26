@@ -5,10 +5,13 @@
 #   TRIAGEX_SECURE_COOKIE=false docker compose -f deploy/compose/docker-compose.yml up -d --build --wait
 #   scripts/e2e-import.sh REPORT_DIR
 #
-# REPORT_DIR holds the reports to upload: *.sarif (results of tools that scanned this
-# repository; imported into the repository asset with --from-ci, or as branch "e2e"
-# outside CI) and *.trivy.json (Trivy reports, whose targets name their assets).
-# Every upload must succeed; uploading the first report again must change nothing.
+# REPORT_DIR holds the results of scans of TriageX itself, and nothing else: *.sarif (of
+# tools that scanned this repository; imported into the repository asset with --from-ci,
+# or as branch "e2e" outside CI) and *.trivy.json (Trivy reports, whose targets name
+# their assets). Every upload must succeed; uploading the first report again must change
+# nothing. Everything after that is test data, uploaded by this script. In GitHub Actions
+# triagexctl adds every upload and gate to the job summary, so the script writes a
+# heading before each of the two parts.
 # Finally a quality gate runs with a reader token: a sample report with
 # new findings fails it (exit code 5); the same report on a branch introduces nothing;
 # once the findings are triaged in bulk, it passes. The committed ZAP, Burp
@@ -70,6 +73,17 @@ api() {
   curl "${args[@]}"
 }
 
+# job_summary: appends standard input to the job summary of GitHub Actions, under the same
+# condition as triagexctl; does nothing elsewhere. One line per paragraph: the summary may
+# show line breaks.
+job_summary() {
+  if [[ ${GITHUB_ACTIONS:-} == true && -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+    cat >>"$GITHUB_STEP_SUMMARY"
+  else
+    cat >/dev/null
+  fi
+}
+
 log "Administrator for the test"
 password=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
 printf '%s\n' "$password" | "${compose[@]}" exec -T triagex \
@@ -104,6 +118,13 @@ if [[ -z ${GITHUB_ACTIONS:-}${GITLAB_CI:-} ]]; then
   repo_flags=(--asset-type repository --asset https://github.com/synt0x-lab/triagex --version e2e)
 fi
 
+job_summary <<'EOT'
+## Real results: the code and the image of TriageX
+
+This job scanned the source code, the dependencies and the container image of TriageX. The entries in this part are the results of these scans.
+
+EOT
+
 shopt -s nullglob
 uploaded=0
 first=()
@@ -125,22 +146,6 @@ if [[ $uploaded -eq 0 ]]; then
   exit 1
 fi
 
-log "Reimport of the first report changes nothing"
-result=$("$ctl" scan upload "${first[@]:0:${#first[@]}-1}" --wait --wait-timeout 5m -o json "${first[-1]}")
-jq -e '.status == "succeeded" and .stats.changes.new == 0 and .stats.changes.mitigated == 0 and .stats.changes.reopened == 0' \
-  <<<"$result" >/dev/null || {
-  echo "unexpected reimport result:" >&2
-  jq . <<<"$result" >&2
-  exit 1
-}
-
-log "Findings are readable through the API"
-findings=$(api GET "/findings?limit=1" | jq '.items | length')
-if [[ $findings -eq 0 ]]; then
-  echo "no findings after $uploaded imports" >&2
-  exit 1
-fi
-
 # expect_exit CODE COMMAND...: runs the command and fails unless it exits with CODE.
 expect_exit() {
   local want=$1 got=0
@@ -152,6 +157,15 @@ expect_exit() {
   fi
 }
 
+log "Reimport of the first report changes nothing"
+result=$("$ctl" scan upload "${first[@]:0:${#first[@]}-1}" --wait --wait-timeout 5m -o json "${first[-1]}")
+jq -e '.status == "succeeded" and .stats.changes.new == 0 and .stats.changes.mitigated == 0 and .stats.changes.reopened == 0' \
+  <<<"$result" >/dev/null || {
+  echo "unexpected reimport result:" >&2
+  jq . <<<"$result" >&2
+  exit 1
+}
+
 log "Quality gate: an upload-only token may not read findings"
 scan=$(jq -r .id <<<"$result")
 expect_exit 1 "$ctl" scan gate "$scan" --fail-on new:critical
@@ -160,6 +174,26 @@ log "Quality gate: the reader role; a reimport brings nothing new"
 api POST /role-assignments "$(jq -n --argjson u "$account" --argjson t "$team" \
   '{user_id: $u, role: "service_account_reader", scope_type: "team", scope_id: $t}')" >/dev/null
 expect_exit 0 "$ctl" scan gate "$scan" --fail-on new:info
+
+# From here on, nothing may upload or gate a result of the first part.
+job_summary <<'EOT'
+## Test data: not findings in TriageX
+
+Everything below comes from sample reports. The end-to-end test uploads them to check TriageX, and some of them contain critical findings on purpose. Failed quality gates are expected here: the test checks that a gate stops a build. Entries that name an image of TriageX in this part come from sample SBOMs stored in the repository.
+
+EOT
+
+log "Upload of a sample report with known findings"
+"$ctl" scan upload --format trivy --wait --wait-timeout 5m \
+  internal/importer/parser/trivy/testdata/reports/trivy-0.76.2-image-alpine.json
+uploaded=$((uploaded + 1))
+
+log "Findings are readable through the API"
+findings=$(api GET "/findings?limit=1" | jq '.items | length')
+if [[ $findings -eq 0 ]]; then
+  echo "no findings after $uploaded imports" >&2
+  exit 1
+fi
 
 log "Quality gate: new findings of a sample report fail it"
 sample=internal/importer/parser/trivy/testdata/reports/trivy-0.76.2-fs-demo.json

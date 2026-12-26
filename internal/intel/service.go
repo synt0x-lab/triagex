@@ -218,14 +218,26 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 	return s.status(ctx)
 }
 
-func (s *Service) status(ctx context.Context) (Status, error) {
-	q := db.New(s.db)
+// status reads the state and the loads from one snapshot. In separate reads, the job
+// could make a load current in between: the status would then name no current load, or the
+// old one, and say that nothing is being applied.
+func (s *Service) status(ctx context.Context) (out Status, err error) {
+	snapshot := &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true}
+	err = database.InTxWith(ctx, s.db, snapshot, func(tx *sql.Tx) error {
+		out, err = s.readStatus(ctx, tx)
+		return err
+	})
+	return out, err
+}
+
+func (s *Service) readStatus(ctx context.Context, tx *sql.Tx) (Status, error) {
+	q := db.New(tx)
 	states, err := q.GetStates(ctx)
 	if err != nil {
 		return Status{}, fmt.Errorf("intel: reading the state: %w", err)
 	}
 	out := Status{}
-	if out.DownloadEnabled, err = s.downloadEnabled(ctx, s.db); err != nil {
+	if out.DownloadEnabled, err = s.downloadEnabled(ctx, tx); err != nil {
 		return Status{}, err
 	}
 	now := s.now()

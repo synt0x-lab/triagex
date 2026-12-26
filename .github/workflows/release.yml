@@ -130,6 +130,7 @@ jobs:
           tar -xzf "dist/triagexctl_${VERSION}_linux_amd64.tar.gz"
           "triagex_${VERSION}_linux_amd64/triagex" version | grep -F "triagex $TAG "
           "triagexctl_${VERSION}_linux_amd64/triagexctl" version | grep -F "triagexctl $TAG "
+          cmp "triagex_${VERSION}_linux_amd64/triagex.example.yaml" "$GITHUB_WORKSPACE/triagex.example.yaml"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binaries

@@ -116,7 +116,7 @@ To install one, [verify it](docs/guides/verifying-releases.md), then follow the
 [docker-compose.release.yml](deploy/compose/docker-compose.release.yml), which runs the released
 image with MySQL and has no default passwords. The guide also covers TLS, backup and upgrades.
 Settings come from a YAML file and `TRIAGEX_*` environment variables, see
-[triagex.example.yaml](triagex.example.yaml).
+[triagex.example.yaml](triagex.example.yaml), which is in the server archive too.
 
 ## Development
 
@@ -137,7 +137,7 @@ score and more. [Guides](docs/guides/) for CI/CD, operation and verifying releas
 
 ## Contributing and security
 
-Issues and discussions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send
+Issues are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send
 code.
 
 Report vulnerabilities privately ([SECURITY.md](SECURITY.md)), never in public issues.

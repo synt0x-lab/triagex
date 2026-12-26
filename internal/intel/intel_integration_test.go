@@ -115,6 +115,52 @@ func (fx *fixture) count(t *testing.T, query string, args ...any) int {
 	return n
 }
 
+// TestStatusIsConsistent: while the job makes a load current, every status says either
+// that data is being applied or that the new load is the current one.
+func TestStatusIsConsistent(t *testing.T) {
+	t.Parallel()
+	fx := newFixture(t, Options{})
+	ctx := auth.WithPrincipal(t.Context(), auth.Principal{UserID: 1, Username: "admin"})
+	for day := range 30 {
+		data := testEPSS(t, time.Date(2026, 11, 1+day, 0, 0, 0, 0, time.UTC).Format(time.DateOnly), 10)
+		res, err := fx.svc.Load(ctx, LoadRequest{Kind: KindEPSS, Data: data, Source: SourceUpload})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var readers sync.WaitGroup
+		applied := make(chan struct{})
+		for range 4 {
+			readers.Go(func() {
+				for {
+					st, err := fx.svc.Status(ctx)
+					if err != nil {
+						t.Errorf("status: %v", err)
+						return
+					}
+					if !st.EPSS.Applying && (st.EPSS.Current == nil || st.EPSS.Current.ID != res.Load.ID) {
+						t.Errorf("load %d: nothing is being applied, but the current load is %+v", res.Load.ID, st.EPSS.Current)
+						return
+					}
+					select {
+					case <-applied:
+						return
+					default:
+					}
+				}
+			})
+		}
+		_, err = fx.svc.Apply(ctx)
+		close(applied)
+		readers.Wait()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if t.Failed() {
+			return
+		}
+	}
+}
+
 // TestLoadAndApply: loads are validated, audited and staged; the job makes them
 // current; the same file again is unchanged; a much smaller or older file needs
 // force; rows of replaced loads are deleted; readers need finding.view, loads

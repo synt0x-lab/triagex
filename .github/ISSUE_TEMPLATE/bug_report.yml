@@ -1,6 +1,6 @@
 name: Bug report
 description: Report something that does not work as expected
-labels: ["bug", "triage"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -38,7 +38,7 @@ body:
       label: Deployment
       options:
         - Docker / Docker Compose
-        - Kubernetes / Helm
+        - Kubernetes
         - Binary
         - Other
     validations:

@@ -168,5 +168,6 @@ Built by `.github/workflows/release.yml` from a version tag, without a release t
 - Multi-arch images (`ghcr.io/synt0x-lab/triagex`, `ghcr.io/synt0x-lab/triagexctl`) from
   the Dockerfiles in `deploy/docker`
 - Checksums, cosign keyless signatures, SLSA provenance and CycloneDX SBOM attestations
-- `LICENSE` and `THIRD_PARTY_LICENSES` (`scripts/licenses`) in every image and archive
+- `LICENSE` and `THIRD_PARTY_LICENSES` (`scripts/licenses`) in every image and archive;
+  `triagex.example.yaml` in the server archives
 - Release notes from the dated `CHANGELOG.md` section of the version

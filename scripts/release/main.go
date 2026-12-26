@@ -1,5 +1,6 @@
 // Command release prepares a run of the release workflow: it validates the
-// version tag, extracts the release notes from CHANGELOG.md and prints the values the
+// version tag, extracts the release notes from CHANGELOG.md (one line per paragraph, as
+// GitHub keeps line breaks) and prints the values the
 // later jobs need as KEY=VALUE lines for $GITHUB_OUTPUT.
 //
 //	go run ./scripts/release -ref-type tag -ref-name v0.1.0 -sha <commit> \
@@ -84,6 +85,7 @@ func prepare(refType, refName, sha, changelog string) (release, error) {
 		if err != nil {
 			return release{}, err
 		}
+		notes = unwrap(notes)
 		return release{Tag: "v" + version, Version: version, Prerelease: true, ImageTags: []string{version}, Notes: notes}, nil
 	}
 
@@ -101,7 +103,7 @@ func prepare(refType, refName, sha, changelog string) (release, error) {
 	if strings.TrimSpace(notes) == "" {
 		return release{}, fmt.Errorf("CHANGELOG.md: the section of %s is empty", version)
 	}
-	r.Notes = notes
+	r.Notes = unwrap(notes)
 
 	// A prerelease gets only its own tag; a release moves MAJOR.MINOR and latest.
 	r.ImageTags = []string{version}
@@ -150,4 +152,32 @@ func section(changelog, version string) (string, error) {
 		}
 	}
 	return strings.TrimSpace(strings.Join(lines[start:end], "\n")) + "\n", nil
+}
+
+// ownLine matches a line of Markdown that does not continue the paragraph or list item
+// before it: a heading, a list item, a quote, a table row or a code fence.
+var ownLine = regexp.MustCompile("^\\s*(#{1,6} |[-*+] |\\d+[.)] |>|\\||```)")
+
+// unwrap joins the lines of each paragraph and list item. CHANGELOG.md is wrapped at a
+// fixed width, but GitHub shows every line break of release notes as a break in the text.
+func unwrap(notes string) string {
+	var out []string
+	fenced, open := false, false // inside a code block; the last line can be continued
+	for line := range strings.Lines(notes) {
+		line = strings.TrimSuffix(line, "\n")
+		text := strings.TrimSpace(line)
+		switch {
+		case strings.HasPrefix(text, "```"):
+			fenced, open = !fenced, false
+		case fenced || text == "":
+			open = false
+		case open && !ownLine.MatchString(line):
+			out[len(out)-1] += " " + text
+			continue
+		default:
+			open = !strings.HasPrefix(text, "#") && !strings.HasPrefix(text, "|") && !strings.HasPrefix(text, ">")
+		}
+		out = append(out, line)
+	}
+	return strings.Join(out, "\n") + "\n"
 }

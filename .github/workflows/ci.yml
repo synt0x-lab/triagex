@@ -278,8 +278,6 @@ jobs:
           [ "$rc" -le 1 ]
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
             image --quiet --format json triagex:dev > "$out/image.trivy.json"
-          # A report with known findings, so that reopen/mitigate paths always see data.
-          cp internal/importer/parser/trivy/testdata/reports/trivy-0.76.2-image-alpine.json "$out/sample.trivy.json"
       - name: Import the reports
         run: bash scripts/e2e-import.sh "$RUNNER_TEMP/reports"
       - name: Single sign-on through Keycloak

@@ -8,6 +8,9 @@
 # Load a file with `triagex serve --config triagex.yaml` or TRIAGEX_CONFIG.
 
 server:
+  # The address the server listens on, with plain HTTP. ":8080" means all network
+  # interfaces, which a container needs. With a reverse proxy on the same host, use
+  # "127.0.0.1:8080": otherwise others can reach the server without TLS, past the proxy.
   addr: ":8080"
   read_header_timeout: 5s
   read_timeout: 30s
@@ -41,7 +44,9 @@ database:
   # auto_migrate, never by the running server otherwise. Must differ from user.
   # migrate_user: triagex_migrate
   # migrate_password_file: /run/secrets/triagex_db_migrate_password
-  # One of: false, true, skip-verify, preferred. Use "true" in production.
+  # One of: false, true, skip-verify, preferred. Use true when MySQL is on another host: it
+  # checks the certificate against the certificate authorities of the system and the name
+  # in host (docs/guides/operations.md, "TLS to the database").
   tls: preferred
   max_open_conns: 25
   max_idle_conns: 25

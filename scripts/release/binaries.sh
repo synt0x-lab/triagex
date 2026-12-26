@@ -6,8 +6,9 @@
 #   triagexctl_<version>_windows_{amd64,arm64}.zip
 #
 # Each archive holds the binary, its LICENSE, THIRD_PARTY_LICENSES for its platform
-# (scripts/licenses) and README.md. The build embeds the commit time, not the
-# build time, and the archives use fixed owners, modes, order and timestamps, so that
+# (scripts/licenses) and README.md; the server archives also hold triagex.example.yaml, so
+# that the documented settings match the version. The build embeds the commit time, not
+# the build time, and the archives use fixed owners, modes, order and timestamps, so that
 # two builds of a commit should produce the same bytes.
 #
 # Requires: Go, the web UI built into web/dist (npm run build, which also writes
@@ -44,14 +45,18 @@ package() {
 		go build -trimpath -ldflags "$ldflags" -o "$dir/$exe" "./cmd/$name"
 
 	local npm=()
-	[ "$name" = triagex ] && npm=(-npm web/build/bundled-packages.json)
+	if [ "$name" = triagex ]; then
+		npm=(-npm web/build/bundled-packages.json)
+		cp triagex.example.yaml "$dir/triagex.example.yaml"
+	fi
 	"$work/licenses" -title "$name $TAG" -targets "$goos/$goarch" "${npm[@]}" \
 		-o "$dir/THIRD_PARTY_LICENSES" "./cmd/$name"
 	cp "$license" "$dir/LICENSE"
 	cp README.md "$dir/README.md"
 
-	chmod 0755 "$dir/$exe"
-	chmod 0644 "$dir/LICENSE" "$dir/THIRD_PARTY_LICENSES" "$dir/README.md"
+	# The modes are fixed, so that they do not depend on the umask of the caller.
+	chmod 0644 "$dir"/*
+	chmod 0755 "$dir" "$dir/$exe"
 	find "$dir" -exec touch -h -d "@$EPOCH" {} +
 
 	if [ "$goos" = windows ]; then
