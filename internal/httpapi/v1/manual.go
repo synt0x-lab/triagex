@@ -216,13 +216,14 @@ func registerManual(api huma.API, svc *manual.Service) {
 	tags := []string{"Manual findings"}
 
 	huma.Register(api, huma.Operation{
-		OperationID: "score-cvss",
-		Method:      http.MethodPost,
-		Path:        "/cvss/score",
-		Summary:     "Score a CVSS vector",
-		Description: "Scores a CVSS 3.0 or 3.1 base vector, or a CVSS 4.0 vector (base, threat and supplemental metrics), as the server does for manual findings, and returns the canonical vector. Temporal and environmental metrics are refused (422 on vector). Any signed-in person.",
-		Tags:        tags,
-		Errors:      []int{http.StatusUnprocessableEntity},
+		OperationID:  "score-cvss",
+		Method:       http.MethodPost,
+		Path:         "/cvss/score",
+		Summary:      "Score a CVSS vector",
+		Description:  "Scores a CVSS 3.0 or 3.1 base vector, or a CVSS 4.0 vector (base, threat and supplemental metrics), as the server does for manual findings, and returns the canonical vector. Temporal and environmental metrics are refused (422 on vector). Any signed-in person.",
+		Tags:         tags,
+		MaxBodyBytes: accessBodyLimit,
+		Errors:       []int{http.StatusUnprocessableEntity},
 	}, func(_ context.Context, in *CVSSScoreInput) (*CVSSScoreOutput, error) {
 		c, err := severity.ScoreVector(in.Body.Vector)
 		var ve *severity.VectorError

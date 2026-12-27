@@ -361,7 +361,7 @@ Two checks apply to this whole section, so the rows do not repeat them:
 | **E** | **A release published by whoever can push a tag or holds a stolen token** | The publishing jobs run in the `release` environment, which a maintainer approves. The tagged commit must be on `main` and pass the full CI. The GitHub release is a draft until a maintainer publishes it. Jobs get only the permissions they use, and there are no secrets besides the job token. | partly: environment, tag ruleset and immutable releases are repository settings, which no code enforces (R51); build level (R49, R50) |
 | **T** | Release builds poisoned through caches or template injection | No caches in release jobs. Tag and version reach scripts only through environment variables and are validated as SemVer before use. | in place |
 | — | (Compliance, not STRIDE) License obligations of distributed artifacts not met | `THIRD_PARTY_LICENSES` is generated in every image and archive; the build fails on a license outside the allowed list. A test refuses AGPL packages in the Apache-licensed triagexctl. | in place |
-| **D** | HTTP-level resource exhaustion | Header, read, write and idle timeouts; 1 MiB header limit. Body limits per operation: 8 to 256 KiB for JSON, own limits for file uploads (sections 4.3 and 4.9). | in place |
+| **D** | HTTP-level resource exhaustion | Header, read, write and idle timeouts; 1 MiB header limit. Body limits per operation: 8 to 512 KiB for JSON requests, 64 MiB for a KEV or EPSS file, own limits for uploaded reports and attachments (sections 4.3 and 4.9). | in place |
 
 ### 4.7 Notifications and e-mail
 

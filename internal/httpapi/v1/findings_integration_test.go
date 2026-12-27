@@ -4,6 +4,7 @@ package v1_test
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -84,6 +85,40 @@ func TestFindingsAPI(t *testing.T) {
 	}
 	expect(t, api.Get("/findings?triage=active&triage=false_positive&assignee=me"), http.StatusOK)
 	expect(t, api.Get("/findings?assignee=none"), http.StatusOK)
+}
+
+// TestSavedFilterBodyLimit checks that the largest valid filter can be saved, however its
+// JSON is written, and that a request over the limit is refused for its size alone.
+func TestSavedFilterBodyLimit(t *testing.T) {
+	t.Parallel()
+	svc := finding.NewService(finding.Options{DB: openTriageDB(t), Authorizer: authz.System{}})
+	_, api := humatest.New(t)
+	api.UseMiddleware(func(ctx huma.Context, next func(huma.Context)) {
+		next(huma.WithContext(ctx, auth.WithPrincipal(ctx.Context(), auth.Principal{UserID: 1, Username: "alice"})))
+	})
+	v1.Register(api, v1.Deps{Findings: svc})
+
+	// 100 characters and 2000 bytes, every one of them as an escape sequence.
+	name := strings.Repeat(`\ud83d\ude00`, 100)
+	query := "asset_id=" + strings.Repeat("0", 2000-len("asset_id=1")) + "1"
+	var escaped strings.Builder
+	for _, c := range query {
+		fmt.Fprintf(&escaped, `\u%04x`, c)
+	}
+	largest := `{"name":"` + name + `","query":"` + escaped.String() + `"}`
+	const limit = 16 << 10
+	fill := strings.Repeat(" ", limit-len(largest)) // white space changes nothing but the size
+
+	expect(t, api.Post("/saved-filters", strings.NewReader(largest+fill+" ")), http.StatusRequestEntityTooLarge)
+	resp := api.Post("/saved-filters", strings.NewReader(largest+fill))
+	expect(t, resp, http.StatusCreated)
+	saved := decode[v1.SavedFilter](t, resp.Body.String())
+	if saved.Query != query {
+		t.Errorf("query = %q, want it as sent", saved.Query)
+	}
+	path := fmt.Sprintf("/saved-filters/%d", saved.ID)
+	expect(t, api.Put(path, strings.NewReader(largest+fill+" ")), http.StatusRequestEntityTooLarge)
+	expect(t, api.Put(path, strings.NewReader(largest+fill)), http.StatusOK)
 }
 
 // TestTriageAPI checks the triage operations end to end on one finding: request

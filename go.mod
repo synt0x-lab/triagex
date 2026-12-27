@@ -18,7 +18,7 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/spf13/cobra v1.10.2
-	github.com/synt0x-lab/gohardenx v0.2.0
+	github.com/synt0x-lab/gohardenx v0.3.0
 	github.com/synt0x-lab/gohardenx/adapters/chiroute v0.1.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/mysql v0.45.0

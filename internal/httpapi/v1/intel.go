@@ -177,13 +177,14 @@ func registerIntel(api huma.API, svc *intel.Service) {
 	}
 
 	huma.Register(api, huma.Operation{
-		OperationID: "set-intel-download",
-		Method:      http.MethodPut,
-		Path:        "/intel/download",
-		Summary:     "Switch the daily download",
-		Description: "Switches the daily download of the KEV catalog and the EPSS scores from the fixed addresses of CISA and FIRST through the outbound HTTP client; off by default. Switching it on downloads at once. Requires settings.manage in the global scope. Audited.",
-		Tags:        tags,
-		Errors:      []int{http.StatusForbidden},
+		OperationID:  "set-intel-download",
+		Method:       http.MethodPut,
+		Path:         "/intel/download",
+		Summary:      "Switch the daily download",
+		Description:  "Switches the daily download of the KEV catalog and the EPSS scores from the fixed addresses of CISA and FIRST through the outbound HTTP client; off by default. Switching it on downloads at once. Requires settings.manage in the global scope. Audited.",
+		Tags:         tags,
+		MaxBodyBytes: accessBodyLimit,
+		Errors:       []int{http.StatusForbidden},
 	}, func(ctx context.Context, in *SetIntelDownloadInput) (*IntelStatusOutput, error) {
 		st, err := svc.SetDownload(ctx, in.Body.Enabled)
 		if err != nil {

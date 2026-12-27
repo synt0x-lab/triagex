@@ -16,6 +16,7 @@ import (
 	"github.com/synt0x-lab/gohardenx/attack"
 
 	"github.com/synt0x-lab/triagex/internal/authz"
+	"github.com/synt0x-lab/triagex/internal/httpapi"
 )
 
 // TestAttacks attacks a part of TriageX with gohardenx (https://github.com/synt0x-lab/gohardenx).
@@ -29,20 +30,28 @@ import (
 // of the routes named here, the test fails: it would not notice if the defense got lost.
 //
 // What this adds to the other tests of this package: cross-origin requests to an upload,
-// body limits of the login and of comments, and no-store on a downloaded file. CORS,
-// method override and GET requests that write are attacked too, to guard against later
-// changes. The access rules, the security headers and no-store in general have tests of
-// their own, above all TestAuthorizationMatrix, which covers every operation. They are
-// here because an attack needs to know who may do what.
+// no-store on a downloaded file, and that the application stops reading a body that is too
+// large, for the login and for comments (TestBodyLimits only checks that a limit is set).
+// CORS, method override and GET requests that write are attacked too, to guard against
+// later changes.
+//
+// The rest has tests of its own: the access rules (TestAuthorizationMatrix covers every
+// operation), the security headers, no-store in general, the end of a session, and the
+// login (TestFailedLoginsLookTheSame, TestLoginGivesNewSessionID). It is here because an
+// attack needs to know who may do what, and to show how such a test is written.
 func TestAttacks(t *testing.T) {
 	t.Parallel()
 	attack.ProveRoutes(t, attackSpec,
 		proof(crossOriginCheck, uploadFile),
-		proof(bodyLimit, login, addComment),
-		proof(noStore, getFinding, downloadFile, listFilters),
+		proof(bodyLimit, login, addComment, editComment),
+		proof(noStore, getFinding, downloadFile, listFilters, listFindings),
 		proof(securityHeaders, webPage),
-		proof(commentRole, addComment),
-		proof(filterOwner, updateFilter, deleteFilter),
+		proof(loginNeeded, createFilter, listFindings),
+		proof(findingRole, getFinding, listEvents, listFiles, downloadFile, addComment, uploadFile),
+		proof(ownerOnly, updateFilter, deleteFilter, editComment),
+		proof(sameAnswer, login),
+		proof(newSessionID, login),
+		proof(freshLogin, logout, changePassword, getSession, listAudit),
 	)
 }
 
@@ -57,57 +66,84 @@ const (
 	bodyLimit        = "body limit"
 	noStore          = "no-store"
 	securityHeaders  = "security headers"
-	commentRole      = "role for comments"
-	filterOwner      = "owner of a saved filter"
+	loginNeeded      = "login needed"
+	findingRole      = "role for findings and comments"
+	ownerOnly        = "owner of a filter or a comment"
+	sameAnswer       = "same answer to every failed login"
+	newSessionID     = "new session ID for each login"
+	freshLogin       = "session and role read for each request"
 )
 
 // The attacked routes, as the router names them.
 const (
-	webPage      = "GET /"
-	login        = "POST /api/v1/auth/login"
-	getSession   = "GET /api/v1/auth/session"
-	listFindings = "GET /api/v1/findings"
-	getFinding   = "GET /api/v1/findings/{id}"
-	listEvents   = "GET /api/v1/findings/{id}/events"
-	addComment   = "POST /api/v1/findings/{id}/comments"
-	editComment  = "PATCH /api/v1/comments/{id}"
-	listFiles    = "GET /api/v1/findings/{id}/attachments"
-	uploadFile   = "POST /api/v1/findings/{id}/attachments"
-	downloadFile = "GET /api/v1/attachments/{id}/download"
-	listFilters  = "GET /api/v1/saved-filters"
-	createFilter = "POST /api/v1/saved-filters"
-	updateFilter = "PUT /api/v1/saved-filters/{id}"
-	deleteFilter = "DELETE /api/v1/saved-filters/{id}"
+	webPage        = "GET /"
+	login          = "POST /api/v1/auth/login"
+	getSession     = "GET /api/v1/auth/session"
+	logout         = "POST /api/v1/auth/logout"
+	changePassword = "POST /api/v1/auth/password"
+	listAudit      = "GET /api/v1/audit-events"
+	listFindings   = "GET /api/v1/findings"
+	getFinding     = "GET /api/v1/findings/{id}"
+	listEvents     = "GET /api/v1/findings/{id}/events"
+	addComment     = "POST /api/v1/findings/{id}/comments"
+	editComment    = "PATCH /api/v1/comments/{id}"
+	listFiles      = "GET /api/v1/findings/{id}/attachments"
+	uploadFile     = "POST /api/v1/findings/{id}/attachments"
+	downloadFile   = "GET /api/v1/attachments/{id}/download"
+	listFilters    = "GET /api/v1/saved-filters"
+	createFilter   = "POST /api/v1/saved-filters"
+	updateFilter   = "PUT /api/v1/saved-filters/{id}"
+	deleteFilter   = "DELETE /api/v1/saved-filters/{id}"
 )
 
 // attackSpec builds the application on a fresh database, without the defense off, and
 // describes it to gohardenx. Only this test takes defenses out: by a handler around the
-// router, by a setting of the router, or by a service that it replaces.
+// router, by a setting of the router, or by a service that it replaces. The faults that
+// need more than a line are in attacks_faults_integration_test.go.
 func attackSpec(t *testing.T, off string) attack.Spec {
-	opts := worldOptions{ui: fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Attacked page</title>")}}}
-	if off == commentRole {
+	opts := worldOptions{
+		ui:                fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Attacked page</title>")}},
+		clientMaxFailures: 100, // the attacks fail to log in more often than a client may
+	}
+	switch off {
+	case findingRole:
 		opts.authorizer = func(a authz.Authorizer) authz.Authorizer {
-			return leaky{Authorizer: a, perms: []authz.Permission{authz.FindingComment}}
+			return leaky{Authorizer: a, perms: []authz.Permission{authz.FindingView, authz.FindingComment}}
 		}
+	case sameAnswer:
+		opts.auth = func(a httpapi.AuthService) httpapi.AuthService { return tellingLogin{AuthService: a, account: "alice"} }
+	case freshLogin:
+		opts.auth = func(a httpapi.AuthService) httpapi.AuthService { return &cachedLogins{AuthService: a} }
+		opts.authorizer = func(a authz.Authorizer) authz.Authorizer { return &cachedRoles{Authorizer: a} }
 	}
 	w := newWorld(t, opts)
+	people := attackers{w: w, ids: map[string]int64{}}
 	target := w.h
 	switch off {
-	case "", commentRole:
+	case "", findingRole, sameAnswer, freshLogin: // see above
 	case crossOriginCheck: // without these headers, the check takes a request for one that no browser sent
-		target = changeRequests(w.h, func(r *http.Request) {
+		target = attack.ChangeRequests(t, w.h, func(r *http.Request) {
 			r.Header.Del("Origin")
 			r.Header.Del("Sec-Fetch-Site")
 		})
 	case bodyLimit:
 		w.api.OpenAPI().Paths["/auth/login"].Post.MaxBodyBytes = -1
 		w.api.OpenAPI().Paths["/findings/{id}/comments"].Post.MaxBodyBytes = -1
+		w.api.OpenAPI().Paths["/comments/{id}"].Patch.MaxBodyBytes = -1
 	case noStore:
-		target = dropHeaders(w.h, "Cache-Control")
+		target = attack.DropHeaders(t, w.h, "Cache-Control")
 	case securityHeaders:
-		target = dropHeaders(w.h, "Content-Security-Policy", "X-Frame-Options", "Referrer-Policy", "X-Content-Type-Options")
-	case filterOwner: // whoever is signed in changes a filter as its owner
-		target = changeRequests(w.h, w.actAsFilterOwner)
+		target = attack.DropHeaders(t, w.h, "Content-Security-Policy", "X-Frame-Options", "Referrer-Policy", "X-Content-Type-Options")
+	case loginNeeded: // a visitor is let in as alice, except on the page that shows who is signed in
+		target = attack.ChangeRequests(t, w.h, func(r *http.Request) {
+			if r.Header.Get("Cookie") == "" && r.Method+" "+r.URL.Path != getSession {
+				r.AddCookie(w.newSession(people.ids["alice"]))
+			}
+		})
+	case ownerOnly:
+		target = attack.ChangeRequests(t, w.h, w.actAsOwner)
+	case newSessionID:
+		target = http.HandlerFunc(w.keepSessionID)
 	default:
 		t.Fatalf("unknown defense %q", off)
 	}
@@ -115,7 +151,6 @@ func attackSpec(t *testing.T, off string) attack.Spec {
 	// The people. alice and amy have the same role in the same team, so what separates
 	// them is only who wrote or saved something. bob is their equal in another team.
 	a, b := authz.TeamScope(w.teams[teamA].id), authz.TeamScope(w.teams[teamB].id)
-	people := attackers{w: w, ids: map[string]int64{}}
 	actors := []attack.Actor{
 		people.add("alice", "member", authz.RoleTeamMember, a),
 		people.add("amy", "member", authz.RoleTeamMember, a),
@@ -126,14 +161,13 @@ func attackSpec(t *testing.T, off string) attack.Spec {
 
 	// The rules. Every finding here belongs to the team of alice, amy and vic. Whoever is
 	// not named, and a visitor without a login, must be refused.
-	// TestAuthorizationMatrix also checks that another team cannot tell a finding from a
-	// missing one; gohardenx compares the two only for objects with an owner.
 	readers := access.Roles("member", "viewer", "security lead")
 	writers := access.Roles("member", "security lead")
 	rules := access.Rules{
 		webPage:    access.Public,
 		login:      access.Public,
 		getSession: access.SignedIn,
+		listAudit:  access.Roles("security lead"),
 
 		listFindings: access.SignedIn, // everybody gets a list, but only of what they may see
 		getFinding:   readers.On("finding"),
@@ -167,11 +201,13 @@ func attackSpec(t *testing.T, off string) attack.Spec {
 		// How to make a fresh object, and which route shows it. attack.Marker or the
 		// marker given to New is a text that only this object contains.
 		Objects: map[string]attack.Object{
-			"finding": {New: people.newFinding, Read: getFinding, ReadAs: "lea"},
-			"file":    {New: people.newFile, Read: listFiles, ReadAs: "lea"},
-			"comment": {New: people.newComment, Read: listEvents, Owners: []string{"alice", "amy"}},
+			"finding": {New: people.newFinding, Read: getFinding, ReadAs: "lea", Missing: attack.Params{"id": missing}},
+			"file":    {New: people.newFile, Read: listFiles, ReadAs: "lea", Missing: attack.Params{"id": missing, "fileId": missing}},
+			"comment": {New: people.newComment, Read: listEvents, Owners: []string{"alice", "amy"}, Missing: attack.Params{"id": missing, "commentId": missing}},
 			"filter":  {New: people.newFilter, Read: listFilters, Missing: attack.Params{"id": missing}},
 		},
+		// The login itself: what must end it, and that it gives a new session.
+		Sessions: []attack.Session{people.sessions(), {Actor: "alice", SignIn: login}},
 	}
 }
 
@@ -183,15 +219,17 @@ func attackRequests(t *testing.T) map[string]attack.Request {
 	comment := attack.JSON(map[string]string{"body": attack.Marker})
 	filter := attack.JSON(map[string]string{"name": attack.Marker, "query": "triage=active"})
 	return map[string]attack.Request{
-		webPage:      {Params: attack.Params{attack.Tail: "findings"}, Header: map[string]string{"Accept": "text/html"}, Shows: "Attacked page"},
-		login:        {Body: attack.JSON(map[string]string{"username": "alice", "password": password}), Shows: `"authenticated"`, MaxBody: 10 << 10},
-		getSession:   {Shows: `"permissions":`},
-		listFindings: {Query: map[string]string{"q": attack.Marker}, Shows: `"items":`},
-		addComment:   {Body: comment, MaxBody: 70 << 10},
-		editComment:  {Body: comment, MaxBody: 70 << 10},
-		uploadFile:   {Body: attack.Body{ContentType: fileType, Data: file.String()}, Shows: `"file_name":"evidence.txt"`},
-		createFilter: {Body: filter, Shows: `"scope":"personal"`},
-		updateFilter: {Body: filter},
+		webPage:        {Params: attack.Params{attack.Tail: "findings"}, Header: map[string]string{"Accept": "text/html"}, Shows: "Attacked page"},
+		login:          {Body: attack.JSON(map[string]string{"username": "alice", "password": password}), Shows: `"authenticated"`, MaxBody: 10 << 10, AccountIn: "username", PasswordIn: "password"},
+		getSession:     {Shows: `"permissions":`},
+		changePassword: {Body: attack.JSON(map[string]string{"current_password": password, "new_password": "seven wet horses ate a lamp"})},
+		listAudit:      {Shows: `"items":`},
+		listFindings:   {Query: map[string]string{"q": attack.Marker}, Shows: `"items":`},
+		addComment:     {Body: comment, MaxBody: 70 << 10},
+		editComment:    {Body: comment, MaxBody: 70 << 10},
+		uploadFile:     {Body: attack.Body{ContentType: fileType, Data: file.String()}, Shows: `"file_name":"evidence.txt"`},
+		createFilter:   {Body: filter, Shows: `"scope":"personal"`},
+		updateFilter:   {Body: filter},
 	}
 }
 

@@ -160,6 +160,12 @@ type world struct {
 type worldOptions struct {
 	// authorizer wraps the role-based authorizer of the request path (planted faults).
 	authorizer func(authz.Authorizer) authz.Authorizer
+	// auth wraps the authentication service of the request path (planted faults).
+	auth func(httpapi.AuthService) httpapi.AuthService
+	// clientMaxFailures replaces auth.client_max_failures, if it is not 0.
+	clientMaxFailures int
+	// attachmentMaxSize replaces attachments.max_size on the request path, if it is not 0.
+	attachmentMaxSize int64
 	// ui is the built web UI; without it the router serves the API only.
 	ui fs.FS
 }
@@ -171,7 +177,15 @@ func newWorld(t *testing.T, opts worldOptions) *world {
 	db := dbtest.OpenMigrated(t)
 	ctx := t.Context()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	authSvc := auth.NewService(auth.Options{DB: db, Config: config.Default().Auth, Logger: logger, Secrets: dbtest.Secrets()})
+	authConfig := config.Default().Auth
+	if opts.clientMaxFailures != 0 {
+		authConfig.ClientMaxFailures = opts.clientMaxFailures
+	}
+	authSvc := auth.NewService(auth.Options{DB: db, Config: authConfig, Logger: logger, Secrets: dbtest.Secrets()})
+	var requestAuth httpapi.AuthService = authSvc
+	if opts.auth != nil {
+		requestAuth = opts.auth(authSvc)
+	}
 	// The matrix logs in with passwords only: nobody must use a second factor. The
 	// restricted sessions are checked by TestRestrictedSessions.
 	if _, err := authSvc.SetMFAPolicy(ctx, auth.MFAOptional); err != nil {
@@ -203,7 +217,7 @@ func newWorld(t *testing.T, opts worldOptions) *world {
 		return jira.Options{DB: db, Authorizer: a, Secrets: dbtest.Secrets(), HTTP: jiraHTTP, Queue: queue, Logger: logger}
 	}
 	h, api, err := httpapi.NewRouter(httpapi.Options{
-		Logger: logger, Auth: authSvc, Cookie: v1.SessionCookie{Secure: true}, UI: opts.ui,
+		Logger: logger, Auth: requestAuth, Cookie: v1.SessionCookie{Secure: true}, UI: opts.ui,
 		Catalog:  catalog.NewService(catalog.Options{DB: db, Authorizer: rbac}),
 		Access:   access.NewService(access.Options{DB: db, Auth: authSvc, Authorizer: rbac}),
 		AuditLog: auditlog.NewService(db, rbac),
@@ -228,7 +242,7 @@ func newWorld(t *testing.T, opts worldOptions) *world {
 		Intel:  intel.NewService(intel.Options{DB: db, Authorizer: rbac, Queue: queue, HTTP: outbound.New(outbound.Config{}), Logger: logger}),
 		Upload: v1.UploadConfig{Timeout: time.Minute, MaxSize: 8 << 20},
 		// Attachments.
-		Attachments: attachment.NewService(attachment.Options{DB: db, Authorizer: rbac, Store: store, Logger: logger, Gate: assessments}),
+		Attachments: attachment.NewService(attachment.Options{DB: db, Authorizer: rbac, Store: store, Logger: logger, Gate: assessments, MaxSize: opts.attachmentMaxSize}),
 		// Manual findings and assessments.
 		Manual: manualSvc, Assessments: assessments,
 		AttachmentConfig: v1.AttachmentConfig{Timeout: time.Minute},

@@ -6,9 +6,8 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
-	"maps"
+	"errors"
 	"net/http"
-	"net/http/httptest"
 	"strconv"
 	"strings"
 	"time"
@@ -16,6 +15,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/synt0x-lab/gohardenx/attack"
 
+	"github.com/synt0x-lab/triagex/internal/access"
 	"github.com/synt0x-lab/triagex/internal/authz"
 	"github.com/synt0x-lab/triagex/internal/finding"
 	"github.com/synt0x-lab/triagex/internal/httpapi"
@@ -44,6 +44,30 @@ func (p attackers) add(name, role string, grant authz.Role, scope authz.Scope) a
 		Login: func() (attack.Auth, error) {
 			cookie := p.w.newSession(id)
 			return func(r *http.Request) error { r.AddCookie(cookie); return nil }, nil
+		},
+	}
+}
+
+// sessions says how a login of lea must end. What ends the login of somebody for good is
+// tried on a new person with the same role.
+func (p attackers) sessions() attack.Session {
+	admin := p.w.as(p.w.assessor)
+	return attack.Session{
+		Actor: "lea", Logout: logout, EndOthers: changePassword,
+		NewUser: func(name string) (attack.Actor, error) {
+			return p.add(name, "security lead", authz.RoleSecurityLead, authz.GlobalScope), nil
+		},
+		Disable: func(name string) error {
+			disabled := true
+			_, err := p.w.access.UpdateUser(admin, p.ids[name], access.UserPatch{Disabled: &disabled})
+			return err
+		},
+		TakeRole: func(name string) error {
+			roles, err := p.w.access.ListAssignments(admin, access.AssignmentListOptions{UserID: p.ids[name]})
+			for i := range roles.Items {
+				err = errors.Join(err, p.w.access.Revoke(admin, roles.Items[i].ID))
+			}
+			return err
 		},
 	}
 }
@@ -102,42 +126,6 @@ func (p attackers) newFilter(owner, marker string) (attack.Params, error) {
 }
 
 func format(id int64) string { return strconv.FormatInt(id, 10) }
-
-// changeRequests lets change edit every request before the application sees it.
-func changeRequests(next http.Handler, change func(*http.Request)) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		change(r)
-		next.ServeHTTP(w, r)
-	})
-}
-
-// dropHeaders removes headers from every answer.
-func dropHeaders(next http.Handler, names ...string) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		answer := httptest.NewRecorder()
-		next.ServeHTTP(answer, r)
-		maps.Copy(w.Header(), answer.Header())
-		for _, name := range names {
-			w.Header().Del(name)
-		}
-		w.WriteHeader(answer.Code)
-		_, _ = answer.Body.WriteTo(w)
-	})
-}
-
-// actAsFilterOwner signs the sender of a change to a saved filter in as its owner. The
-// application then finds that the filter is their own, as if it did not check the owner.
-func (w *world) actAsFilterOwner(r *http.Request) {
-	id, found := strings.CutPrefix(r.URL.Path, httpapi.APIPrefix+"/saved-filters/")
-	if !found || r.Header.Get("Cookie") == "" {
-		return
-	}
-	var owner int64
-	if w.db.QueryRowContext(w.ctx, "SELECT user_id FROM saved_filters WHERE id = ?", id).Scan(&owner) == nil {
-		r.Header.Del("Cookie")
-		r.AddCookie(w.newSession(owner))
-	}
-}
 
 // apiRoutes returns the operation ID of every route of the API.
 func apiRoutes(api huma.API) map[string]string {

@@ -129,6 +129,7 @@ func registerSavedFilters(api huma.API, svc *finding.Service) {
 		Summary:       "Save a filter",
 		Description:   "Saves a finding filter: a personal one (at most 50), or a filter of a team (at most 50, saved_filter.publish on the team) or of the instance (at most 100, saved_filter.publish in the global scope). Names are unique per person, team and instance (409 name_taken). Shared filters are audited.",
 		Tags:          tags,
+		MaxBodyBytes:  catalogBodyLimit,
 		Security:      sessionOnlySecurity,
 		Metadata:      sessionOnlyMetadata,
 		DefaultStatus: http.StatusCreated,
@@ -144,15 +145,16 @@ func registerSavedFilters(api huma.API, svc *finding.Service) {
 	})
 
 	huma.Register(api, huma.Operation{
-		OperationID: "update-saved-filter",
-		Method:      http.MethodPut,
-		Path:        "/saved-filters/{id}",
-		Summary:     "Change a saved filter",
-		Description: "Replaces the name and query of the caller's personal filter, or of a shared filter (saved_filter.publish on its team or in the global scope). The scope stays.",
-		Tags:        tags,
-		Security:    sessionOnlySecurity,
-		Metadata:    sessionOnlyMetadata,
-		Errors:      []int{http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusUnprocessableEntity},
+		OperationID:  "update-saved-filter",
+		Method:       http.MethodPut,
+		Path:         "/saved-filters/{id}",
+		Summary:      "Change a saved filter",
+		Description:  "Replaces the name and query of the caller's personal filter, or of a shared filter (saved_filter.publish on its team or in the global scope). The scope stays.",
+		Tags:         tags,
+		MaxBodyBytes: catalogBodyLimit,
+		Security:     sessionOnlySecurity,
+		Metadata:     sessionOnlyMetadata,
+		Errors:       []int{http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusUnprocessableEntity},
 	}, func(ctx context.Context, in *UpdateSavedFilterInput) (*SavedFilterOutput, error) {
 		f, err := svc.UpdateSavedFilter(ctx, in.ID, finding.SavedFilterInput{Name: in.Body.Name, Query: in.Body.Query})
 		if err != nil {

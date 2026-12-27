@@ -260,15 +260,16 @@ func registerNotifications(api huma.API, svc *notify.Service) {
 	})
 
 	huma.Register(api, huma.Operation{
-		OperationID: "mark-notifications-read",
-		Method:      http.MethodPost,
-		Path:        "/notifications/read",
-		Summary:     "Mark notifications as read",
-		Description: "Marks the given notifications of the caller, or all of them, as read. IDs of other people's notifications change nothing.",
-		Tags:        tags,
-		Security:    sessionOnlySecurity,
-		Metadata:    sessionOnlyMetadata,
-		Errors:      []int{http.StatusUnprocessableEntity},
+		OperationID:  "mark-notifications-read",
+		Method:       http.MethodPost,
+		Path:         "/notifications/read",
+		Summary:      "Mark notifications as read",
+		Description:  "Marks the given notifications of the caller, or all of them, as read. IDs of other people's notifications change nothing.",
+		Tags:         tags,
+		MaxBodyBytes: accessBodyLimit,
+		Security:     sessionOnlySecurity,
+		Metadata:     sessionOnlyMetadata,
+		Errors:       []int{http.StatusUnprocessableEntity},
 	}, func(ctx context.Context, in *MarkReadInput) (*MarkReadOutput, error) {
 		n, err := svc.MarkRead(ctx, in.Body.IDs, in.Body.All)
 		if err != nil {
@@ -297,15 +298,16 @@ func registerNotifications(api huma.API, svc *notify.Service) {
 	})
 
 	huma.Register(api, huma.Operation{
-		OperationID: "set-notification-preferences",
-		Method:      http.MethodPut,
-		Path:        "/notifications/preferences",
-		Summary:     "Change my notification settings",
-		Description: "Changes the listed kinds (absent fields go back to the default) and the language of e-mails.",
-		Tags:        tags,
-		Security:    sessionOnlySecurity,
-		Metadata:    sessionOnlyMetadata,
-		Errors:      []int{http.StatusUnprocessableEntity},
+		OperationID:  "set-notification-preferences",
+		Method:       http.MethodPut,
+		Path:         "/notifications/preferences",
+		Summary:      "Change my notification settings",
+		Description:  "Changes the listed kinds (absent fields go back to the default) and the language of e-mails.",
+		Tags:         tags,
+		MaxBodyBytes: accessBodyLimit,
+		Security:     sessionOnlySecurity,
+		Metadata:     sessionOnlyMetadata,
+		Errors:       []int{http.StatusUnprocessableEntity},
 	}, func(ctx context.Context, in *SetPreferencesInput) (*PreferencesOutput, error) {
 		change := notify.PreferencesInput{Locale: in.Body.Locale}
 		for _, k := range in.Body.Kinds {
