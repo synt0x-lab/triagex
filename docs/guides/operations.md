@@ -262,6 +262,13 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 }
+
+# Refuse every other host name.
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+    return 421;
+}
 ```
 
 - **HSTS.** With the `Strict-Transport-Security` header, browsers refuse plain HTTP for this host
@@ -269,6 +276,9 @@ server {
   as `max-age=300`, until TLS works.
 - **Host.** Pass the original `Host` on. TriageX compares it with the browser's `Origin` and
   refuses requests of other sites.
+- **Other host names.** The second `server` block refuses requests for any other name. Without it,
+  nginx passes them to TriageX too. Leave it out if another site on the same nginx is already the
+  `default_server`: such requests then go there. The block needs nginx 1.19.4 or newer.
 - **Client addresses.** Set `server.trusted_proxies` to the address the proxy connects from.
   Otherwise the audit log shows the proxy's address, and the limit of failed logins counts
   all people together. With the Compose file and a proxy on the same host, this is the
