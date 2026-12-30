@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- An integration test that attacks some of the routes, the login and the end of a session with
-  [gohardenx](https://github.com/synt0x-lab/gohardenx). It is not part of the server or of
-  `triagexctl`.
+- Integration tests that attack some of the routes, the login, the end of a session and the time
+  limits of the server with [GoHardenX](https://github.com/synt0x-lab/gohardenx). They are not
+  part of the server or of `triagexctl`.
 - Tests that every API operation with a body has a size limit, that uploads of attachments stop
   at theirs, that a failed login looks the same whether or not the account exists, and that each
   login gives a new session ID.

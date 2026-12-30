@@ -128,9 +128,9 @@ task run      # build and run the server on http://127.0.0.1:8080
 task check    # linters, tests, vulnerability scan, generated files
 ```
 
-One [integration test](internal/httpapi/attacks_integration_test.go) attacks some of the routes of
-TriageX with [gohardenx](https://github.com/synt0x-lab/gohardenx). A green run does not prove that
-TriageX is secure.
+Two [integration tests](internal/httpapi/attacks_integration_test.go) attack some of the routes of
+TriageX and the time limits of its server with [GoHardenX](https://github.com/synt0x-lab/gohardenx).
+A green run does not prove that TriageX is secure.
 
 ## Documentation
 

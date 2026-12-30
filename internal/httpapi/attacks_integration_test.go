@@ -3,6 +3,7 @@
 package httpapi_test
 
 import (
+	"log/slog"
 	"maps"
 	"net/http"
 	"slices"
@@ -16,22 +17,25 @@ import (
 	"github.com/synt0x-lab/gohardenx/attack"
 
 	"github.com/synt0x-lab/triagex/internal/authz"
+	"github.com/synt0x-lab/triagex/internal/config"
 	"github.com/synt0x-lab/triagex/internal/httpapi"
 )
 
-// TestAttacks attacks a part of TriageX with gohardenx (https://github.com/synt0x-lab/gohardenx).
+// TestAttacks attacks a part of TriageX with GoHardenX (https://github.com/synt0x-lab/gohardenx).
 //
 // TriageX collects the findings of security scanners. Teams own the products, and only
 // the team and a few people with a role in the whole instance see its findings. The test
-// says who may use a route (rules); gohardenx then signs in as each person, tries what
-// the rules forbid, and sends what a hostile website or a careless client could send.
+// says who may use a route (rules); GoHardenX then signs in as each person, tries what
+// the rules forbid, and sends what a hostile website or a careless client could send. It
+// also checks that the server ends the connection of a client that is too slow.
 //
 // It then takes one defense out at a time and attacks again. If no attack succeeds on one
 // of the routes named here, the test fails: it would not notice if the defense got lost.
 //
 // What this adds to the other tests of this package: cross-origin requests to an upload,
-// no-store on a downloaded file, and that the application stops reading a body that is too
-// large, for the login and for comments (TestBodyLimits only checks that a limit is set).
+// no-store on a downloaded file, that the application stops reading a body that is too
+// large, for the login and for comments (TestBodyLimits only checks that a limit is set),
+// and the time limits of the server.
 // CORS, method override and GET requests that write are attacked too, to guard against
 // later changes.
 //
@@ -55,12 +59,19 @@ func TestAttacks(t *testing.T) {
 	)
 }
 
+// TestTimeLimits takes the time limits of the server out. It is a test of its own because
+// ProveRoutes attacks single routes, and the slow clients attack the server.
+func TestTimeLimits(t *testing.T) {
+	t.Parallel()
+	attack.Prove(t, attackSpec, timeLimits)
+}
+
 // proof says that without defense, an attack on each of the routes must succeed.
 func proof(defense string, routes ...string) attack.Proof {
 	return attack.Proof{Defence: defense, Routes: routes} //nolint:misspell // The name of the field.
 }
 
-// The defenses that TestAttacks takes out, see attackSpec.
+// The defenses that TestAttacks and TestTimeLimits take out, see attackSpec.
 const (
 	crossOriginCheck = "cross-origin check"
 	bodyLimit        = "body limit"
@@ -72,6 +83,7 @@ const (
 	sameAnswer       = "same answer to every failed login"
 	newSessionID     = "new session ID for each login"
 	freshLogin       = "session and role read for each request"
+	timeLimits       = "time limits of the server"
 )
 
 // The attacked routes, as the router names them.
@@ -97,9 +109,9 @@ const (
 )
 
 // attackSpec builds the application on a fresh database, without the defense off, and
-// describes it to gohardenx. Only this test takes defenses out: by a handler around the
-// router, by a setting of the router, or by a service that it replaces. The faults that
-// need more than a line are in attacks_faults_integration_test.go.
+// describes it to GoHardenX. Only these two tests take defenses out: by a handler around the
+// router, by a setting of the router or the server, or by a service that is replaced. The
+// faults that need more than a line are in attacks_faults_integration_test.go.
 func attackSpec(t *testing.T, off string) attack.Spec {
 	opts := worldOptions{
 		ui:                fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Attacked page</title>")}},
@@ -119,6 +131,7 @@ func attackSpec(t *testing.T, off string) attack.Spec {
 	w := newWorld(t, opts)
 	people := attackers{w: w, ids: map[string]int64{}}
 	target := w.h
+	serverConfig := config.Default().Server
 	switch off {
 	case "", findingRole, sameAnswer, freshLogin: // see above
 	case crossOriginCheck: // without these headers, the check takes a request for one that no browser sent
@@ -144,6 +157,8 @@ func attackSpec(t *testing.T, off string) attack.Spec {
 		target = attack.ChangeRequests(t, w.h, w.actAsOwner)
 	case newSessionID:
 		target = http.HandlerFunc(w.keepSessionID)
+	case timeLimits:
+		serverConfig = config.ServerConfig{} // a limit of 0 is none
 	default:
 		t.Fatalf("unknown defense %q", off)
 	}
@@ -190,8 +205,9 @@ func attackSpec(t *testing.T, off string) attack.Spec {
 
 	routes, err := chiroute.Routes(w.h.(chi.Routes))
 	check(t, err)
+	server := httpapi.NewServer(t.Context(), serverConfig, target, slog.New(slog.DiscardHandler))
 	return attack.Spec{
-		Target:     attack.Handler(target).WithHTTPS().WithHost("triagex.test"),
+		Target:     attack.Server(server).WithHTTPS().WithHost("triagex.test"),
 		Routes:     routes,
 		LeftOut:    leftOut(t, w.api, rules),
 		LoginCheck: getSession,
