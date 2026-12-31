@@ -104,8 +104,12 @@ executables in `cmd/`, application code in `internal/`, organized **by domain fe
   of a library.
 - No abandoned libraries: a dependency has active maintainers and a release or a
   meaningful commit within the last 12 months.
-- Renovate proposes the updates of Go modules, npm packages, GitHub Actions and container
-  images, 14 days after a release; security updates come at once.
+- Dependabot proposes the updates of Go modules, npm packages, GitHub Actions and the images
+  in the Dockerfiles and Compose files, 14 days after a release at the earliest. Images that
+  are not from Docker Hub do not wait.
+- Update these by hand: the images in `.github/workflows/`, `Taskfile.yml` and
+  `internal/platform/database/dbtest/dbtest.go`, and the Go and Node.js versions in `go.mod`,
+  `tools/go.mod` and `web/.node-version`. Keep those two in sync with the Dockerfiles.
 
 ### Dependency vulnerabilities
 

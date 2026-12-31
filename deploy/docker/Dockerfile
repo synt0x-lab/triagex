@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
 # Build:  docker build -f deploy/docker/Dockerfile -t triagex .
-# Base images are pinned by version and digest; Renovate proposes updates
-# after a minimum release age of 14 days. Keep the Go and Node.js versions in sync with
-# go.mod and web/.node-version.
+# Base images are pinned by version and digest; Dependabot proposes updates, for
+# images from Docker Hub after at least 14 days. Keep the Go and Node.js versions in
+# sync with go.mod and web/.node-version.
 
 # --- Web UI build stage --------------------------------------------------------
 # The output is platform-independent, so it is built once on the build platform.

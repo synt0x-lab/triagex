@@ -46,8 +46,8 @@ import (
 )
 
 // Image must match the minimum supported MySQL version (8.4 LTS).
-// It is pinned by version and digest like every other image; Renovate
-// updates it through the custom manager in renovate.json.
+// It is pinned by version and digest like every other image. Dependabot
+// does not cover it: update it by hand.
 const Image = "mysql:8.4.13.1@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea"
 
 const startTimeout = 5 * time.Minute

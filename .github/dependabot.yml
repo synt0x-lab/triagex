@@ -1,0 +1,62 @@
+# Dependabot version updates, every Monday. A new version is proposed 14 days after its
+# release at the earliest. Dependabot knows the release date of an image only on Docker Hub,
+# so images from other registries (gcr.io, quay.io) do not wait.
+#
+# Not covered, updated by hand: the images in .github/workflows/, Taskfile.yml and
+# internal/platform/database/dbtest/dbtest.go, and the Go and Node.js versions in go.mod,
+# tools/go.mod and web/.node-version. Keep those two in sync with the Dockerfiles.
+#
+# The settings are repeated per entry: the format has no defaults.
+version: 2
+
+updates:
+  - package-ecosystem: gomod
+    directories: ["/", "/tools"]
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Budapest }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5
+    groups:
+      go-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: "/web"
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Budapest }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5
+    groups:
+      web-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # openapi-typescript 7 requires TypeScript 5.x (peer dependency).
+      - dependency-name: typescript
+        versions: [">=6"]
+      # Vitest cannot read the Blobs of jsdom 31.3 and newer, so the upload tests fail.
+      # Remove this once Vitest supports them.
+      - dependency-name: jsdom
+        versions: [">=31.3"]
+
+  - package-ecosystem: docker # Dockerfile, Dockerfile.fakejira and Dockerfile.triagexctl
+    directory: "/deploy/docker"
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Budapest }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker-compose
+    directory: "/deploy/compose"
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Budapest }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5
+    ignore:
+      # MySQL stays on the 8.4 LTS line until a deliberate upgrade.
+      - dependency-name: mysql
+        versions: [">=8.5"]
+
+  - package-ecosystem: github-actions # pinned to commit SHAs, with the version as a comment
+    directory: "/"
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Budapest }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]

@@ -2,8 +2,8 @@
 
 # Build:  docker build -f deploy/docker/Dockerfile.triagexctl -t triagexctl .
 # The image of the CI client: only the triagexctl binary, no server, no
-# web UI. Base images are pinned by version and digest; Renovate proposes
-# updates after a minimum release age of 14 days.
+# web UI. Base images are pinned by version and digest; Dependabot proposes
+# updates, for images from Docker Hub after at least 14 days.
 
 # --- Build stage ---------------------------------------------------------------
 FROM --platform=$BUILDPLATFORM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
